@@ -3,7 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d0b1a">
+<meta name="theme-color" content="#0b0c10">
+<meta name="description" content="손짓으로 박자 도형·빠르기·셈여림·큐 사인을 익히는 지휘 교육도구 (카메라 손 인식 / 터치)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="지휘 교육도구">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230b0c10'/%3E%3Cpath d='M14 50 L50 14' stroke='%23d6bd86' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='14' cy='50' r='6' fill='%23ebe5d6'/%3E%3C/svg%3E">
 <title>지휘 교육도구 · Conducting Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -144,7 +150,7 @@
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .controls{display:flex;align-items:center;gap:16px;margin-left:auto}
   .icon-row{display:flex;gap:2px}
-  .ibtn{font-size:12px;letter-spacing:.1em;color:var(--mute);padding:8px 8px;min-height:36px;border-bottom:1px solid transparent;text-shadow:var(--shadow);transition:color .2s}
+  .ibtn{font-size:12px;letter-spacing:.1em;color:var(--mute);padding:8px 8px;white-space:nowrap;min-height:36px;border-bottom:1px solid transparent;text-shadow:var(--shadow);transition:color .2s}
   .ibtn:hover{color:var(--ink)}
   .ibtn.on{color:var(--ink);border-bottom-color:var(--brass)}
   .sens-row{display:flex;align-items:center;gap:8px;font-size:10.5px;letter-spacing:.22em;color:var(--mute);text-shadow:var(--shadow)}
@@ -215,6 +221,17 @@
   .res-stat:first-child{border-left:none}
   .res-stat b{display:block;font-family:var(--serif);font-weight:400;font-size:21px;font-variant-numeric:tabular-nums;color:var(--ink)}
   .res-stat span{font-size:10.5px;letter-spacing:.16em;color:var(--mute)}
+  .res-graph-wrap{margin-top:14px}
+  .res-graph{display:block;width:100%;height:104px}
+  .res-legend{display:flex;gap:16px;justify-content:flex-end;font-size:10.5px;letter-spacing:.08em;color:var(--mute);margin-top:4px}
+  .res-legend i{display:inline-block;width:12px;height:2px;vertical-align:3px;margin-right:5px;background:var(--ink)}
+  .res-legend i.amp{height:7px;width:5px;vertical-align:0;background:rgba(214,189,134,.6)}
+  .res-legend i.ok{width:4px;height:4px;border-radius:50%;vertical-align:1px;background:var(--brass2)}
+  .res-best{color:var(--brass2);letter-spacing:.12em}
+  .ov-stage .best{grid-column:2;font-style:normal;font-size:11px;letter-spacing:.14em;color:var(--brass2)}
+  .home-reset{display:block;margin:22px auto 0;font-size:11px;letter-spacing:.16em;color:var(--faint);border-bottom:1px solid transparent;padding:2px 0}
+  .home-reset:hover{color:var(--mute);border-bottom-color:var(--rule)}
+  @media (prefers-reduced-motion:reduce){ .cue-banner.soon{animation:none} .res-box{animation:none} }
   .res-items{list-style:none;margin:14px 0 0;display:flex;flex-direction:column;gap:5px;font-size:12.5px}
   .res-items li{display:flex;justify-content:space-between;gap:12px;color:var(--ink2)}
   .res-items li b{font-weight:400;color:var(--mute);font-variant-numeric:tabular-nums}
@@ -253,8 +270,9 @@
     .gauge{width:64px}
     .fb{display:none}
     .controls{width:100%;justify-content:space-between;margin-left:0;gap:8px}
-    .ibtn{padding:8px 5px;font-size:11.5px;letter-spacing:.04em}
-    input[type=range]{width:80px}
+    .ibtn{padding:8px 3px;font-size:11px;letter-spacing:0;white-space:nowrap}
+    .icon-row{gap:0}
+    input[type=range]{width:58px}
     .sens-row span:first-child{display:none}
     .ov-grid{grid-template-columns:1fr}
   }
@@ -320,6 +338,7 @@
         <button data-method="camera" class="on">카메라 손 인식</button>
         <button data-method="touch">터치 · 마우스</button>
       </div>
+      <button class="home-reset" id="btn-reset-records">연습 기록 초기화</button>
       <footer class="home-foot" id="home-foot"></footer>
     </div>
   </section>
@@ -367,6 +386,7 @@
                 <button class="ibtn" id="btn-reset" title="미션 다시 시작">다시</button>
                 <button class="ibtn" id="btn-flip" title="가이드 좌우 바꾸기">좌우</button>
                 <button class="ibtn" id="btn-pip" title="카메라 확인 화면 보기 (인식 상태 확인용)">영상</button>
+                <button class="ibtn" id="btn-fs" title="전체 화면 (프로젝터·태블릿 수업용)">전체</button>
               </div>
               <div class="sens-row"><span>민감도</span><input type="range" id="sens" min="0" max="100" value="50" aria-label="인식 민감도"><span id="sens-val">50</span></div>
             </div>
@@ -433,6 +453,10 @@
         <div class="res-stat"><b id="res-amp">—</b><span>최대 강약</span></div>
         <div class="res-stat"><b id="res-beats">—</b><span>총 타점</span></div>
         <div class="res-stat"><b id="res-acc">—</b><span>정확도</span></div>
+      </div>
+      <div class="res-graph-wrap">
+        <canvas class="res-graph" id="res-graph" aria-label="박마다 BPM과 강약 변화 그래프"></canvas>
+        <div class="res-legend"><span><i></i>BPM</span><span><i class="amp"></i>강약</span><span><i class="ok"></i>도형 정확</span></div>
       </div>
       <ul class="res-items" id="res-items"></ul>
       <p class="res-comment" id="res-comment"></p>
@@ -561,7 +585,9 @@ const INK = '235,229,214', BRASS = '214,189,134';
 const Guide = { m:1 };
 try { const v = localStorage.getItem('conductorGuideM2'); if(v === '1' || v === '-1') Guide.m = +v; } catch(e){}
 /* ---------- 클리어 기록 (이 기기에만 저장) ---------- */
-let clearedStages = {};
+let clearedStages = {}, bestRecords = {};
+try { bestRecords = JSON.parse(localStorage.getItem('conductorBest') || '{}') || {}; } catch(e){}
+function saveBest(){ try { localStorage.setItem('conductorBest', JSON.stringify(bestRecords)); } catch(e){} }
 try { clearedStages = JSON.parse(localStorage.getItem('conductorCleared') || '{}') || {}; } catch(e){}
 function saveCleared(){ try { localStorage.setItem('conductorCleared', JSON.stringify(clearedStages)); } catch(e){} }
 
@@ -1676,9 +1702,10 @@ const Director = {
 
 /* 세션 기록 (결과 화면용) */
 const Session = {
-  reset(t){ this.startT = t; this.beats = 0; this.judged = 0; this.ok = 0; this.bpmSum = 0; this.bpmN = 0; this.maxAmp = 0; },
+  reset(t){ this.startT = t; this.beats = 0; this.judged = 0; this.ok = 0; this.bpmSum = 0; this.bpmN = 0; this.maxAmp = 0; this.log = []; },
   onBeat(ev){
     this.beats++;
+    if(this.log.length < 600) this.log.push({ bpm:ev.bpmReady ? ev.bpm : null, amp:ev.amp, ok:ev.ok });
     if(ev.ok !== null){ this.judged++; if(ev.ok) this.ok++; }
     if(ev.bpmReady){ this.bpmSum += ev.bpm; this.bpmN++; }
     this.maxAmp = Math.max(this.maxAmp, ev.amp);
@@ -2338,7 +2365,9 @@ const FX = {
 };
 /* 카메라 확인용 작은 화면 (기본 꺼짐) — 손 인식 상태만 확인 */
 function drawCamPip(t){
-  if(!Cam.active || !Stage.showVideo || video.readyState < 2 || !video.videoWidth) return;
+  // 손이 1.5초 이상 안 보이면 위치를 잡을 수 있게 확인 화면을 자동으로 잠시 표시
+  const lost = Cam.landmarker && t - Math.max(Cam.lastHandT, Cam.startedAt) > 1500;
+  if(!Cam.active || !(Stage.showVideo || lost) || video.readyState < 2 || !video.videoWidth) return;
   const { W, H } = Stage, w = clamp(W*.2, 110, 190), h = w*video.videoHeight/video.videoWidth;
   const x = W - w - 16, y = H - (Stage.padBottom || 0) - h - 18;
   ctx.save(); ctx.globalAlpha = .9;
@@ -2351,7 +2380,7 @@ function drawCamPip(t){
     ctx.fillStyle = HAND_COLORS[hd.id] || '#fff'; ctx.beginPath(); ctx.arc(x + (1 - vx)*w, y + vy*h, 3, 0, Math.PI*2); ctx.fill();
   }
   ctx.font = `400 10px ${SANS}`; ctx.fillStyle = `rgba(${INK},.75)`; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-  ctx.fillText('CAMERA · 확인용', x + 6, y + 5);
+  ctx.fillText(Stage.showVideo ? 'CAMERA · 확인용' : '손을 화면 안으로', x + 6, y + 5);
   ctx.restore();
 }
 
@@ -2498,7 +2527,10 @@ function showResult(){
   const g = $('#res-grade'); g.textContent = grade; g.className = 'res-grade g-' + grade;
   $('#res-score').innerHTML = `${score}<small>점</small>`;
   const sec = Math.round((performance.now() - Session.startT)/1000);
-  $('#res-prog').textContent = `미션 달성률 ${Math.round(prog*100)}% · 연주 시간 ${Math.floor(sec/60)}분 ${sec%60}초`;
+  const bk = clearKey(st.no), prev = bestRecords[bk], isBest = Session.beats > 0 && (!prev || score > prev.score);
+  if(isBest){ bestRecords[bk] = { score, grade }; saveBest(); updateBestTags(); }
+  $('#res-prog').innerHTML = `미션 달성률 ${Math.round(prog*100)}% · 연주 시간 ${Math.floor(sec/60)}분 ${sec%60}초` +
+    (isBest && prev ? ` · <span class="res-best">최고 기록 갱신</span>` : prev ? ` · 최고 ${prev.grade} ${prev.score}점` : '');
   $('#res-bpm').textContent = avgBpm ? Math.round(avgBpm) : '-';
   $('#res-amp').textContent = Session.beats ? `${Math.round(Session.maxAmp*100)}% ${dynOf(Session.maxAmp).mark}` : '-';
   $('#res-beats').textContent = Session.beats;
@@ -2509,6 +2541,34 @@ function showResult(){
   const sp = STAGE_CONFIG.sponsor;
   $('#res-sponsor').textContent = sp.enabled && sp.name ? `${sp.label} ${sp.name}` : '';
   $('#result').classList.remove('hidden');
+  requestAnimationFrame(drawResultGraph);
+}
+/* 결과 그래프: 박마다 BPM(선)·강약(막대)·도형 정확(점) — 지휘 흐름을 한눈에 */
+function drawResultGraph(){
+  const cv = $('#res-graph'), L = Session.log || [], dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const W = cv.clientWidth, H = cv.clientHeight; if(!W) return;
+  cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const padL = 26, padB = 4, top = 10, bot = H - padB, n = Math.max(L.length, 2);
+  const x = i => padL + (W - padL - 4)*(i + .5)/n, yB = b => bot - (clamp(b, 50, 180) - 50)/130*(bot - top);
+  g.font = `400 9.5px ${SANS}`; g.fillStyle = `rgba(${INK},.4)`; g.textAlign = 'right'; g.textBaseline = 'middle';
+  [60, 100, 140].forEach(b => { const y = yB(b); g.fillText(b, padL - 5, y);
+    g.strokeStyle = `rgba(${INK},${b === 100 ? .14 : .07})`; g.lineWidth = 1; g.beginPath(); g.moveTo(padL, y); g.lineTo(W, y); g.stroke(); });
+  if(!L.length){ g.textAlign = 'center'; g.fillText('타점 기록이 없어요', W/2, H/2); return; }
+  const bw = Math.max(1.5, Math.min(8, (W - padL)/n*.55));
+  L.forEach((p, i) => { const h = p.amp*(bot - top)*.5; g.fillStyle = `rgba(${BRASS},${.25 + .45*p.amp})`; g.fillRect(x(i) - bw/2, bot - h, bw, h); });
+  g.strokeStyle = `rgba(${INK},.9)`; g.lineWidth = 1.4; g.beginPath(); let on = false;
+  L.forEach((p, i) => { if(p.bpm == null){ on = false; return; } const px = x(i), py = yB(p.bpm); on ? g.lineTo(px, py) : g.moveTo(px, py); on = true; });
+  g.stroke();
+  L.forEach((p, i) => { if(p.ok === null) return; g.fillStyle = p.ok ? `rgb(${BRASS})` : `rgba(${INK},.25)`; g.beginPath(); g.arc(x(i), top - 4, 1.8, 0, Math.PI*2); g.fill(); });
+}
+function updateBestTags(){
+  document.querySelectorAll('.ov-stage').forEach(el => {
+    const b = bestRecords[clearKey(el.dataset.no)]; let tag = el.querySelector('.best');
+    if(!b){ if(tag) tag.remove(); return; }
+    if(!tag){ tag = document.createElement('i'); tag.className = 'best'; el.appendChild(tag); }
+    tag.textContent = `최고 ${b.grade} · ${b.score}점`;
+  });
 }
 function hideResult(){ $('#result').classList.add('hidden'); }
 
@@ -2532,7 +2592,7 @@ function renderStages(){
     c.addEventListener('click', () => selectStage(s.no));
     grid.appendChild(c);
   });
-  markCleared();
+  markCleared(); updateBestTags();
 }
 function markCleared(){
   document.querySelectorAll('.stage-btn, .ov-stage').forEach(el => el.classList.toggle('cleared', isCleared(el.dataset.no)));
@@ -2632,8 +2692,9 @@ const SCREENS = {
       $('#start-overlay').classList.remove('hidden');
       setStatus('단계를 선택하면 시작합니다');
       cancelAnimationFrame(rafId); rafId = requestAnimationFrame(loop);
+      WakeLock.on();
     },
-    leave(){ cancelAnimationFrame(rafId); stopCamera(); setTouch(false, true); hideResult(); clearTimeout(Mission.resultTimer); AudioSlot.stop(); }
+    leave(){ cancelAnimationFrame(rafId); stopCamera(); setTouch(false, true); hideResult(); clearTimeout(Mission.resultTimer); AudioSlot.stop(); WakeLock.off(); }
   }
 };
 let activeScreen = 'home';
@@ -2773,6 +2834,34 @@ window.addEventListener('keydown', e => { if(e.code === 'Space' && activeScreen 
 window.addEventListener('keyup', e => { if(e.code === 'Space'){ Keys.space = false; if(activeScreen === 'conductor' && e.target.type !== 'range') e.preventDefault(); } });
 document.addEventListener('visibilitychange', () => {
   if(document.hidden && Cam.active){ stopCamera(); toast('화면을 벗어나 카메라를 껐어요. 다시 켜 주세요.', 2600); }
+  if(!document.hidden && activeScreen === 'conductor') WakeLock.on();
+});
+/* 지휘 중 화면 꺼짐 방지 (카메라 지휘는 화면을 만지지 않으므로) */
+const WakeLock = {
+  lock:null,
+  async on(){ try { if('wakeLock' in navigator && !this.lock){ this.lock = await navigator.wakeLock.request('screen'); this.lock.addEventListener('release', () => { this.lock = null; }); } } catch(e){} },
+  off(){ try { if(this.lock) this.lock.release(); } catch(e){} this.lock = null; }
+};
+/* 전체 화면 (지원 기기에서만 버튼 표시) */
+const fsEl = document.documentElement;
+const fsOK = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+if(!fsOK) $('#btn-fs').style.display = 'none';
+$('#btn-fs').addEventListener('click', () => {
+  const on = document.fullscreenElement || document.webkitFullscreenElement;
+  try { if(on) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        else (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl); } catch(e){}
+});
+['fullscreenchange','webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () =>
+  $('#btn-fs').classList.toggle('on', !!(document.fullscreenElement || document.webkitFullscreenElement))));
+/* Esc: 열려 있는 창 닫기 */
+window.addEventListener('keydown', e => {
+  if(e.key !== 'Escape') return;
+  if(!$('#note').classList.contains('hidden')) closeNote();
+  else if(!$('#result').classList.contains('hidden')) openStageSelect();
+});
+$('#btn-reset-records').addEventListener('click', () => {
+  if(!window.confirm('모든 단계의 클리어 표시와 최고 기록을 지울까요?')) return;
+  clearedStages = {}; bestRecords = {}; saveCleared(); saveBest(); renderHome(); toast('연습 기록을 초기화했어요');
 });
 
 if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
