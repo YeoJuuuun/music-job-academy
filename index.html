@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
-<meta name="description" content="손짓으로 박자 도형·빠르기·셈여림·큐 사인을 익히는 지휘 교육도구 (카메라 손 인식 / 터치)">
+<meta name="description" content="손짓으로 박자 도형·빠르기·셈여림·큐 사인을 익히는 지휘 아카데미 PODIUM (카메라 손 인식 / 터치)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="지휘 교육도구">
+<meta name="apple-mobile-web-app-title" content="PODIUM">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230b0c10'/%3E%3Cpath d='M14 50 L50 14' stroke='%23d6bd86' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='14' cy='50' r='6' fill='%23ebe5d6'/%3E%3C/svg%3E">
-<title>지휘 교육도구 · Conducting Studio</title>
+<title>PODIUM(포디움) : 지휘 아카데미 · Conducting Academy</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
@@ -25,7 +25,7 @@
     --shadow:0 1px 2px rgba(0,0,0,.85),0 0 10px rgba(0,0,0,.55);
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:400;overscroll-behavior:none;
+  html,body{word-break:keep-all;overflow-wrap:break-word;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:400;overscroll-behavior:none;
     -webkit-font-smoothing:antialiased}
   button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
   button:disabled{opacity:.35;cursor:not-allowed}
@@ -41,24 +41,31 @@
   .intro.done{opacity:0;pointer-events:none}
   .intro-skip{position:absolute;left:50%;bottom:calc(24px + var(--safe-b));transform:translateX(-50%);font-size:11px;letter-spacing:.2em;color:rgba(235,229,214,.32);white-space:nowrap;opacity:0;transition:opacity .6s}
   .intro.playing .intro-skip{opacity:1}
-  .intro-gate{position:absolute;left:0;right:0;top:58%;display:flex;flex-direction:column;align-items:center;gap:10px;transition:opacity .6s;animation:igBreath 2.4s ease-in-out infinite alternate}
-  .intro.playing .intro-gate{opacity:0;animation:none}
-  .ig-en{font-size:11px;letter-spacing:.5em;color:rgba(214,189,134,.85);padding-left:.5em}
-  .ig-ko{font-family:var(--serif);font-size:12.5px;letter-spacing:.08em;color:rgba(235,229,214,.5)}
-  @keyframes igBreath{from{opacity:.55}to{opacity:1}}
   .bgm-btn{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));top:calc(14px + var(--safe-t));z-index:20;font-size:10.5px;letter-spacing:.26em;
     color:var(--brass2);padding:6px 0;border-bottom:1px solid var(--rule)}
   .bgm-btn.off{color:var(--faint)}
   .home-inner{opacity:0;transform:translateY(10px)}
   body.intro-done .home-inner{opacity:1;transform:none;transition:opacity 1.1s ease .15s,transform 1.1s ease .15s}
-  /* ---------- 홈: 지휘 교육도구 ---------- */
+  /* ---------- 홈: PODIUM 지휘 아카데미 ---------- */
   #screen-home{flex-direction:column;align-items:center;justify-content:center;
-    padding:calc(44px + var(--safe-t)) 22px calc(36px + var(--safe-b));
+    padding:calc(44px + var(--safe-t)) 22px calc(110px + env(safe-area-inset-bottom,0px));   /* 모바일 하단 주소창에 크레딧·방문수가 가리지 않도록 */
     background:radial-gradient(900px 520px at 50% -8%,rgba(184,154,94,.10),transparent 65%),linear-gradient(#0d0f14,#0a0b0e)}
   .home-inner{width:100%;max-width:720px}
   .home-head{text-align:center;padding-bottom:30px}
-  .home-head h1{font-family:var(--serif);font-weight:400;font-size:clamp(32px,7vw,50px);letter-spacing:.16em;margin:14px 0 12px;color:var(--ink)}
-  .home-head p{color:var(--ink2);font-size:14px;line-height:1.8;letter-spacing:.04em}
+  .home-head h1{font-family:var(--serif);font-weight:400;font-size:clamp(28px,6vw,46px);letter-spacing:.1em;margin:14px 0 12px;color:var(--ink);line-height:1.3}
+  .home-head h1 .t-en{letter-spacing:.18em;white-space:nowrap}
+  .home-head h1 small{font-size:.38em;letter-spacing:.12em;color:var(--brass2);margin-left:.35em;vertical-align:.5em}
+  .home-head h1 .t-sep{color:var(--brass);margin:0 .1em}
+  .home-head h1 .t-ko{white-space:nowrap}
+  .home-head p{color:var(--ink2);font-size:14px;line-height:1.8;letter-spacing:.04em;max-width:34em;margin:0 auto;text-wrap:balance}
+  .nb{white-space:nowrap}
+  @media (max-width:560px){
+    .home-head h1 .t-en,.home-head h1 .t-ko{display:block}
+    .home-head h1 .t-sep{display:none}
+    .home-head h1 .t-ko{font-size:.62em;letter-spacing:.24em;margin-top:6px;color:var(--ink2)}
+    .home-head p{font-size:13px;letter-spacing:.02em;padding:0 6px}
+    .home-head p .sub1,.home-head p .sub2{display:block;white-space:nowrap} .sub-dot{display:none}
+  }
   .continue{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:6px 18px;text-align:left;
     padding:20px 4px;border-top:1px solid var(--brass);border-bottom:1px solid var(--rule);transition:background .2s}
   .continue:hover{background:rgba(214,189,134,.04)}
@@ -99,6 +106,9 @@
   .res-btns.two{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ov-note{display:inline-block;margin:-6px 0 16px;font-size:12px;letter-spacing:.14em;color:var(--brass2);border-bottom:1px solid var(--rule);padding:3px 0}
   .ov-note.hidden{display:none}
+  .visits{margin-top:8px;text-align:center;font-size:10.5px;letter-spacing:.12em;color:#5f5b53}
+  .visits b{font-weight:400;color:#8a8477;font-variant-numeric:tabular-nums;margin-left:5px}
+  .visits span{margin:0 10px;color:#4a4740}
   .credit{margin-top:30px;text-align:center;font-family:var(--serif);font-style:italic;font-size:11.5px;letter-spacing:.08em;color:#7d786e}
   .credit span{color:var(--brass);opacity:.7;margin:0 4px;font-style:normal}
   .home-foot{margin-top:26px;text-align:center;color:var(--faint);font-size:10.5px;letter-spacing:.24em}
@@ -194,6 +204,16 @@
   .cue-banner::before{content:"NEXT";display:block;font-family:var(--sans);font-size:9.5px;letter-spacing:.42em;color:var(--brass);margin-bottom:2px}
   .cue-banner.now::before{content:"NOW"}
   .cue-banner.calm::before{display:none}
+  /* 악상기호 첫 등장 설명 (무대 오른쪽 위, 절제된 카드) */
+  .sym-note{position:absolute;right:16px;top:14px;z-index:3;width:min(300px,calc(100% - 32px));padding:10px 14px 11px;
+    background:rgba(9,10,13,.78);border-left:1px solid var(--brass);pointer-events:none;transition:opacity .6s,transform .6s;
+    backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  .sym-note.hidden{opacity:0;transform:translateY(-6px)}
+  .sym-note em{display:block;font-style:normal;font-size:9px;letter-spacing:.38em;color:var(--brass);margin-bottom:4px}
+  .sym-note b{display:block;font-family:var(--serif);font-weight:400;font-size:16px;color:var(--ink);letter-spacing:.03em}
+  .sym-note>span{display:block;margin-top:3px;font-size:12px;line-height:1.6;color:var(--ink2)}
+  .sym-note i{font-style:normal;color:var(--brass2);margin-right:6px}
+  .sym-note i::after{content:":"}
   @keyframes cbBreath{from{opacity:.75}to{opacity:1}}
 
   /* 시작 오버레이: 스테이지 매트릭스 */
@@ -330,6 +350,9 @@
     #btn-result{position:absolute;right:0;top:0;margin:0}
     .status-chip{top:auto;bottom:calc(var(--bottom-h,150px) + 6px);max-width:calc(100% - 28px);font-size:11.5px}
     .cue-banner{top:var(--top-h,120px);max-width:calc(100% - 28px);font-size:15px}
+    .sym-note{top:auto;right:14px;left:14px;width:auto;bottom:calc(var(--bottom-h,150px) + 6px);padding:8px 12px 9px}
+    .sym-on .status-chip{opacity:0}
+    .sym-note b{font-size:14.5px} .sym-note>span{font-size:11.5px}
     .bottom-bar{padding:24px 14px 10px;gap:10px}
     .metrics{width:100%;justify-content:space-between}
     .tile{padding:0 10px;min-width:0}
@@ -355,6 +378,8 @@
     .fb{display:none}
     .status-chip,.cue-banner{max-width:calc(100% - 400px)}
     .cue-banner{top:36px;font-size:14px}
+    .sym-note{top:8px;right:10px;width:min(240px,30%);padding:7px 10px}
+    .sym-note b{font-size:13.5px} .sym-note>span{font-size:11px;line-height:1.45}
     .ibtn{padding:6px 6px;min-height:30px}
   }
   @media (max-width:600px){
@@ -375,18 +400,17 @@
 </head>
 <body>
 <div id="intro" class="intro" aria-hidden="true"><canvas id="intro-cv"></canvas>
-  <div class="intro-gate"><span class="ig-en">TOUCH TO ENTER</span><span class="ig-ko">화면을 눌러 입장하세요 · 소리가 함께 재생됩니다</span></div>
   </div>
 <div id="app">
 
-  <!-- ===================== 홈: 지휘 교육도구 ===================== -->
+  <!-- ===================== 홈: PODIUM(포디움) 지휘 아카데미 ===================== -->
   <section id="screen-home" class="screen active">
-    <button class="bgm-btn" id="btn-bgm" title="배경음악 켜기/끄기">BGM ON</button>
+    <button class="bgm-btn" id="btn-bgm" title="배경음악 끄기/다시 켜기 (음소거 토글)">BGM ON</button>
     <div class="home-inner">
       <header class="home-head">
-        <div class="eyebrow">Conducting Studio</div>
-        <h1>지휘 교육도구</h1>
-        <p>손짓으로 박자 도형 · 빠르기 · 셈여림 · 큐 사인을 익히는 지휘 훈련</p>
+        <div class="eyebrow">Conducting Academy</div>
+        <h1><span class="t-en">PODIUM<small>(포디움)</small></span><span class="t-sep"> : </span><span class="t-ko">지휘 아카데미</span></h1>
+        <p><span class="sub1">손짓으로 박자 도형 · 빠르기 · 셈여림<span class="sub-dot"> ·</span></span> <span class="sub2">큐 사인을 익히는 지휘 훈련</span></p>
       </header>
       <nav class="tabs" id="home-tabs" role="tablist">
         <button data-tab="tutorial" class="on" role="tab">기초 튜토리얼</button>
@@ -411,6 +435,7 @@
       </div>
       <button class="home-reset" id="btn-reset-records">연습 기록 초기화</button>
       <p class="credit">Produced by Y. Yeojun <span>·</span> Music Education</p>
+      <p class="visits" id="visits">총 누적 <b>-</b><span>·</span>월 누적 <b>-</b></p>
       <footer class="home-foot" id="home-foot"></footer>
     </div>
   </section>
@@ -430,6 +455,7 @@
         <canvas id="canvas"></canvas>
         <div id="status-chip" class="status-chip">단계를 선택하면 시작합니다</div>
         <div id="cue-banner" class="cue-banner hidden" aria-live="polite"><span id="cb-text"></span><i id="cb-bar"></i></div>
+        <div id="sym-note" class="sym-note hidden" aria-live="polite"><em>NEW SYMBOL</em><b id="sym-name"></b><span><i id="sym-mean"></i><span id="sym-role"></span></span></div>
 
         <aside class="panel">
           <div class="stage-info" id="stage-info">
@@ -648,7 +674,7 @@ const STAGES = [
     learn:'파트에 들어오라는 신호 주기', goal:'큐 사인이 뜬 쪽(현악/관악) 구역으로 손을 보내 4번 성공' },
   { no:9,  title:'변칙 리듬 · 페르마타',  meter:4, mission:'fermata',  target:3, fermataTarget:2, fermataMs:1500,
     learn:'강조 타점과 늘임표(𝄐)', goal:'강조 타점(f 이상) 3번 + 1.5초 이상 멈췄다가 다시 시작하기 2번' },
-  { no:10, title:'나만의 지휘 무대 · 파이널', meter:4, mission:'final',
+  { no:10, title:'나만의 지휘 무대', meter:4, mission:'final',
     learn:'박자·셈여림·빠르기 종합', goal:'도입 → 전개 → 클라이맥스 → 종결 → 페르마타 피날레까지 실제 곡을 지휘해 완주' },
 ];
 
@@ -689,6 +715,39 @@ const CONFIG = {
   }
 };
 
+/* =====================================================================
+   [설정] 방문수 카운터 — 홈 최하단에 '총 누적 · 월 누적' 방문수 표시
+   · totalUrl / monthUrl: 방문 1회를 기록하고 현재 수치를 JSON으로 돌려주는 주소 (예: 카운터 API의 '증가' 엔드포인트)
+     monthUrl의 {YYYY-MM}은 이번 달(예: 2026-11)로 바뀌어 달마다 따로 셉니다.
+   · pick(json): 응답에서 숫자를 꺼내는 함수 (서비스마다 필드 이름이 다르면 여기만 고치면 됨)
+   · manual: API 없이 직접 숫자를 넣어 표시하고 싶을 때 (null이면 사용 안 함)
+   · 주소가 비어 있거나, 네트워크 오류·차단·시간 초과면 오류 문구 없이 '총 누적 - · 월 누적 -'으로 표시
+   ===================================================================== */
+const VISIT_COUNTER = {
+  totalUrl:'',            // 예: 'https://카운터서비스/…/music-job-academy-total/up'
+  monthUrl:'',            // 예: 'https://카운터서비스/…/music-job-academy-{YYYY-MM}/up'
+  pick:(j) => Number(j && (j.count ?? j.value ?? j.total ?? (j.data && (j.data.up_count ?? j.data.count)))),
+  manual:{ total:null, month:null },
+  timeoutMs:4000,
+};
+const VisitCounter = {
+  async fetchOne(url){
+    if(!url) return null;
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), VISIT_COUNTER.timeoutMs);
+    try {
+      const r = await fetch(url, { signal:ctl.signal, cache:'no-store' }); if(!r.ok) return null;
+      const n = VISIT_COUNTER.pick(await r.json()); return Number.isFinite(n) ? n : null;
+    } catch(e){ return null; } finally { clearTimeout(tm); }
+  },
+  fmt(n){ return Number.isFinite(n) ? n.toLocaleString('ko-KR') : '-'; },
+  render(total, month){ $('#visits').innerHTML = `총 누적 <b>${this.fmt(total)}</b><span>·</span>월 누적 <b>${this.fmt(month)}</b>`; },
+  async init(){
+    const m = VISIT_COUNTER.manual; this.render(m.total ?? NaN, m.month ?? NaN);
+    const ym = new Date().toISOString().slice(0, 7);
+    const [t, mo] = await Promise.all([ this.fetchOne(VISIT_COUNTER.totalUrl), this.fetchOne((VISIT_COUNTER.monthUrl || '').replace('{YYYY-MM}', ym)) ]);
+    this.render(t ?? m.total ?? NaN, mo ?? m.month ?? NaN);
+  }
+};
 const DYNAMICS = [
   { max:.15, mark:'pp', ko:'아주 여리게' }, { max:.30, mark:'p',  ko:'여리게' },
   { max:.45, mark:'mp', ko:'조금 여리게' }, { max:.60, mark:'mf', ko:'조금 세게' },
@@ -712,6 +771,8 @@ function saveCleared(){ try { localStorage.setItem('conductorCleared', JSON.stri
 const $ = s => document.querySelector(s);
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const lerp = (a,b,t) => a + (b-a)*t;
+/* 단계 표기: 종합 무대는 'FINAL STAGE', 나머지는 'STAGE Ⅰ' 형식 */
+function stageTag(s){ return s.mission === 'final' ? 'FINAL STAGE' : `STAGE ${ROMAN[s.no]}`; }
 function dynOf(a){ return DYNAMICS.find(d => a < d.max) || DYNAMICS[DYNAMICS.length-1]; }
 function tempoName(b){
   if(b < 60) return 'Largo · 아주 느리게';
@@ -1300,8 +1361,8 @@ const MISSIONS = {
   aria:{
     init:()=>({ run:0, best:0, prevIv:0 }),
     onBeat(s, ev, st){ s.run = ariaStep(s.run, ev, s.prevIv, st.bpmLo, st.bpmHi); s.best = Math.max(s.best, s.run); if(ev.interval) s.prevIv = ev.interval; },
-    items:(s, st)=>[{ label:`노래 호흡 템포 유지 (${st.bpmLo}~${st.bpmHi} BPM · 간격 차 12% 이내)`, cur:s.best, max:st.target }],
-    note:(s, st)=> s.run ? `안정 ${s.run}박 · ${Math.round(Physics.bpm || 0)} BPM — 가수가 숨 쉴 수 있게 그대로` : `${st.bpmLo}~${st.bpmHi} BPM 사이, 노래하듯 일정한 간격으로`,
+    items:(s, st)=>[{ label:`${st.holdLabel || '노래 호흡 템포 유지'} (${st.bpmLo}~${st.bpmHi} BPM · 간격 차 12% 이내)`, cur:s.best, max:st.target }],
+    note:(s, st)=> s.run ? `안정 ${s.run}박 · ${Math.round(Physics.bpm || 0)} BPM — ${st.holdLabel ? '흔들리지 말고 그대로' : '가수가 숨 쉴 수 있게 그대로'}` : `${st.bpmLo}~${st.bpmHi} BPM 사이, ${st.holdLabel ? '빠르지만 일정한' : '노래하듯 일정한'} 간격으로`,
   },
   dim:{
     init:()=>({ n:0, r:null }),
@@ -1340,6 +1401,91 @@ const MISSIONS = {
       { label:'컷오프 뒤 정지 1초', cur:s.done ? 1 : 0, max:1, text:s.done ? '완료' : s.cut ? `${(s.after/1000).toFixed(1)}/1초` : '대기' } ],
     note:(s)=> !s.ready ? '크고 웅장하게(f~ff) 박을 이어 가세요' : !s.hold ? '손을 멈춰 마지막 음을 길게 늘이세요' : !s.cut ? '한 번 또렷하게 내려찍어 끊기' : !s.done ? '움직이지 말고 그대로 정지!' : '완료!',
     drawFront(s, t){ if(s.ready && (!s.cut || t - s.flash < 900)) drawFermata({ run:3, still:s.hold ? 1500 : s.still*1.25, flash:s.flash }, t, 1500); }
+  },
+  /* ---------- 모차르트 「피가로의 결혼」 서곡 챕터용 미션 ---------- */
+  staccato:{
+    init:()=>({ run:0, best:0, stop:0 }),
+    onTick(s, t, dt){ if(Physics.lastBeatT && t - Physics.lastBeatT > 50 && Physics.primarySpeed(t) < .35) s.stop += dt; },
+    onBeat(s, ev){
+      const crisp = s.stop >= 50 && ev.amp >= .15 && ev.amp <= .72;
+      s.run = crisp ? s.run + 1 : 0; s.best = Math.max(s.best, s.run); s.stop = 0;
+    },
+    items:(s, st)=>[{ label:'스타카토 연속 (박마다 짧게 멈춤 · mf 이하)', cur:s.best, max:st.target }],
+    note:(s)=> s.run ? `스타카토 ${s.run}박 — 톡 찍고 잠깐 멈추기` : '타점을 톡 찍은 뒤 손을 잠깐 멈춰요. 이어서 휘두르지 말고 박마다 끊어서',
+  },
+  contrast:{
+    init:()=>({ n:0, prev:null, flash:0, last:'' }),
+    onBeat(s, ev){
+      const hit = contrastHit(s.prev, ev.amp);
+      if(hit){ s.n++; s.flash = ev.t; s.last = hit; toast(hit === 'pf' ? 'p → f 대비 성공!' : 'f → p 대비 성공!'); Orchestra.cue(hit === 'pf' ? 'right' : 'left', .8); }
+      s.prev = ev.amp;
+    },
+    items:(s, st)=>[{ label:'p ↔ f 선명한 대비 (바로 다음 박에 크기 전환)', cur:s.n, max:st.target }],
+    note:(s)=> s.prev === null ? '작게(p)와 크게(f)를 번갈아 — 도형 크기 차이를 분명하게' : s.prev <= .32 ? '지금은 p! 다음 박을 크게(f)' : s.prev >= .6 ? '지금은 f! 다음 박을 작게(p)' : '중간 크기는 대비가 흐려져요. 아주 작게 또는 아주 크게',
+  },
+  accel:{
+    init:()=>({ n:0, r:null }),
+    onBeat(s, ev){ s.r = accelStep(s.r, ev, () => { s.n++; toast('아첼레란도 성공! 자연스럽게 빨라졌어요'); Orchestra.cue('left', .8); Orchestra.cue('right', .8); }); },
+    items:(s, st)=>[{ label:'아첼레란도 (6박 이상 늦추지 않고 +20 BPM 이상)', cur:s.n, max:st.target }],
+    note:(s)=> s.r ? `가속 중 ${s.r.len}박 · ${Math.round(s.r.start)} → ${Math.round(s.r.top)} BPM` : '보통 빠르기에서 시작해, 타점 간격을 박마다 조금씩 줄여요',
+  },
+  suddenEnd:{
+    init:()=>({ fast:0, ready:false, stop:false, end:false, still:0, run:0, flash:0 }),
+    onBeat(s, ev, st){
+      if(!s.ready){ s.fast = ev.bpmReady && ev.bpm >= 100 ? s.fast + 1 : 0; if(s.fast >= st.target){ s.ready = true; toast('지금! 손을 갑자기 멈추세요 (급정지)'); } }
+      else if(s.stop && !s.end){
+        if(ev.amp >= .65){ s.end = true; s.flash = ev.t; Composer.finale(ev.amp, Composer.keyNow()); Orchestra.cue('left', 1); Orchestra.cue('right', 1); toast('브라보! 경쾌한 종결'); }
+        else toast('마지막은 더 강하게(f)! 한 번 더 액센트');
+      }
+      s.run++; s.still = 0;
+    },
+    onTick(s, t, dt){
+      if(!s.ready || s.stop) return;
+      stillAccumulate(s, t, dt);
+      if(s.still >= 1000){ s.stop = true; toast('급정지 성공! 이제 강한 액센트로 끝내기'); }
+    },
+    items:(s, st)=>[
+      { label:'빠른 2박 (100 BPM 이상) 연속', cur:s.ready ? st.target : s.fast, max:st.target },
+      { label:'급정지: 1초 멈춤', cur:s.stop ? 1 : 0, max:1, text:s.stop ? '완료' : s.ready ? `${(s.still/1000).toFixed(1)}/1초` : '대기' },
+      { label:'강한 액센트 종결 (f 이상)', cur:s.end ? 1 : 0, max:1, text:s.end ? '완료' : '대기' } ],
+    note:(s)=> !s.ready ? '빠르고 가볍게 2박을 이어 가세요' : !s.stop ? '갑자기 멈춰요! 손을 그대로' : !s.end ? '크게 한 번 내려찍어 경쾌하게 끝!' : '완료!',
+    drawFront(s, t){ if(s.ready && (!s.end || t - s.flash < 900)) drawGP(s.stop ? 1500 : s.still*1.5, t, s.flash); }
+  },
+  /* ---------- 차이콥스키 「백조의 호수」 정경 챕터용 미션 ---------- */
+  longCresc:{
+    init:()=>({ n:0, r:null }),
+    onBeat(s, ev){ s.r = crescStepN(s.r, ev.amp, 8, () => { s.n++; toast('긴 호흡의 크레셴도 성공!'); Orchestra.cue('left', 1); Orchestra.cue('right', 1); }); },
+    items:(s, st)=>[{ label:'긴 크레셴도 (8박 이상 줄이지 않고 p → f)', cur:s.n, max:st.target }],
+    note:(s)=> s.r ? `크레셴도 ${s.r.len}박째 · ${dynOf(s.r.start).mark} → ${dynOf(s.r.top).mark} — 서두르지 말고 조금씩` : '아주 작게(p) 시작해 8박에 걸쳐 천천히 크게',
+  },
+  ffMax:{
+    init:()=>({ run:0, best:0 }),
+    onBeat(s, ev){ s.run = ev.amp >= .72 ? s.run + 1 : 0; s.best = Math.max(s.best, s.run); },
+    items:(s, st)=>[{ label:'가장 크고 묵직한 ff 연속', cur:s.best, max:st.target }],
+    note:(s)=> s.run ? `ff ${s.run}박 — 어깨부터 크게, 묵직하게` : '팔 전체를 써서 가장 크게(ff) 내려찍어요',
+  },
+  dimRit:{
+    init:()=>({ n:0, r:null }),
+    onBeat(s, ev){ s.r = dimRitStep(s.r, ev, () => { s.n++; toast('디미누엔도 + 템포 늦추기 성공!'); }); },
+    items:(s, st)=>[{ label:'점점 작게 + 점점 느리게 (4박 이상)', cur:s.n, max:st.target }],
+    note:(s)=> s.r ? `${s.r.len}박째 · ${dynOf(s.r.a0).mark}→${dynOf(s.r.aLow).mark} · ${Math.round(s.r.b0)}→${Math.round(s.r.bLow)} BPM` : '크게(f) 시작해, 박마다 작게 그리고 간격을 조금씩 넓게',
+  },
+  softEnd:{
+    init:()=>({ soft:0, ready:false, done:false, still:0, run:0, flash:0 }),
+    onBeat(s, ev, st){
+      if(!s.ready){ s.soft = ev.amp <= CONFIG.softAmp ? s.soft + 1 : 0; if(s.soft >= st.target){ s.ready = true; toast('이제 손을 천천히 멈추고 여운을 남기세요'); } }
+      s.run++; s.still = 0;
+    },
+    onTick(s, t, dt){
+      if(!s.ready || s.done) return;
+      stillAccumulate(s, t, dt);
+      if(s.still >= 1500){ s.done = true; s.flash = t; Composer.hold(); Orchestra.cue('left', .6); Orchestra.cue('right', .6); toast('아름다운 여운이에요'); }
+    },
+    items:(s, st)=>[
+      { label:'여린 마무리 타점 (pp~p) 연속', cur:s.ready ? st.target : s.soft, max:st.target },
+      { label:'여운: 손을 멈춰 1.5초', cur:s.done ? 1 : 0, max:1, text:s.done ? '완료' : s.ready ? `${(s.still/1000).toFixed(1)}/1.5초` : '대기' } ],
+    note:(s)=> !s.ready ? '작고 여리게(pp~p) 마지막 박들을 이어 가세요' : !s.done ? '손을 천천히 멈추고 그대로 — 소리가 사라질 때까지' : '완료!',
+    drawFront(s, t){ if(s.ready && (!s.done || t - s.flash < 900)) drawFermata({ run:3, still:s.done ? 1500 : s.still, flash:s.flash }, t, 1500); }
   },
   final:{
     init:()=>({}),
@@ -1393,6 +1539,42 @@ function dimStep(r, amp, done){
     return r;
   }
   return amp >= .55 ? { start:amp, low:amp, len:1 } : null;
+}
+/* p↔f 대비: 바로 이전 박과 크기 구간이 뒤바뀌면 'pf' 또는 'fp' */
+function contrastHit(prev, amp){
+  if(prev === null || prev === undefined) return '';
+  if(prev <= .32 && amp >= .6) return 'pf';
+  if(prev >= .6 && amp <= .32) return 'fp';
+  return '';
+}
+/* 아첼레란도: 6박 이상 늦추지 않고(3 BPM 허용) 시작보다 20 BPM 이상 빨라짐 */
+function accelStep(r, ev, done){
+  if(!ev.bpmReady) return r;
+  if(r && ev.bpm >= r.last - 3){
+    r.last = ev.bpm; r.top = Math.max(r.top, ev.bpm); r.len++;
+    if(r.len >= 6 && r.top - r.start >= 20){ done(); return null; }
+    return r;
+  }
+  return { start:ev.bpm, last:ev.bpm, top:ev.bpm, len:1 };
+}
+/* 긴 크레셴도: minLen박 이상 줄지 않고 p(≤0.35)에서 f(≥0.65)까지 */
+function crescStepN(r, amp, minLen, done){
+  if(r && amp >= r.top - .06){
+    r.top = Math.max(r.top, amp); r.len++;
+    if(r.len >= minLen && r.top >= .65 && r.top - r.start >= .3){ done(); return null; }
+    return r;
+  }
+  return amp <= .35 ? { start:amp, top:amp, len:1 } : null;
+}
+/* 디미누엔도 + 리타르단도: 4박 이상 커지지도 빨라지지도 않으며, 크기 0.25↓ · 빠르기 8 BPM↓ */
+function dimRitStep(r, ev, done){
+  if(!ev.bpmReady) return r;
+  if(r && ev.amp <= r.aLow + .06 && ev.bpm <= r.bLow + 3){
+    r.aLow = Math.min(r.aLow, ev.amp); r.bLow = Math.min(r.bLow, ev.bpm); r.len++;
+    if(r.len >= 4 && r.a0 - r.aLow >= .25 && r.b0 - r.bLow >= 8){ done(); return null; }
+    return r;
+  }
+  return ev.amp >= .5 ? { a0:ev.amp, aLow:ev.amp, b0:ev.bpm, bLow:ev.bpm, len:1 } : null;
 }
 function drawFermata(s, t, minMs){
   const { W, H } = Stage;
@@ -1462,6 +1644,12 @@ const DEMANDS = {
   legato:  { soon:'잠시 후 여리고 부드럽게(레가토) 이어 그리세요!', now:'레가토 · 작고 둥글게, 크기와 간격을 고르게 (pp~p)' },
   aria:    { soon:'잠시 후 노래 호흡에 맞춰 템포를 일정하게!', now:'아리아 · 노래하듯 일정한 템포 (56~84 BPM)' },
   dim:     { soon:'잠시 후 점점 작게(디미누엔도) 가라앉히세요!', now:'디미누엔도 · 크게에서 작게로 차분히' },
+  contrast:{ soon:'잠시 후 p와 f의 대비를 선명하게 표현하세요!', now:'p ↔ f 대비 · 작게와 크게를 분명하게' },
+  presto:  { soon:'잠시 후 프레스토! 빠른 템포를 흔들림 없이 표현하세요!', now:'프레스토 · 110 BPM 이상을 일정하게' },
+  accel:   { soon:'잠시 후 점점 빠르게(아첼레란도) 표현하세요!', now:'아첼레란도 · 박마다 조금씩 빠르게' },
+  longCresc:{ soon:'잠시 후 긴 호흡의 크레셴도를 표현하세요!', now:'긴 크레셴도 · 8박에 걸쳐 천천히 크게' },
+  ffMax:   { soon:'잠시 후 절정! 가장 크고 묵직한 ff를 표현하세요!', now:'백조 테마 절정 · 가장 크게 (ff)' },
+  dimRit:  { soon:'잠시 후 점점 작게, 점점 느리게 표현하세요!', now:'디미누엔도 · 템포 호흡 · 작게 그리고 느리게' },
   fugue:   { soon:'잠시 후 푸가! 성부가 차례로 들어와요', now:'푸가 · 베이스→테너→알토→소프라노 입장 · 도형을 또렷하게' },
 };
 /* 단계별 구간 대본 (beats: 이 구간의 타점 수) — 없는 단계는 normal 반복 */
@@ -1510,7 +1698,7 @@ const COMPOSER_CHAPTERS = [
       { no:6, title:'가속과 페르마타 컷오프', meter:4, mission:'accelFermata', target:4, texture:'coda', choirOn:true,
         learn:'가속 → 늘임 → 끊기', goal:'100 BPM 이상 4박 연속 → 손을 멈춰 1.5초 늘임 → 마무리 타점으로 끊기',
         script:[ { beats:12, demand:'fast' }, { demand:'fermata', untilFermata:true, maxBeats:16 } ] },
-      { no:7, title:'환희의 송가 · 파이널 무대', meter:4, mission:'final', texture:'final', score:() => BEETHOVEN_SCORE,
+      { no:7, title:'환희의 송가', meter:4, mission:'final', texture:'final', score:() => BEETHOVEN_SCORE,
         learn:'1~6단계 종합', goal:'저음 도입 → 크레셴도 → 악센트 → 합창단 입장 → ff 클라이맥스 → 가속 → 페르마타 컷오프' },
     ],
   },
@@ -1545,7 +1733,7 @@ const COMPOSER_CHAPTERS = [
         learn:'단계적 크레셴도', goal:'소프라노가 한 단계씩 올라가요. 작게 시작해 4박 이상 점점 크게(f까지) 키우기 2번' },
       { no:6, title:'총휴지와 아다지오 종지', meter:4, mission:'gpAdagio', target:6, texture:'coda', choirOn:true,
         learn:'마르카토 → G.P. → 느린 종지', goal:'마르카토 6박 연속 → 손을 멈춰 1.5초 총휴지 → 천천히 크게 마지막 "할렐루야" 타점' },
-      { no:7, title:'할렐루야 · 파이널 무대', meter:4, mission:'final', texture:'tutti', score:() => HANDEL_SCORE,
+      { no:7, title:'할렐루야', meter:4, mission:'final', texture:'tutti', score:() => HANDEL_SCORE,
         learn:'1~6단계 종합', goal:'서주 → 합창단 입장 → 수비토 p → 푸가 → King of Kings → ff 클라이맥스 → G.P.와 종지' },
     ],
   },
@@ -1579,8 +1767,74 @@ const COMPOSER_CHAPTERS = [
         learn:'넓은 지휘 폭 · 큰 도형', goal:'작게 시작해 점점 크게(크레셴도) → 이어서 큰 도형(f~ff)으로 6박 연속' },
       { no:6, title:'종결 화음 컷오프', meter:4, mission:'cutoff', target:4, texture:'vincero',
         learn:'늘임 → 끊기 → 정지', goal:'f~ff 4박 → 손을 멈춰 1.2초 늘임 → 한 번 내려찍어 컷오프 → 1초 동안 그대로 정지' },
-      { no:7, title:'네순 도르마 · 파이널 무대', meter:4, mission:'final', texture:'aria', score:() => PUCCINI_SCORE, cueName:'테너 · 금관',
+      { no:7, title:'네순 도르마', meter:4, mission:'final', texture:'aria', score:() => PUCCINI_SCORE, cueName:'테너 · 금관',
         learn:'1~6단계 종합', goal:'도입 레가토 → 1절 아리아 → 디미누엔도 → 빈체로 큐 → 크레셴도 → ff 클라이맥스 → 늘임과 컷오프' },
+    ],
+  },
+  {
+    id:'mozart', tag:'M', status:'active', short:'모차르트',
+    composer:'볼프강 아마데우스 모차르트', composerEn:'Wolfgang Amadeus Mozart', years:'1756 – 1791',
+    work:'오페라 「피가로의 결혼」 K.492 서곡', workShort:'「피가로의 결혼」 서곡', workEn:'Le nozze di Figaro, K. 492 — Overture',
+    music:'mozart', ensemble:'orch', sections:{ left:'현악 파트', right:'관악 · 팀파니' },
+    audio:{ src:'', baseBpm:120 },
+    card:{
+      intro:'오스트리아 잘츠부르크에서 태어나 어린 시절부터 유럽을 순회하며 신동으로 이름을 알렸고, 빈에서 활동한 고전주의 시대의 대표 작곡가입니다. 교향곡·협주곡·오페라 등 거의 모든 장르에 걸작을 남겼습니다.',
+      points:[
+        '「피가로의 결혼」은 보마르셰의 희곡을 바탕으로 로렌초 다 폰테가 대본을 쓴 희극 오페라(오페라 부파)로, 1786년 빈에서 초연되었습니다.',
+        '하인 피가로와 수잔나의 결혼을 둘러싸고 하루 동안 벌어지는 소동을 그린 작품으로, 귀족과 하인의 관계를 재치 있게 풍자했습니다.',
+        '서곡은 라장조(D major)의 매우 빠른 프레스토로, 2박자(2/2)로 지휘합니다. 현악기가 아주 여리게 재잘거리듯 시작하고, 곧 오케스트라 전체가 f로 터져 나오는 강약 대비가 특징입니다.',
+        '오페라의 선율을 미리 들려주지 않고 극의 들뜬 분위기만 담아낸 서곡이라, 따로 떼어 연주회에서도 자주 연주됩니다.',
+      ],
+      skills:'이 챕터에서 익힐 지휘: 가볍고 명료한 2박 · 스타카토 · p/f 대비 · 빠른 템포 유지 · 아첼레란도 · 급정지와 경쾌한 종결',
+    },
+    stages:[
+      { no:1, title:'경쾌한 2박자 기본 타점', meter:2, mission:'pattern', target:8, texture:'theme',
+        learn:'가볍고 명료한 2박', goal:'아래(1)–위(2) 2박 도형을 가볍고 또렷하게, 정확한 타점 8번' },
+      { no:2, title:'스타카토 아티큘레이션', meter:2, mission:'staccato', target:8, texture:'theme',
+        learn:'박마다 짧게 끊기', goal:'타점을 톡 찍고 잠깐 멈추는 스타카토 동작으로 8박 연속' },
+      { no:3, title:'p와 f의 선명한 대비', meter:2, mission:'contrast', target:4, texture:'contrast',
+        learn:'도형 크기 차이 분명하게', goal:'작게(p)와 크게(f)를 바로 다음 박에 바꾸는 선명한 대비 4번' },
+      { no:4, title:'빠른 템포 유지력', meter:2, mission:'aria', target:10, texture:'theme', bpmLo:110, bpmHi:190, holdLabel:'빠른 템포 유지',
+        learn:'높은 BPM에서 흔들리지 않기', goal:'110 BPM 이상에서 간격 차 12% 이내로 10박 연속' },
+      { no:5, title:'점진적 가속 · 아첼레란도', meter:2, mission:'accel', target:2, texture:'accel',
+        learn:'BPM을 자연스럽게 끌어올리기', goal:'6박 이상 늦추지 않고 시작보다 20 BPM 이상 빠르게 — 아첼레란도 2번' },
+      { no:6, title:'급정지와 경쾌한 종결', meter:2, mission:'suddenEnd', target:6, texture:'ending',
+        learn:'멈춤 → 액센트로 끝', goal:'100 BPM 이상 6박 → 갑자기 1초 멈춤 → 강한 액센트(f 이상) 한 번으로 경쾌하게 끝' },
+      { no:7, title:'피가로의 결혼 서곡', meter:2, mission:'final', texture:'theme', score:() => MOZART_SCORE,
+        learn:'1~6단계 종합', goal:'여린 도입 → p/f 대비 → 프레스토 유지 → 아첼레란도 → 급정지와 종결' },
+    ],
+  },
+  {
+    id:'tchaikovsky', tag:'T', status:'active', short:'차이콥스키',
+    composer:'표트르 일리치 차이콥스키', composerEn:'Pyotr Ilyich Tchaikovsky', years:'1840 – 1893',
+    work:'발레 「백조의 호수」 Op.20 중 「정경」 (No. 10)', workShort:'「백조의 호수」 정경', workEn:'Swan Lake, Op. 20 — Scene (No. 10)',
+    music:'tchaikovsky', ensemble:'orch', sections:{ left:'현악 파트', right:'금관 · 목관' },
+    audio:{ src:'', baseBpm:72 },
+    card:{
+      intro:'러시아의 작곡가로, 서정적이고 감정이 풍부한 선율과 화려한 관현악으로 사랑받습니다. 「백조의 호수」 「잠자는 숲속의 미녀」 「호두까기 인형」의 3대 발레 음악을 남겼습니다.',
+      points:[
+        '「백조의 호수」는 차이콥스키의 첫 발레 음악으로, 1877년 모스크바 볼쇼이 극장에서 초연되었습니다. 마법에 걸려 낮에는 백조가 되는 공주 오데트와 지크프리트 왕자의 이야기입니다.',
+        '「정경(Scene)」 No. 10은 2막을 여는 음악으로, 흔히 "백조의 테마"라 불리는 가장 유명한 선율이 나옵니다.',
+        '나단조(B minor)의 애수 어린 선율을 오보에가 하프와 떨리는 현악기(트레몰로) 위에서 부르며 시작합니다.',
+        '선율이 반복될수록 악기가 더해지며 크게 고조되고, 금관이 백조의 테마를 웅장하게 연주하는 절정에 이른 뒤 다시 잦아듭니다.',
+      ],
+      skills:'이 챕터에서 익힐 지휘: 넓은 곡선의 레가토 · 섬세한 pp~p · 긴 호흡의 크레셴도 · 극적인 ff · 디미누엔도와 템포 호흡 · 서정적 여운',
+    },
+    stages:[
+      { no:1, title:'애수 어린 도입 · 레가토', meter:4, mission:'legato', target:8, texture:'intro',
+        learn:'넓은 곡선 · 긴 선율 연결', goal:'오보에 선율을 따라 둥글고 고르게, 여린 레가토 8박 연속' },
+      { no:2, title:'섬세한 pp~p', meter:4, mission:'softRun', target:10, texture:'soft',
+        learn:'작고 여린 도형 유지', goal:'작은 동작(pp~p)으로 10박 연속 — 감성적인 분위기 유지' },
+      { no:3, title:'긴 호흡의 크레셴도', meter:4, mission:'longCresc', target:2, texture:'grow',
+        learn:'여러 박에 걸친 점진적 확대', goal:'p에서 시작해 8박 이상 천천히 f까지 키우는 긴 크레셴도 2번' },
+      { no:4, title:'극적 클라이맥스 ff', meter:4, mission:'ffMax', target:6, texture:'climax',
+        learn:'가장 크고 묵직한 지휘', goal:'금관이 백조의 테마를 연주해요. 가장 큰 동작(ff)으로 6박 연속' },
+      { no:5, title:'디미누엔도와 템포 호흡', meter:4, mission:'dimRit', target:2, texture:'calm',
+        learn:'점점 작게 + 점점 느리게', goal:'절정 뒤 4박 이상 점점 작게, 동시에 조금씩 느리게 — 2번' },
+      { no:6, title:'서정적 여운과 마무리', meter:4, mission:'softEnd', target:4, texture:'coda',
+        learn:'여린 마무리 → 여운', goal:'여린 타점(pp~p) 4박 → 손을 천천히 멈춰 1.5초 여운' },
+      { no:7, title:'백조의 호수', meter:4, mission:'final', texture:'intro', score:() => SWAN_SCORE,
+        learn:'1~6단계 종합', goal:'오보에 레가토 → pp → 긴 크레셴도 → ff 절정 → 디미누엔도·템포 호흡 → 여운' },
     ],
   },
 ];
@@ -1658,6 +1912,74 @@ const PUCCINI_SCORE = [
     check:{ type:'fermata', need:1, label:'1.5초 늘인 뒤 컷오프' } },
 ];
 
+/* 「피가로의 결혼」 서곡 (라장조 D major, 2/2 프레스토) — 모차르트(1786), 공유 저작물. 신스 연주용 단축 편곡
+   한 박(2분음표) 안에 8분음표 4개 / mel: 박별 [음, 시작, 길이] / ch: 박별 화음 도수 */
+const MOZART = (() => {
+  const e = (...ms) => ms.map((m, i) => [m, i*.25, .25]);
+  const B = (mel, ch) => ({ mel, ch });
+  // 현악기가 여리게 재잘거리는 주제
+  const theme = [
+    B([ e(74,73,74,76), e(74,73,74,76) ], [0,0]),  B([ e(78,76,78,79), e(81,79,78,76) ], [0,4]),
+    B([ e(74,73,74,76), e(74,73,74,76) ], [0,0]),  B([ e(78,76,78,79), e(81,79,78,76) ], [0,4]),
+    B([ e(79,78,79,81), e(79,78,79,81) ], [3,3]),  B([ e(78,76,74,73), e(71,73,74,76) ], [0,4]),
+    B([ [[74,0,.5],[69,.5,.5]], [[81,0,.5],[69,.5,.5]] ], [0,4]),  B([ [[74,0,1]], [] ], [0,0]) ];
+  // 오케스트라 전체(투티) — f로 터지는 화음과 음계
+  const tutti = [
+    B([ [[74,0,.25],[78,.25,.25],[81,.5,.5]], [[86,0,.5],[81,.5,.5]] ], [0,0]),
+    B([ e(83,81,79,78), e(76,74,73,71) ], [3,4]),
+    B([ [[69,0,.25],[73,.25,.25],[76,.5,.5]], [[81,0,.5],[76,.5,.5]] ], [4,4]),
+    B([ e(79,78,76,74), e(73,71,69,73) ], [4,0]) ];
+  const contrast = [theme[0], tutti[0], theme[1], tutti[1], theme[2], tutti[2], theme[3], tutti[3]];
+  // 종결 — 같은 화음을 힘차게 두드리는 마무리
+  const ending = [
+    B([ e(74,73,74,76), e(78,79,81,83) ], [0,0]), B([ [[86,0,.5],[81,.5,.5]], [[78,0,.5],[74,.5,.5]] ], [0,4]),
+    B([ [[81,0,.5]], [[74,0,.5]] ], [4,0]), B([ [[81,0,.5]], [[74,0,.5]] ], [4,0]) ];
+  return { key:62, theme, tutti, contrast, accel:theme, ending };
+})();
+
+/* 7단계 파이널 (2박자) — beats: 구간의 타점 수 */
+const MOZART_SCORE = [
+  { name:'도입 · 여린 현악', demand:'soft', beats:12, texture:'theme', now:'도입 · 현악기가 여리게 재잘거려요 (p)', soon:'잠시 후 여리게(p) 가볍게 표현하세요!',
+    check:{ type:'soft', need:6, label:'여린 타점 (pp~p)' } },
+  { name:'p와 f의 대비', demand:'contrast', beats:12, texture:'contrast', check:{ type:'contrast', need:2, label:'p ↔ f 대비' } },
+  { name:'프레스토 유지', demand:'presto', beats:16, texture:'theme', check:{ type:'fastHold', need:6, label:'110 BPM 이상 일정하게' } },
+  { name:'아첼레란도', demand:'accel', beats:16, texture:'accel', check:{ type:'accel', need:1, label:'점점 빠르게 1번' } },
+  { name:'급정지 · 경쾌한 종결', demand:'fermata', bars:0, untilFermata:true, texture:'ending',
+    now:'급정지! 손을 멈춰 1.5초 → 강한 액센트로 끝', soon:'잠시 후 급정지! 손을 멈춘 뒤 강한 액센트로 끝을 표현하세요!',
+    check:{ type:'fermata', need:1, label:'멈춤 뒤 마지막 액센트' } },
+];
+
+/* 「백조의 호수」 정경 No. 10 (나단조 B minor, 4/4) — 차이콥스키(1877), 공유 저작물. 신스 연주용 단축 편곡
+   오보에의 "백조의 테마" 8마디 / ch: 박별 화음(MIDI 구성음) */
+const SWAN = (() => {
+  const Bm = [59,62,66], G = [55,59,62], Em = [52,55,59], Fs = [54,58,61], Fs7 = [54,58,61,64];
+  const B = (mel, ch) => ({ mel, ch });
+  const theme = [
+    B([ [[78,0,2]], [], [[71,0,.5],[73,.5,.5]], [[74,0,.5],[76,.5,.5]] ], [Bm,Bm,Bm,Bm]),
+    B([ [[78,0,1.5]], [[74,.5,.5]], [[78,0,1.5]], [[74,.5,.5]] ], [Bm,Bm,G,G]),
+    B([ [[78,0,2]], [], [[71,0,.5],[74,.5,.5]], [[71,0,.5],[67,.5,.5]] ], [Bm,Bm,G,G]),
+    B([ [[74,0,1]], [[71,0,1]], [[73,0,2]], [] ], [Em,Em,Fs,Fs7]),
+    B([ [[78,0,2]], [], [[71,0,.5],[73,.5,.5]], [[74,0,.5],[76,.5,.5]] ], [Bm,Bm,Bm,Bm]),
+    B([ [[78,0,1.5]], [[74,.5,.5]], [[78,0,1.5]], [[74,.5,.5]] ], [Bm,Bm,G,G]),
+    B([ [[78,0,2]], [], [[71,0,.5],[74,.5,.5]], [[71,0,.5],[67,.5,.5]] ], [Bm,Bm,G,G]),
+    B([ [[76,0,1]], [[73,0,1]], [[71,0,2]], [] ], [Em,Fs7,Bm,Bm]) ];
+  const coda = [ theme[0], B([ [[76,0,1]], [[73,0,1]], [[71,0,2]], [] ], [Em,Fs7,Bm,Bm]) ];
+  return { key:59, Bm, theme, intro:theme, soft:theme, grow:theme, climax:theme, calm:theme, coda };
+})();
+
+/* 7단계 파이널: 서정적 도입 → 크레셴도·절정 → 진정·종결 */
+const SWAN_SCORE = [
+  { name:'도입 · 오보에 레가토', demand:'legato', bars:4, texture:'intro', check:{ type:'legato', need:4, label:'여린 레가토 연속' } },
+  { name:'섬세한 pp', demand:'soft', bars:4, texture:'soft', now:'섬세하게 · 작고 여린 도형 (pp~p)', soon:'잠시 후 더 섬세하게 pp를 표현하세요!',
+    check:{ type:'soft', need:6, label:'여린 타점 (pp~p)' } },
+  { name:'긴 호흡의 크레셴도', demand:'longCresc', bars:4, texture:'grow', check:{ type:'longCresc', need:1, label:'8박 이상 점점 크게' } },
+  { name:'백조 테마 절정', demand:'ffMax', bars:4, texture:'climax', check:{ type:'ffMax', need:5, label:'가장 큰 ff 연속' } },
+  { name:'디미누엔도 · 템포 호흡', demand:'dimRit', bars:4, texture:'calm', check:{ type:'dimRit', need:1, label:'점점 작게 + 느리게' } },
+  { name:'서정적 여운', demand:'fermata', bars:0, untilFermata:true, texture:'coda',
+    now:'여운 · 손을 멈춰 1.5초 → 여리게 마지막 타점', soon:'잠시 후 여운! 손을 천천히 멈춰 마무리를 표현하세요!',
+    check:{ type:'fermata', need:1, label:'여운 뒤 마지막 타점' } },
+];
+
 /* 「할렐루야」 합창 (라장조 D major, 4/4) — 헨델(1741), 공유 저작물. 신스 연주용으로 간추린 편곡
    texture별 마디 묶음 / mel: 마디별 4박, 각 박은 [음(MIDI), 시작(박 안 비율), 길이(박)] / ch: 박별 화음 도수(0=I, 3=IV, 4=V) */
 const HANDEL = (() => {
@@ -1696,6 +2018,53 @@ const HANDEL_SCORE = [
   { name:'총휴지 · 아다지오 종지', demand:'fermata', bars:0, untilFermata:true, texture:'coda',
     now:'총휴지(G.P.) · 손을 멈춰 1.5초 침묵 → 천천히 마지막 "할렐루야"', check:{ type:'fermata', need:1, label:'1.5초 침묵 뒤 마지막 타점' } },
 ];
+/* =====================================================================
+   악상기호 첫 등장 설명 — 기호가 처음 나오는 순간 한 번만 "[기호] — 뜻: 역할" 알림 (seenSymbols로 관리)
+   ===================================================================== */
+const SYMBOLS = {
+  pp:{ name:'pp 피아니시모', mean:'매우 여리게', role:'가장 작은 동작(손목 위주)으로 소리를 아주 작게 만들어요' },
+  p:{ name:'p 피아노', mean:'여리게', role:'팔을 몸 가까이 두고 작은 도형으로 부드럽게 연주하게 해요' },
+  mp:{ name:'mp 메조피아노', mean:'조금 여리게', role:'보통보다 살짝 작은 도형으로 편안한 음량을 만들어요' },
+  mf:{ name:'mf 메조포르테', mean:'조금 세게', role:'보통 크기의 도형으로 또렷하고 자신 있는 소리를 내요' },
+  f:{ name:'f 포르테', mean:'세게', role:'팔을 크게 써서 힘 있는 소리를 끌어내요' },
+  ff:{ name:'ff 포르티시모', mean:'매우 세게', role:'어깨부터 가장 크게 지휘해 오케스트라 전체를 최대로 울려요' },
+  sfz:{ name:'sfz 스포르찬도', mean:'그 음만 갑자기 세게', role:'보통으로 젓다가 한 박만 강하게 내려찍어 악센트를 줘요' },
+  crescendo:{ name:'crescendo 크레셴도 (<)', mean:'점점 세게', role:'박마다 도형을 조금씩 키워 소리를 서서히 고조시켜요' },
+  decrescendo:{ name:'decrescendo 데크레셴도 (>)', mean:'점점 여리게 (디미누엔도)', role:'박마다 도형을 조금씩 줄여 소리를 차분히 가라앉혀요' },
+  accelerando:{ name:'accelerando 아첼레란도', mean:'점점 빠르게', role:'타점 간격을 박마다 조금씩 줄여 템포를 끌어올려요' },
+  ritardando:{ name:'ritardando 리타르단도', mean:'점점 느리게', role:'타점 간격을 박마다 조금씩 넓혀 템포를 늦춰요' },
+  fermata:{ name:'fermata 페르마타 (𝄐)', mean:'음을 알맞게 늘이기', role:'손을 멈춰 소리를 붙잡고, 다시 움직여 다음으로 이어 가요' },
+  gp:{ name:'G.P. 총휴지', mean:'모든 악기가 함께 쉬기', role:'손을 완전히 멈춰 모두가 숨죽이는 침묵을 만들어요' },
+  staccato:{ name:'staccato 스타카토', mean:'짧게 끊어서', role:'타점을 톡 찍고 잠깐 멈춰 음과 음 사이를 또렷이 떼어요' },
+  legato:{ name:'legato 레가토', mean:'부드럽게 이어서', role:'멈춤 없이 둥근 곡선으로 그려 음을 매끄럽게 연결해요' },
+  marcato:{ name:'marcato 마르카토', mean:'한 음 한 음 또렷하게', role:'박마다 분명한 타점으로 힘 있게 강조해요' },
+  subito:{ name:'subito p 수비토 피아노', mean:'갑자기 여리게', role:'센 박 바로 다음 박을 갑자기 작게 해 극적인 대비를 만들어요' },
+  cue:{ name:'큐 사인 (Cue)', mean:'입장 신호', role:'왼손이나 시선으로 들어올 파트에 "지금!"을 알려 정확히 시작하게 해요' },
+  cutoff:{ name:'컷오프 (Cut-off)', mean:'소리를 함께 끊기', role:'작은 원을 그리듯 한 번에 닫아 모든 소리를 동시에 멈춰요' },
+};
+/* 미션·구간 요구 → 그 단계에서 처음 등장하는 기호 */
+const MISSION_SYMBOLS = { dynamics:['p','f'], softRun:['pp'], cresc:['crescendo'], sfz:['sfz'], choirCue:['cue'], cue:['cue'], leftHand:['cue'],
+  ffStable:['ff'], accelFermata:['accelerando','fermata','cutoff'], fermata:['fermata'], marcato:['marcato'], subito:['subito'], gpAdagio:['gp'],
+  legato:['legato'], dim:['decrescendo'], crescFF:['crescendo','ff'], cutoff:['fermata','cutoff'], staccato:['staccato'], contrast:['p','f'],
+  accel:['accelerando'], suddenEnd:['gp'], longCresc:['crescendo'], ffMax:['ff'], dimRit:['decrescendo','ritardando'], softEnd:['pp','fermata'] };
+const DEMAND_SYMBOLS = { soft:['p'], loud:['f'], cresc:['crescendo'], sfz:['sfz'], fermata:['fermata'], choirCue:['cue'], leftHand:['cue'], slow:['ritardando'],
+  ffStable:['ff'], marcato:['marcato'], subito:['subito'], legato:['legato'], dim:['decrescendo'], contrast:['p','f'], accel:['accelerando'],
+  longCresc:['crescendo'], ffMax:['ff'], dimRit:['decrescendo','ritardando'] };
+let seenSymbols = (() => { try { return new Set(JSON.parse(localStorage.getItem('seenSymbols') || '[]')); } catch(e){ return new Set(); } })();
+const SymbolNote = {
+  queue:[], showing:false, timer:0,
+  intro(keys){ (keys || []).forEach(k => { if(SYMBOLS[k] && !seenSymbols.has(k) && !this.queue.includes(k)) this.queue.push(k); }); this.next(); },
+  next(){
+    if(this.showing || !this.queue.length || activeScreen !== 'conductor') return;
+    const k = this.queue.shift(), s = SYMBOLS[k], el = $('#sym-note');
+    seenSymbols.add(k); try { localStorage.setItem('seenSymbols', JSON.stringify([...seenSymbols])); } catch(e){}
+    $('#sym-name').textContent = s.name; $('#sym-mean').textContent = s.mean; $('#sym-role').textContent = s.role;
+    el.classList.remove('hidden'); this.showing = true; $('#stage-wrap').classList.add('sym-on');
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => { el.classList.add('hidden'); $('#stage-wrap').classList.remove('sym-on'); setTimeout(() => { this.showing = false; this.next(); }, 600); }, 5200);
+  },
+  clear(){ this.queue = []; clearTimeout(this.timer); $('#sym-note').classList.add('hidden'); $('#stage-wrap').classList.remove('sym-on'); this.showing = false; }
+};
 const sectionsNow = () => (Mission.stage && Mission.stage.sections) || (currentChapter && currentChapter.sections) || STAGE_CONFIG.sections;
 
 /* 크레셴도 판정: 여리게(≤0.4)에서 시작해 4박 이상 줄지 않고 커져 f(≥0.6)까지, 폭 0.28 이상 */
@@ -1801,7 +2170,7 @@ Object.assign(Sound, {
 /* ---------- 작곡·연주기: 확정 타점마다 이번 박의 음들을 예약 ---------- */
 const Composer = {
   prevMel:72, heldAt:0, prevAmp:.5,
-  styleFor(st){ if(currentChapter.music === 'ode') return 'ode'; if(currentChapter.music === 'handel') return 'handel'; if(currentChapter.music === 'puccini') return 'puccini'; return (currentChapter.id === 'basics' && st.no === 10) ? 'final' : st.meter === 1 ? 'chorale' : st.meter === 2 ? 'march' : st.meter === 3 ? 'waltz' : 'orchestra'; },
+  styleFor(st){ if(currentChapter.music === 'ode') return 'ode'; if(currentChapter.music === 'handel') return 'handel'; if(currentChapter.music === 'puccini') return 'puccini'; if(currentChapter.music === 'mozart') return 'mozart'; if(currentChapter.music === 'tchaikovsky') return 'swan'; return (currentChapter.id === 'basics' && st.no === 10) ? 'final' : st.meter === 1 ? 'chorale' : st.meter === 2 ? 'march' : st.meter === 3 ? 'waltz' : 'orchestra'; },
   pick(cands, target, allowRepeat){
     cands.sort((a, b) => Math.abs(a - target) - Math.abs(b - target));
     const m = (!allowRepeat && cands[0] === this.prevMel && cands.length > 1) ? cands[1] : cands[0];
@@ -1839,6 +2208,8 @@ const Composer = {
     if(style === 'ode') return this.playOde(ev, pos, t0, a, iv, vol, bright, thick);
     if(style === 'handel') return this.playHandel(ev, pos, t0, a, iv, vol, bright, thick);
     if(style === 'puccini') return this.playPuccini(ev, pos, t0, a, iv, vol, bright, thick);
+    if(style === 'mozart') return this.playMozart(ev, pos, t0, a, iv, vol, bright, thick);
+    if(style === 'swan') return this.playSwan(ev, pos, t0, a, iv, vol, bright, thick);
     const sty = STYLES[style];
     const prog = sty.prog[Math.floor((bar-1)/8) % sty.prog.length];
     const deg = prog[(bar-1) % 8], ch = chordOf(sty.key, deg, thick === 2 && deg === 4);
@@ -1903,11 +2274,13 @@ const Composer = {
     if(sec.texture === 'build' && beat === 4) S.timp(t0, vol*.45, 98, .3);
   },
   /* 페르마타: 딸림7화음을 길게 늘임 */
-  keyNow(){ const m = currentChapter && currentChapter.music; return m === 'ode' ? ODE.key : m === 'handel' ? HANDEL.key : m === 'puccini' ? PUCCINI.key : 60; },
+  keyNow(){ const m = currentChapter && currentChapter.music; return m === 'ode' ? ODE.key : m === 'handel' ? HANDEL.key : m === 'puccini' ? PUCCINI.key : m === 'mozart' ? MOZART.key : m === 'tchaikovsky' ? SWAN.key : 60; },
   /* 페르마타: 딸림7화음을 길게 늘임 (현재 곡의 조성) */
   hold(){
     if(!Sound.ready() || AudioSlot.active) return; Sound.setupFx();
-    if(currentChapter && currentChapter.music === 'handel') return;          // 헨델: 페르마타 자리는 총휴지(침묵)
+    const mu = currentChapter && currentChapter.music;
+    if(mu === 'handel' || mu === 'mozart') return;                         // 헨델·모차르트: 늘임 자리는 총휴지·급정지(침묵)
+    if(mu === 'tchaikovsky') return this.swanHold();
     const S = Sound, k = this.keyNow(), t0 = S.ctx.currentTime + .02, ch = chordOf(k, 4, true), v = .09 + .3*Physics.amp;
     S.pad(ch.concat(ch[0] - 12), t0, 4.5, v, 2600); S.lead(ch[1] + 12, t0, 4.2, v*.6, 3500); S.bass(ch[0] - 24, t0, 4.5, v);
     if(Orchestra.choirOn) ch.forEach(m => S.choir(m, t0, 4.2, v*.5));
@@ -1916,6 +2289,7 @@ const Composer = {
   finale(amp, key = 60){
     if(!Sound.ready() || AudioSlot.active) return; Sound.setupFx();
     if(currentChapter && currentChapter.music === 'handel') return this.handelCadence(amp);
+    if(currentChapter && currentChapter.music === 'tchaikovsky') return this.swanEnd(amp);
     const S = Sound, t0 = S.ctx.currentTime + .02, v = .2 + .45*clamp(amp, .3, 1), k = key;
     S.pad([k-12, k-5, k, k+4, k+7, k+12, k+16], t0, 5, v, 5200); S.brass([k, k+4, k+7, k+12], t0, 3.2, v, 5000);
     S.lead(k + 24, t0, 4.5, v*.6, 6000); S.lead(k + 12, t0, 4.5, v*.3, 4000); S.bass(k - 24, t0, 5, v);
@@ -1959,6 +2333,75 @@ const Composer = {
     if(a >= .5 && (beat === 0 || beat === 2)) S.brass(ch.concat(ch[0] + 12), t0, iv*1.6, vol*(.4 + a*.6), 1500 + a*4500);
     if(a >= .7 && beat === 0) S.timp(t0, vol*.9, 73, .7);
     if(a >= .8 && beat === 0 && barIdx % 2 === 0) S.cymbal(t0, vol*.18, 1.6);
+  },
+  /* 「피가로의 결혼」 서곡 연주: 한 박에 8분음표 4개 — 현악 재잘거림, f에선 관악·트럼펫·팀파니 투티 */
+  playMozart(ev, pos, t0, a, iv, vol, bright, thick){
+    if(Mission.def === MISSIONS.suddenEnd && Mission.s && Mission.s.stop) return;   // 급정지 뒤에는 침묵, 종결은 액센트가 맡음
+    const S = Sound, st = Mission.stage, sec = pos && pos.sec && st.score ? pos.sec : null;
+    const tex = sec ? sec.texture : st.texture;
+    const barIdx = sec ? Math.floor(pos.beatIdx/2) : Math.max(0, ev.measure - 1);
+    const beat = sec ? pos.beatIdx % 2 : (ev.beat - 1) % 2;
+    let seg = MOZART[tex] || MOZART.theme;
+    if(tex === 'contrast') seg = a >= .5 ? MOZART.tutti : MOZART.theme;               // 강약에 따라 여린 주제 ↔ 투티
+    const bar = seg[barIdx % seg.length], ch = chordOf(MOZART.key, bar.ch[beat]), notes = bar.mel[beat] || [];
+    const loud = a >= .55 || seg === MOZART.tutti, short = .55;                          // 스타카토: 음 길이를 짧게
+    notes.forEach(([m, at, d]) => {
+      const t = t0 + at*iv, dur = Math.max(.07, d*iv*short);
+      S.lead(m, t, dur, vol*(loud ? .4 : .34), bright);
+      S.lead(m - 12, t, dur, vol*.16, bright*.7);                                       // 비올라·첼로 겹침
+      if(loud) S.lead(m + 12, t, dur, vol*.1, bright);                                  // 플루트
+    });
+    S.bass(ch[0] - 24, t0, iv*.4, vol*(loud ? .9 : .5));
+    S.pluck(ch[0] - 12, t0 + iv*.5, vol*.22, 1400);
+    if(loud){
+      S.brass(ch.concat(ch[0] + 12), t0, iv*.35, vol*(.5 + a*.5), 1800 + a*4200);
+      if(beat === 0) S.timp(t0, vol*(.5 + a*.5), 73, .35); else S.timp(t0, vol*.45, 55, .3);
+    } else if(beat === 0) S.pad(ch, t0, iv*.9, vol*.3, bright*.5);
+  },
+  /* 「백조의 호수」 정경 연주: 하프 아르페지오 + 현악 트레몰로 위의 오보에 → 절정에선 금관이 테마를 */
+  playSwan(ev, pos, t0, a, iv, vol, bright, thick){
+    const S = Sound, st = Mission.stage, sec = pos && pos.sec && st.score ? pos.sec : null;
+    const tex = sec ? sec.texture : st.texture;
+    const barIdx = sec ? Math.floor(pos.beatIdx/4) : Math.max(0, ev.measure - 1);
+    const beat = sec ? pos.beatIdx % 4 : ev.beat - 1;
+    const seg = SWAN[tex] || SWAN.theme, bar = seg[barIdx % seg.length], ch = bar.ch[beat], notes = bar.mel[beat] || [];
+    const play = (shift, fn) => notes.forEach(([m, at, d]) => fn(m + shift, t0 + at*iv, Math.max(.2, d*iv*.97)));
+    const oboe = (m, t, d, v) => S.note(m, t, d, v, { type:'square', attack:.05, sus:.8, cutoff:1500 + a*1500, detune:4 });
+    const tremolo = (v) => { for(let k = 0; k < 4; k++) ch.forEach(m => S.note(m, t0 + k*iv/4, iv/4*.9, v, { type:'sawtooth', attack:.01, sus:.6, cutoff:900 + a*1500, detune:6 })); };
+    const harp = () => ch.concat(ch[0] + 12, ch[1] + 12).forEach((m, i) => S.pluck(m + 12, t0 + i*iv*.1, vol*.13, 2600));
+    const big = tex === 'climax' || (tex === 'grow' && a >= .6);
+    S.bass(ch[0] - 12, t0, iv*.95, vol*(big ? .9 : .45));
+    if(tex === 'intro' || tex === 'soft' || tex === 'coda'){
+      harp(); tremolo(vol*.07); play(0, (m, t, d) => oboe(m, t, d, vol*(tex === 'soft' ? .3 : .38)));
+      return;
+    }
+    if(tex === 'calm'){                                                                     // 절정 뒤: 현악이 테마를 낮게, 점점 잦아듦
+      tremolo(vol*.06); play(-12, (m, t, d) => S.note(m, t, d, vol*.35, { type:'sawtooth', attack:.08, sus:.8, cutoff:700 + a*1800, detune:6 }));
+      if(beat === 0) harp();
+      return;
+    }
+    // grow · climax: 악기가 더해지며 금관이 테마를, 팀파니 롤과 심벌
+    tremolo(vol*(.08 + a*.1));
+    play(0, (m, t, d) => oboe(m, t, d, vol*.3));
+    if(a >= .4) play(-12, (m, t, d) => S.note(m, t, d, vol*.3, { type:'sawtooth', attack:.05, sus:.8, cutoff:900 + a*2500, detune:6 }));
+    if(big){
+      play(-12, (m, t, d) => S.brass([m], t, d, vol*(.4 + a*.5), 1400 + a*4000));
+      if(beat === 0 || beat === 2) S.pad(ch.concat(ch[0] + 12), t0, iv*1.9, vol*.7, bright*.8);
+      for(let k = 0; k < 4; k++) S.timp(t0 + k*iv/4, vol*(.25 + a*.35)*(k ? .7 : 1), 61, .25);
+      if(beat === 0 && barIdx % 2 === 0) S.cymbal(t0, vol*.2, 1.8);
+    }
+  },
+  /* 백조의 호수: 여운(나단조 화음이 길게 잦아듦) / 마지막 타점의 고요한 종지 */
+  swanHold(){
+    const S = Sound, t0 = S.ctx.currentTime + .02, v = .07 + .15*Physics.amp, B = SWAN.Bm;
+    S.pad(B.concat(B[0] + 12), t0, 5, v, 1600); B.forEach(m => S.note(m + 12, t0, 4.6, v*.4, { type:'sawtooth', attack:.4, sus:.7, cutoff:1100, detune:6 }));
+    S.bass(B[0] - 12, t0, 5, v*.8); B.concat(B[0] + 12).forEach((m, i) => S.pluck(m + 12, t0 + i*.14, v*.6, 2400));
+  },
+  swanEnd(amp){
+    const S = Sound, t0 = S.ctx.currentTime + .02, v = .1 + .25*clamp(amp, .2, 1), B = SWAN.Bm;
+    S.pad(B.concat(B[0] + 12, B[0] - 12), t0, 6, v, 2200); S.bass(B[0] - 24, t0, 6, v); S.timp(t0, v*.6, 61, 1.6);
+    S.note(B[0] + 12, t0, 5.5, v*.5, { type:'square', attack:.1, sus:.8, cutoff:1800, detune:4 });
+    B.concat(B[0] + 12, B[1] + 12).forEach((m, i) => S.pluck(m + 12, t0 + i*.12, v*.5, 2600));
   },
   /* 「할렐루야」 연주: 바로크 축제 편성 — 통주저음(하프시코드·베이스) + 현악 + 합창 + 트럼펫·팀파니 */
   playHandel(ev, pos, t0, a, iv, vol, bright, thick){
@@ -2098,7 +2541,7 @@ const Director = {
     const score = typeof stage.score === 'function' ? stage.score() : (basics && stage.no === 10 ? FINAL_SCORE : null);
     const script = stage.script || (basics ? STAGE_SCRIPTS[stage.no] : null);
     this.final = !!score; this.cueFlash = 0;
-    this.sections = this.final ? score.map(s => ({ ...s, beats: s.bars*4 }))
+    this.sections = this.final ? score.map(s => ({ ...s, beats: s.beats || s.bars*(stage.meter || 4) }))
                   : (script || [{ beats:Infinity, demand:'normal' }]).map(s => ({ ...s }));
     this.idx = 0; this.results = this.sections.map(() => false); this.done = false; this.lastT = performance.now();
     this.enter(0, performance.now(), true);
@@ -2107,11 +2550,12 @@ const Director = {
   enter(i, t, first){
     this.idx = i; this.beatsIn = 0; this.still = 0; this.holdDone = false; this.previewFor = -1;
     const carry = this.cnt ? this.cnt.prevAmp : .5;                    // 직전 구간의 마지막 강약 (수비토 판정용)
-    this.cnt = { ok:0, soft:0, loud:0, fast:0, fastBest:0, slow:0, slowBest:0, ferm:0, cresc:0, cr:null, sfz:0, cue:0, ffRun:0, ffBest:0, marcRun:0, marcBest:0, subito:0, legRun:0, legBest:0, ariaRun:0, ariaBest:0, dim:0, dr:null, prevAmp:carry, prevIv:0 };
+    this.cnt = { ok:0, soft:0, loud:0, fast:0, fastBest:0, slow:0, slowBest:0, ferm:0, cresc:0, cr:null, sfz:0, cue:0, ffRun:0, ffBest:0, marcRun:0, marcBest:0, subito:0, legRun:0, legBest:0, ariaRun:0, ariaBest:0, dim:0, dr:null, contrast:0, fhRun:0, fhBest:0, accel:0, ar:null, longCresc:0, lcr:null, ffmRun:0, ffmBest:0, dimRit:0, drr:null, prevAmp:carry, prevIv:0 };
     if(this.final && currentChapter.ensemble === 'choir'){            // 합창단 입장 구간을 지나면 합창단이 계속 노래
       const ci = this.sections.findIndex(x => x.demand === 'choirCue'); Orchestra.choirOn = ci >= 0 && i > ci;
     }
     const s = this.sec, D = DEMANDS[s.demand];
+    if(this.final || s.demand !== 'normal') SymbolNote.intro(s.symbols || DEMAND_SYMBOLS[s.demand]);
     if(this.final){ const tx = s.now || D.now; this.showNow(tx.includes(s.name) ? tx : `${s.name} · ${tx}`, t); }
     else if(s.demand !== 'normal' || !first) this.showNow(s.now || D.now, t);
     else this.banner.mode = null;
@@ -2138,6 +2582,12 @@ const Director = {
     c.legRun = legatoStep(c.legRun, ev, this.beatsIn ? c.prevAmp : null, c.prevIv); c.legBest = Math.max(c.legBest, c.legRun);
     c.ariaRun = ariaStep(c.ariaRun, ev, c.prevIv, 56, 84); c.ariaBest = Math.max(c.ariaBest, c.ariaRun);
     c.dr = dimStep(c.dr, ev.amp, () => c.dim++);
+    if(contrastHit(this.beatsIn ? c.prevAmp : null, ev.amp)) c.contrast++;
+    c.fhRun = ariaStep(c.fhRun, ev, c.prevIv, 110, 200); c.fhBest = Math.max(c.fhBest, c.fhRun);
+    c.ar = accelStep(c.ar, ev, () => c.accel++);
+    c.lcr = crescStepN(c.lcr, ev.amp, 8, () => c.longCresc++);
+    c.ffmRun = ev.amp >= .72 ? c.ffmRun + 1 : 0; c.ffmBest = Math.max(c.ffmBest, c.ffmRun);
+    c.drr = dimRitStep(c.drr, ev, () => c.dimRit++);
     c.cr = crescStep(c.cr, ev.amp, () => c.cresc++);
     const stable = ev.interval && c.prevIv && Math.abs(ev.interval - c.prevIv)/c.prevIv <= .15;
     c.ffRun = ev.amp >= CONFIG.loudAmp ? (stable ? c.ffRun + 1 : 1) : 0; c.ffBest = Math.max(c.ffBest, c.ffRun);
@@ -2157,7 +2607,7 @@ const Director = {
   value(k){
     const c = this.cnt;
     return ({ ok:c.ok, soft:c.soft, loud:c.loud, fast:c.fastBest, slow:c.slowBest, fermata:c.ferm,
-              cresc:c.cresc, sfz:c.sfz, cue:c.cue, ffStable:c.ffBest, marcato:c.marcBest, subito:c.subito, legato:c.legBest, aria:c.ariaBest, dim:c.dim })[k.type] || 0;
+              cresc:c.cresc, sfz:c.sfz, cue:c.cue, ffStable:c.ffBest, marcato:c.marcBest, subito:c.subito, legato:c.legBest, aria:c.ariaBest, dim:c.dim, contrast:c.contrast, fastHold:c.fhBest, accel:c.accel, longCresc:c.longCresc, ffMax:c.ffmBest, dimRit:c.dimRit })[k.type] || 0;
   },
   passed(i){
     const s = this.sections[i], k = s.check; if(!k) return true;
@@ -2232,6 +2682,7 @@ const Mission = {
   stage:null, def:null, s:null, cleared:false, clearT:0, paused:false, lastT:0, resultTimer:null,
   start(stage){
     this.stage = stage; this.def = MISSIONS[stage.mission]; this.s = this.def.init(stage);
+    SymbolNote.intro(stage.symbols || MISSION_SYMBOLS[stage.mission]);
     Director.start(stage);
     this.cleared = false; this.clearT = 0; this.paused = false; this.lastT = performance.now();
     clearTimeout(this.resultTimer);
@@ -2263,7 +2714,7 @@ const Mission = {
     this.cleared = true; this.clearT = t; this.paused = true;
     clearedStages[clearKey(this.stage.no)] = true; saveCleared(); markCleared();
     Orchestra.cue('left', 1); Orchestra.cue('right', 1);
-    if(this.stage.no !== 10) Sound.fanfare(); toast(`Mission Clear · Stage ${ROMAN[this.stage.no]}`, 1800);
+    if(this.stage.no !== 10) Sound.fanfare(); toast(`Mission Clear · ${this.stage.mission === 'final' ? 'Final Stage' : 'Stage ' + ROMAN[this.stage.no]}`, 1800);
     this.resultTimer = setTimeout(() => showResult(), 1700);
   },
   drawBack(t){ if(this.def && this.def.drawBack && !this.cleared) this.def.drawBack(this.s, t, this.stage); },
@@ -2921,6 +3372,7 @@ Physics.onBeat = ev => {
   Composer.onBeat(ev, pos);
   Stage.ripples.push({ x:ev.x, y:ev.y, t0:ev.t, amp:ev.amp, color: ev.beat === 1 ? `rgb(${BRASS})` : `rgb(${INK})` });
   Stage.flash = { beat:ev.beat, t:ev.t, dyn:dynOf(ev.amp).mark, amp:ev.amp };
+  if(Mission.def && !Mission.paused) SymbolNote.intro([dynOf(ev.amp).mark]);        // 처음 나온 셈여림 기호 설명
   Mission.onBeat(ev);
 };
 
@@ -3036,7 +3488,7 @@ function showResult(){
   const score = Math.round(prog*55 + accPart*30 + (cleared ? 15 : 0));
   const grade = gradeOf(score);
   $('#res-hall').textContent = `${currentChapter.title} · ${STAGE_CONFIG.hallName}`;
-  $('#res-stage').textContent = `STAGE ${ROMAN[st.no]} · ${st.meter === 1 ? 'ONE BEAT' : st.meter + '/4'}`;
+  $('#res-stage').textContent = `${stageTag(st)} · ${st.meter === 1 ? 'ONE BEAT' : st.meter + '/4'}`;
   $('#res-title').textContent = st.title;
   const badge = $('#res-badge'); badge.textContent = cleared ? 'CLEAR' : '도전 중 종료'; badge.className = 'res-badge ' + (cleared ? 'clear' : 'end');
   const g = $('#res-grade'); g.textContent = grade; g.className = 'res-grade g-' + grade;
@@ -3105,7 +3557,7 @@ const Setup = {
     $('#setup-home').style.display = mode === 'review' ? 'none' : '';
     const st = pendingStage ? currentChapter.stages().find(x => x.no === pendingStage) : null;
     $('#setup-sub').textContent = mode === 'review' ? '거리와 사용법을 다시 확인하세요. 진행 중인 단계는 그대로 유지돼요.'
-      : st ? `${currentChapter.title} · STAGE ${ROMAN[st.no]} ${st.title}` : `${currentChapter.title} · 인식 방법을 고르고 거리를 맞춘 뒤 시작하세요.`;
+      : st ? `${currentChapter.title} · ${stageTag(st)} · ${st.title}` : `${currentChapter.title} · 인식 방법을 고르고 거리를 맞춘 뒤 시작하세요.`;
     try { $('#skip-setup').checked = localStorage.getItem('skipSetup') === '1'; } catch(e){}
     syncMethodButtons();
     if(recogMethod === 'camera' && !Cam.active && !Cam.starting) startCamera();     // 카메라 모드일 때만 켬
@@ -3213,7 +3665,7 @@ function selectStage(no){
   document.querySelectorAll('.stage-btn').forEach(b => b.classList.toggle('active', +b.dataset.no === no));
   const active = document.querySelector('.stage-btn.active'), bar = $('#stage-bar');
   if(active) bar.scrollTo({ left: active.offsetLeft - bar.offsetLeft - (bar.clientWidth - active.offsetWidth)/2, behavior:'smooth' });
-  $('#si-no').textContent = `STAGE ${ROMAN[s.no]} · ${s.meter === 1 ? 'ONE' : s.meter + '/4'}`;
+  $('#si-no').textContent = `${stageTag(s)} · ${s.meter === 1 ? 'ONE' : s.meter + '/4'}`;
   $('#si-title').textContent = s.title;
   $('#si-goal').textContent = s.goal;
   $('#btn-result').disabled = false;
@@ -3225,7 +3677,7 @@ function selectStage(no){
   Mission.start(s);
   ui.lastItemsHTML = '';
   updateClearTag();
-  toast(`STAGE ${s.no} · ${s.title} 시작!`, 1600);
+  toast(`${s.mission === 'final' ? 'FINAL STAGE' : 'STAGE ' + s.no} · ${s.title} 시작!`, 1600);
   if(!Cam.active && !Touch.enabled){
     if(recogMethod === 'camera') startCamera(); else setTouch(true);
   }
@@ -3303,7 +3755,7 @@ const SCREENS = {
       cancelAnimationFrame(rafId); rafId = requestAnimationFrame(loop);
       WakeLock.on();
     },
-    leave(){ if(Setup.open) Setup.close(); cancelAnimationFrame(rafId); stopCamera(); setTouch(false, true); hideResult(); clearTimeout(Mission.resultTimer); AudioSlot.stop(); WakeLock.off(); }
+    leave(){ if(Setup.open) Setup.close(); SymbolNote.clear(); cancelAnimationFrame(rafId); stopCamera(); setTouch(false, true); hideResult(); clearTimeout(Mission.resultTimer); AudioSlot.stop(); WakeLock.off(); }
   }
 };
 let activeScreen = 'home';
@@ -3367,7 +3819,7 @@ function renderHome(){
   currentChapter = keep;
   $('#home-progress').textContent = `${done} / ${st.length}`;
   $('#c-label').textContent = done === 0 ? '훈련 시작' : done >= st.length ? '다시 연습' : '이어서 훈련';
-  $('#c-stage').textContent = `STAGE ${ROMAN[nx.no]} · ${nx.title}`;
+  $('#c-stage').textContent = `${stageTag(nx)} · ${nx.title}`;
   // 작곡가 챕터 목록
   const cl = $('#composer-list'); cl.innerHTML = '';
   COMPOSER_CHAPTERS.filter(c => c.status !== 'hidden').forEach(c => {
@@ -3476,10 +3928,14 @@ $('#btn-guide').addEventListener('click', () => { Sound.unlock(); Setup.show('re
 $('#setup-go').addEventListener('click', () => { Sound.unlock(); Setup.go(); });
 $('#setup-home').addEventListener('click', () => { Setup.close(); openScreen('home'); });
 $('#skip-setup').addEventListener('change', e => { try { localStorage.setItem('skipSetup', e.target.checked ? '1' : '0'); } catch(_){} });
-$('#btn-bgm').addEventListener('click', () => { BGM.init(); BGM.setOn(!BGM.on); if(BGM.on && !BGM.homeOn) BGM.scheduleHome(300); });
+$('#btn-bgm').addEventListener('click', () => {                    // 음소거 토글: 이미 흐르는 음악을 끄거나 다시 켬
+  BGM.init(); BGM.setOn(!BGM.on); if(BGM.on && !BGM.homeOn && activeScreen === 'home') BGM.scheduleHome(300);
+});
 $('#btn-reset-records').addEventListener('click', () => {
   if(!window.confirm('모든 단계의 클리어 표시와 최고 기록을 지울까요?')) return;
-  clearedStages = {}; bestRecords = {}; saveCleared(); saveBest(); renderHome(); toast('연습 기록을 초기화했어요');
+  clearedStages = {}; bestRecords = {}; saveCleared(); saveBest(); renderHome();
+  seenSymbols = new Set(); try { localStorage.removeItem('seenSymbols'); } catch(e){}               // 악상기호 설명도 다시 보이게
+  toast('연습 기록과 악상기호 설명을 초기화했어요');
 });
 
 if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
@@ -3488,6 +3944,7 @@ if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
 }
 
 renderHome();
+VisitCounter.init();
 renderStages();
 /* =====================================================================
    오프닝 연출 (2장면) + 배경음악(BGM)
@@ -3532,26 +3989,37 @@ const BGM = {
     o.frequency.setValueAtTime(Sound.mtof(m)*1.25, t0); o.frequency.exponentialRampToValueAtTime(Sound.mtof(m), t0 + .1);
     g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + 2.2); o.connect(g); g.connect(this.bus); o.start(t0); o.stop(t0 + 2.3); },
   /* 오프닝 음악: 빛(현악 패드·첼레스타) → 낙하(하프 하행 글리산도) → 착지(팀파니·화음 개화·종) → 크레딧(호른 선율 + 플라갈 종지) */
-  playIntro(){
-    if(!this.init()) return; const T = Sound.ctx.currentTime + .05;
-    this.strings([38, 45], T, 3.6, .05); this.v(26, T, 3.8, .09, { attack:1.2, sustain:true, release:1.4, cutoff:300 });
-    [93, 90, 86, 81].forEach((m, i) => this.celesta(m, T + .35 + i*.28, .05));
+  playIntro(off = 0){                                            // off: 오프닝이 이미 진행된 시간(ms) — 늦게 잠금 해제돼도 화면과 맞춰 이어서 재생
+    if(!this.init() || Sound.ctx.state !== 'running') return false;
+    const now = Sound.ctx.currentTime + .05, T = now - off/1000;
+    const span = (x, d) => { const st = T + x; if(st >= now) return [st, d]; const left = d - (now - st); return left > .6 ? [now, left] : null; };
+    const at = x => (T + x >= now ? T + x : null);
+    const strings = (n, x, d, vol) => { const r = span(x, d); if(r) this.strings(n, r[0], r[1], vol); };
+    const v = (m, x, d, vol, o) => { const r = span(x, d); if(r) this.v(m, r[0], r[1], vol, o); };
+    const horn = (m, x, d, vol) => { const r = span(x, d); if(r) this.horn(m, r[0], r[1], vol); };
+    const cel = (m, x, vol) => { const t = at(x); if(t !== null) this.celesta(m, t, vol); };
+    const harp = (m, x, vol) => { const t = at(x); if(t !== null) this.harp(m, t, vol); };
+    const timp = (m, x, vol) => { const t = at(x); if(t !== null) this.timp(m, t, vol); };
+    strings([38, 45], 0, 3.6, .05); v(26, 0, 3.8, .09, { attack:1.2, sustain:true, release:1.4, cutoff:300 });
+    [93, 90, 86, 81].forEach((m, i) => cel(m, .35 + i*.28, .05));
     const gl = [98, 95, 93, 90, 88, 86, 83, 81, 78, 76, 74, 71, 69, 66, 64, 62];
-    gl.forEach((m, i) => this.harp(m, T + 1.25 + i*.05, .045 + i*.002));
-    this.timp(38, T + 2.05, .22);
-    this.strings([50, 54, 57, 61, 64], T + 2.05, 3.2, .045); this.v(38, T + 2.05, 3.2, .08, { attack:.3, sustain:true, release:1.4, cutoff:400 });
-    this.celesta(93, T + 2.15, .07); this.celesta(100, T + 2.3, .035);
-    this.strings([43, 50, 55, 59, 62, 66], T + 3.9, 2.2, .045);       // G maj9 (IV) — 크레딧 등장
-    this.strings([38, 50, 54, 57, 62, 66], T + 5.9, 3.6, .05);         // D major (I) — 플라갈 종지
-    this.v(26, T + 5.9, 3.6, .08, { attack:.6, sustain:true, release:1.6, cutoff:300 });
-    [[69, 0, 1.1], [66, 1.05, .9], [64, 1.9, .6], [62, 2.45, 2.6]].forEach(([m, at, d]) => this.horn(m, T + 3.9 + at, d, .05));
-    [74, 78, 81, 86].forEach((m, i) => this.celesta(m, T + 6.0 + i*.16, .04));
-    this.scheduleHome(9500);
+    gl.forEach((m, i) => harp(m, 1.25 + i*.05, .045 + i*.002));
+    timp(38, 2.05, .22);
+    strings([50, 54, 57, 61, 64], 2.05, 3.2, .045); v(38, 2.05, 3.2, .08, { attack:.3, sustain:true, release:1.4, cutoff:400 });
+    cel(93, 2.15, .07); cel(100, 2.3, .035);
+    strings([43, 50, 55, 59, 62, 66], 3.9, 2.2, .045);                 // G maj9 (IV) — 크레딧 등장
+    strings([38, 50, 54, 57, 62, 66], 5.9, 3.6, .05);                  // D major (I) — 플라갈 종지
+    v(26, 5.9, 3.6, .08, { attack:.6, sustain:true, release:1.6, cutoff:300 });
+    [[69, 0, 1.1], [66, 1.05, .9], [64, 1.9, .6], [62, 2.45, 2.6]].forEach(([m, x, d]) => horn(m, 3.9 + x, d, .05));
+    [74, 78, 81, 86].forEach((m, i) => cel(m, 6.0 + i*.16, .04));
+    this.scheduleHome(Math.max(300, 9500 - off));
+    return true;
   },
   /* 첫 화면 배경: 아주 작은 볼륨의 느린 화음 순환 (Dmaj9 → Bm11 → Gmaj9 → Asus4) */
   scheduleHome(ms){ clearTimeout(this.loopTimer); this.homeOn = true; this.loopTimer = setTimeout(() => this.homeStep(), ms); },
   homeStep(){
     if(!this.homeOn || !this.init()) return;
+    if(Sound.ctx.state !== 'running'){ this.loopTimer = setTimeout(() => this.homeStep(), 1000); return; }   // 잠금 해제 전에는 예약하지 않음(쌓였다 한꺼번에 울리는 것 방지)
     const T = Sound.ctx.currentTime + .05, P = [[38, [50, 54, 57, 61, 64]], [35, [47, 50, 54, 57, 64]], [31, [43, 50, 54, 57, 62]], [33, [45, 50, 52, 57, 64]]];
     const [bass, ch] = P[this.loopStep++ % P.length];
     this.strings(ch, T, 8.2, .022); this.v(bass, T, 8, .05, { attack:1.5, sustain:true, release:2, cutoff:260 });
@@ -3560,14 +4028,34 @@ const BGM = {
   },
   stopHome(){ this.homeOn = false; clearTimeout(this.loopTimer); },
   setOn(on){
-    this.on = on; try { localStorage.setItem('bgmOn', on ? '1' : '0'); } catch(e){}
+    this.on = on;
     if(this.bus && Sound.ctx){ const g = this.bus.gain, t = Sound.ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(on ? 1 : 0, t + .6); }
     const b = document.getElementById('btn-bgm'); if(b){ b.textContent = on ? 'BGM ON' : 'BGM OFF'; b.classList.toggle('off', !on); }
   },
   duck(on){ if(!this.bus || !Sound.ctx) return; const g = this.bus.gain, t = Sound.ctx.currentTime;
     g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(on && this.on ? 1 : 0, t + 1.2); }
 };
-try { BGM.on = localStorage.getItem('bgmOn') !== '0'; } catch(e){}
+/* 배경음악 자동 시작: 접속하면 기본 ON. 바로 재생을 시도하고, 브라우저 자동 재생 제한으로 막히면
+   화면 어디든 첫 터치·클릭·키 입력 순간 오디오 잠금을 풀고 곧바로 재생 (오프닝 건너뛰기는 계속 잠김) */
+BGM.on = true;
+const AudioStart = {
+  started:false, introT0:0, introOn:false,
+  kick(){
+    if(this.started || !Sound.ctx || Sound.ctx.state !== 'running') return;
+    this.started = true; BGM.init(); BGM.setOn(BGM.on);
+    if(this.introOn) BGM.playIntro(performance.now() - this.introT0);            // 오프닝 중이면 현재 장면 위치부터 이어서
+    else if(activeScreen === 'home') BGM.scheduleHome(150);
+    ['pointerdown','pointerup','touchstart','touchend','click','keydown'].forEach(ev => removeEventListener(ev, this.onGesture, true));
+  },
+  onGesture(){ Sound.unlock(); if(Sound.ctx) Sound.ctx.resume().then(() => AudioStart.kick()).catch(() => {}); AudioStart.kick(); },
+  init(){
+    ['pointerdown','pointerup','touchstart','touchend','click','keydown'].forEach(ev => addEventListener(ev, this.onGesture, { capture:true, passive:true }));
+    try { Sound.unlock(); } catch(e){}                                             // 페이지 로드 직후 즉시 재생 시도
+    if(Sound.ctx){ Sound.ctx.addEventListener('statechange', () => this.kick()); Sound.ctx.resume().then(() => this.kick()).catch(() => {}); }
+    this.kick();
+  }
+};
+AudioStart.init();
 { const b = document.getElementById('btn-bgm'); if(b){ b.textContent = BGM.on ? 'BGM ON' : 'BGM OFF'; b.classList.toggle('off', !BGM.on); } }
 
 (() => {
@@ -3589,6 +4077,7 @@ try { BGM.on = localStorage.getItem('bgmOn') !== '0'; } catch(e){}
   function finish(){
     if(finished) return; finished = true;
     box.classList.add('done'); document.body.classList.add('intro-done');
+    AudioStart.introOn = false;
     if(BGM.bus && !BGM.homeOn) BGM.scheduleHome(1800);
     setTimeout(() => { cancelAnimationFrame(raf); box.remove(); }, 1100);
   }
@@ -3658,7 +4147,7 @@ try { BGM.on = localStorage.getItem('bgmOn') !== '0'; } catch(e){}
     const tx = seg(t, T_SETTLE - 200, T_SETTLE + 400);
     if(tx > 0){ g.textAlign = 'center'; g.fillStyle = `rgba(214,189,134,${.85*tx})`;
       g.font = `500 ${Math.max(10, Math.min(13, W*.03))}px "Noto Sans KR",system-ui,sans-serif`;
-      g.fillText('C  O  N  D  U  C  T  I  N  G     S  T  U  D  I  O', cx, floorY + L*.22 + 10); }
+      g.fillText('P O D I U M   ·   C O N D U C T I N G   A C A D E M Y', cx, floorY + L*.22 + 10); }
     g.restore();
   }
   /* 장면 2: 화면 중앙 크레딧 — 위아래 가는 금빛 선이 펼쳐지고 문구가 천천히 떠오름 */
@@ -3696,17 +4185,16 @@ try { BGM.on = localStorage.getItem('bgmOn') !== '0'; } catch(e){}
   function begin(){
     if(begun) return; begun = true;
     box.classList.add('playing');
-    if(BGM.on) BGM.playIntro(); else BGM.init();
+    AudioStart.introT0 = performance.now(); AudioStart.introOn = true;
+    if(AudioStart.started && BGM.on) BGM.playIntro(0);
     raf = requestAnimationFrame(frame);
     setTimeout(finish, 9500);                                          // 안전장치
   }
-  // 입장 화면: 한 번 누르면 시작(소리 허용). 오프닝은 건너뛸 수 없으며 끝까지 재생된 뒤에만 홈으로 넘어감
-  box.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if(!begun) begin(); });
+  // 오프닝은 접속 즉시 자동 재생되며 건너뛸 수 없음 — 화면 탭·키 입력은 오디오 잠금 해제(AudioStart)에만 쓰이고 연출은 끝까지 재생
+  box.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); });
   addEventListener('keydown', function k(e){ if(finished){ removeEventListener('keydown', k, true); return; }
-    e.preventDefault(); e.stopImmediatePropagation(); if(!begun) begin(); }, true);   // 오프닝 중 모든 키 입력 차단
-  // 입장 전 대기: 어둠 속에 아주 희미한 빛 한 점
-  (function idle(now){ if(begun || finished) return; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#050608'; g.fillRect(0, 0, W, H);
-    star(W/2, H*.42, 6 + 2*Math.sin(now/500), .35 + .15*Math.sin(now/700)); requestAnimationFrame(idle); })(performance.now());
+    e.preventDefault(); e.stopImmediatePropagation(); }, true);                    // 오프닝 중 모든 키 입력 차단
+  begin();
 })();
 
 renderBeatDots(4);
