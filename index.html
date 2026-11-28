@@ -90,6 +90,8 @@
   .res-btns.two{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ov-note{display:inline-block;margin:-6px 0 16px;font-size:12px;letter-spacing:.14em;color:var(--brass2);border-bottom:1px solid var(--rule);padding:3px 0}
   .ov-note.hidden{display:none}
+  .credit{margin-top:30px;text-align:center;font-family:var(--serif);font-style:italic;font-size:11.5px;letter-spacing:.08em;color:#7d786e}
+  .credit span{color:var(--brass);opacity:.7;margin:0 4px;font-style:normal}
   .home-foot{margin-top:26px;text-align:center;color:var(--faint);font-size:10.5px;letter-spacing:.24em}
   .home-foot:empty{display:none}
 
@@ -347,6 +349,7 @@
         <button data-method="touch">터치 · 마우스</button>
       </div>
       <button class="home-reset" id="btn-reset-records">연습 기록 초기화</button>
+      <p class="credit">Produced by Y. Yeojun <span>·</span> Music Education</p>
       <footer class="home-foot" id="home-foot"></footer>
     </div>
   </section>
@@ -500,7 +503,7 @@
   const seg = (t, a, b) => Math.max(0, Math.min(1, (t - a)/(b - a)));
   const dust = Array.from({ length:26 }, () => ({ x:(Math.random() - .5), y:Math.random(), s:.6 + Math.random()*1.6, v:.02 + Math.random()*.05, p:Math.random()*6.3 }));
   const sparks = [];
-  const T_LIGHT = 300, T_ORB = 1450, T_DROP = 1250, T_LAND = 2050, T_SETTLE = 2500, T_END = 3350;
+  const T_LIGHT = 300, T_ORB = 1450, T_DROP = 1250, T_LAND = 2050, T_SETTLE = 2500, T_CREDIT = 2950, T_END = 4050;
 
   function finish(){
     if(finished) return; finished = true;
@@ -588,6 +591,10 @@
     if(tx > 0){ g.textAlign = 'center'; g.fillStyle = `rgba(214,189,134,${.85*tx})`;
       g.font = `500 ${Math.max(10, Math.min(13, W*.03))}px "Noto Sans KR",system-ui,sans-serif`;
       g.fillText('C  O  N  D  U  C  T  I  N  G     S  T  U  D  I  O', cx, floorY + L*.22 + 10); }
+    const cr = seg(t, T_CREDIT, T_CREDIT + 600);                     // 다음 장면: 제작 크레딧
+    if(cr > 0){ g.textAlign = 'center'; g.fillStyle = `rgba(160,154,142,${.75*cr})`;
+      g.font = `italic 400 ${Math.max(10.5, Math.min(13, W*.032))}px "Noto Serif KR",serif`;
+      g.fillText('Produced by Y. Yeojun · Music Education', cx, floorY + L*.22 + 34 + (1 - cr)*4); }
     if(t >= T_END) finish();
     if(!finished || t < T_END + 900) raf = requestAnimationFrame(frame);
   }
