@@ -452,6 +452,7 @@ const CONFIG = {
   bpm:{ gaugeMin:60, gaugeMax:160, hardMin:30, hardMax:220 },
   trailMs:750, ampWindowMs:1600, phraseResetMs:2200, noHandHintMs:8000,
   softAmp:.30, loudAmp:.60,          // pp~p / f~ff 판정 기준
+  orchestra:{ enabled:true },        // 무대 뒤 오케스트라 연주자 레이어 (false면 끔)
   mediapipe:{
     module:'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs',
     wasm:'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm',
@@ -725,6 +726,13 @@ function leftRaised(){
   }
   return false;
 }
+/* 왼손이 화면 어느 쪽에 있는지 (7단계 강조 파트 결정) */
+function leftHandSide(){
+  let x = null;
+  if(Cam.active){ const h = Physics.hands.get('L'); if(h && h.sx !== null) x = h.sx; }
+  else for(const p of Touch.pointers.values()) if(p.id !== 'T1'){ x = p.lx; break; }
+  return x === null ? 'left' : (x < Stage.W/2 ? 'left' : 'right');
+}
 /* 페르마타 공통: 손이 멈춘 시간 누적 → 다음 타점에서 성공 판정 */
 function stillAccumulate(s, t, dt){
   if(!Physics.lastBeatT || s.run < 3) { s.still = 0; return; }
@@ -782,7 +790,7 @@ const MISSIONS = {
     onTick(s, t){
       const up = leftRaised();
       if(up && !s.raised){
-        if(Physics.lastBeatT && t - Physics.lastBeatT < 2000){ s.n++; s.flash = t; Sound.cue(); toast('🙌 왼손 강조 신호 성공!', 1300); }
+        if(Physics.lastBeatT && t - Physics.lastBeatT < 2000){ s.n++; s.flash = t; Sound.cue(); toast('🙌 왼손 강조 신호 성공!', 1300); Orchestra.cue(leftHandSide(), 1); }
         else s.miss = t;
       }
       s.raised = up;
@@ -816,7 +824,7 @@ const MISSIONS = {
         const zone = h.sx < Stage.W*.22 ? 'left' : h.sx > Stage.W*.78 ? 'right' : null;
         if(zone === s.side){
           s.n++; s.flash = { t, side:s.side }; s.last = s.side; s.side = null; s.wait = t + 1300;
-          toast(`🎯 ${STAGE_CONFIG.sections[zone]} 큐 사인 성공!`, 1300); Sound.playBeat({ beat:1, measure:s.n, amp:.7, bpm:90, meter:4 });
+          toast(`🎯 ${STAGE_CONFIG.sections[zone]} 큐 사인 성공!`, 1300); Orchestra.cue(zone, 1); Sound.playBeat({ beat:1, measure:s.n, amp:.7, bpm:90, meter:4 });
           break;
         }
       }
@@ -880,6 +888,7 @@ const MISSIONS = {
       while(s.phase < 4 && done(this.phases[s.phase].items(s))){
         s.phase++;
         if(s.phase < 4){ toast(`✨ 구간 통과! 다음: ${this.phases[s.phase].name}`, 2000); Sound.cue(); }
+        Orchestra.cue('left', .9); Orchestra.cue('right', .9);
       }
     },
     progress(s){
@@ -959,6 +968,7 @@ const Mission = {
     if(this.cleared || this.progress() < 1) return;
     this.cleared = true; this.clearT = t; this.paused = true;
     clearedStages[this.stage.no] = true; saveCleared(); markCleared();
+    Orchestra.cue('left', 1); Orchestra.cue('right', 1);
     Sound.fanfare(); toast(`🎉 MISSION CLEAR! STAGE ${this.stage.no}`, 1800);
     this.resultTimer = setTimeout(() => showResult(), 1700);
   },
@@ -1105,8 +1115,172 @@ function resizeStage(){
   Stage.W = Math.max(1, r.width); Stage.H = Math.max(1, r.height);
   canvas.width = Math.round(Stage.W*Stage.dpr); canvas.height = Math.round(Stage.H*Stage.dpr);
   Physics.unit = Math.min(Stage.W, Stage.H);
+  Orchestra.layout(Stage.W, Stage.H, Stage.dpr);
 }
 new ResizeObserver(resizeStage).observe($('#stage-wrap'));
+
+/* =====================================================================
+   오케스트라 연주자 레이어 (무대 뒤쪽 배경) — Canvas 도형만 사용, 외부 이미지 없음
+   - 바닥·단상·파트 이름은 크기가 바뀔 때만 오프스크린 캔버스에 한 번 그려 재사용
+   - 연주자는 매 프레임 간단한 도형만 그림 (그림자 블러 미사용 → 모바일 성능 고려)
+   - 연동: 타점·BPM → 박자 타기/활 방향, 강약 → 동작 크기, 멈춤 → 대기 자세, 큐 → 해당 파트 조명·활기
+   ===================================================================== */
+const ORCH_STYLE = {
+  bodies:['#3a3168','#2f3a66','#45305f','#2d4058'], hair:['#1a1426','#2b1d16','#3a2a1c','#141a26'],
+  skin:'#c9a68c', wood:'#8a5a35', woodDark:'#5b3a22', brass:'#c49a42', reed:'#1d1a24',
+  baseAlpha:.62, cameraAlpha:.5,
+};
+const Orchestra = {
+  players:[], bg:null, W:0, H:0, energy:0, hl:{ left:0, right:0 }, zones:{}, lastT:0,
+  layout(W, H, dpr){
+    if(!CONFIG.orchestra.enabled) return;
+    this.W = W; this.H = H; this.players = [];
+    const n = W < 520 ? 2 : W < 900 ? 3 : 4;                  // 화면 폭에 따라 한 줄 인원 조절
+    const base = clamp(Math.min(W, H)*.15, 30, 92);
+    const rows = [ { y:H*.74, sc:.8, a:.72 }, { y:H*(W < H ? .89 : .95), sc:1, a:1 } ]; // 뒷줄 → 앞줄 순서로 그림
+    let seed = 7; const rnd = () => (seed = (seed*9301 + 49297) % 233280) / 233280;
+    ['left','right'].forEach(side => {
+      const x0 = side === 'left' ? W*.05 : W*.6, x1 = side === 'left' ? W*.4 : W*.95;
+      rows.forEach((row, ri) => {
+        for(let i=0;i<n;i++){
+          const frac = (i + .5)/n;
+          const toCenter = side === 'left' ? frac : 1 - frac;          // 지휘자 쪽일수록 살짝 위(반원 배치)
+          this.players.push({
+            x:lerp(x0, x1, frac) + (ri === 0 ? (side === 'left' ? 1 : -1)*(x1-x0)/n*.25 : 0),
+            y:row.y - toCenter*H*.035, s:base*row.sc, a:row.a, side, f:side === 'left' ? 1 : -1,
+            type: side === 'left' ? (ri === 0 ? 'violin' : 'cello') : (ri === 0 ? 'clarinet' : 'horn'),
+            v:.7 + rnd()*.6, off:rnd()*.25,
+            body:ORCH_STYLE.bodies[(i + ri*2) % 4], hair:ORCH_STYLE.hair[(i*3 + ri) % 4],
+          });
+        }
+      });
+    });
+    // 정적 배경(바닥·단상·파트 이름) 캐시
+    const c = this.bg || (this.bg = document.createElement('canvas'));
+    c.width = Math.round(W*dpr); c.height = Math.round(H*dpr);
+    const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    const floor = g.createLinearGradient(0, H*.6, 0, H);
+    floor.addColorStop(0, 'rgba(70,46,34,0)'); floor.addColorStop(.35, 'rgba(70,46,34,.22)'); floor.addColorStop(1, 'rgba(50,32,24,.45)');
+    g.fillStyle = floor; g.fillRect(0, H*.6, W, H*.4);
+    g.strokeStyle = 'rgba(255,220,170,.07)'; g.lineWidth = 2;
+    [1.05, 1.22].forEach(k => { g.beginPath(); g.ellipse(W/2, H*1.32, W*.62*k, H*.62*k, 0, Math.PI*1.08, Math.PI*1.92); g.stroke(); });
+    g.fillStyle = 'rgba(255,255,255,.22)'; g.font = `700 ${clamp(W*.022,10,13)}px system-ui`; g.textBaseline = 'bottom';
+    g.textAlign = 'left';  g.fillText('🎻 ' + STAGE_CONFIG.sections.left, W*.04, H*.66);
+    g.textAlign = 'right'; g.fillText(STAGE_CONFIG.sections.right + ' 🎺', W*.96, H*.66);
+  },
+  cue(side, strength){ if(side) this.hl[side] = Math.max(this.hl[side], strength); },
+  update(t){
+    const dt = clamp(t - (this.lastT || t), 0, 100); this.lastT = t;
+    // 연주 중 판단: 최근 타점 간격의 약 1.8배 안에 다음 타점이 있으면 연주, 아니면 멈춤(페르마타·대기)
+    const iv = Physics.intervals.length ? Physics.intervals[Physics.intervals.length-1] : 700;
+    const hold = clamp(iv*1.8, 900, 2200);
+    const playing = !!Physics.lastBeatT && t - Physics.lastBeatT < hold;
+    const target = playing ? .3 + .7*clamp(Physics.amp, 0, 1) : 0;
+    this.energy += (target - this.energy) * (playing ? .12 : .06);
+    this.hl.left = Math.max(0, this.hl.left - dt/1400); this.hl.right = Math.max(0, this.hl.right - dt/1400);
+    // 기준 손이 아닌 손(왼손·두 번째 손가락)이 좌/우 구역에 들어가면 해당 파트 강조
+    for(const h of Physics.hands.values()){
+      if(h.id === Physics.primaryId || h.sx === null || t - h.lastSeen > 400){ this.zones[h.id] = null; continue; }
+      const z = h.sx < this.W*.22 ? 'left' : h.sx > this.W*.78 ? 'right' : null;
+      if(z && z !== this.zones[h.id]) this.cue(z, .75);
+      this.zones[h.id] = z;
+    }
+    const ph = playing ? clamp((t - Physics.lastBeatT)/iv, 0, 1) : 1;
+    const ease = ph < .5 ? 2*ph*ph : 1 - Math.pow(-2*ph + 2, 2)/2;
+    const dir = Physics.beatsTotal % 2 ? 1 : -1;               // 박마다 활 방향 교대 (다운·업 보우)
+    return { playing, ph, pulse: playing ? Math.exp(-ph*5) : 0, bow: dir*(ease*2 - 1),
+             sway: Math.sin((Physics.beatsTotal + ph) * Math.PI) };
+  },
+  draw(t){
+    if(!CONFIG.orchestra.enabled || !this.players.length) return;
+    const P = this.update(t), { W, H } = this;
+    const base = Cam.active ? ORCH_STYLE.cameraAlpha : ORCH_STYLE.baseAlpha;
+    ctx.save();
+    ctx.globalAlpha = Cam.active ? .75 : 1;
+    if(this.bg) ctx.drawImage(this.bg, 0, 0, W, H);
+    // 큐 받은 파트 조명
+    ['left','right'].forEach(side => {
+      const h = this.hl[side]; if(h < .02) return;
+      const cx = side === 'left' ? W*.22 : W*.78;
+      const g = ctx.createRadialGradient(cx, H*.86, 4, cx, H*.86, W*.3);
+      g.addColorStop(0, `rgba(255,214,140,${.32*h})`); g.addColorStop(1, 'rgba(255,214,140,0)');
+      ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(side === 'left' ? 0 : W*.5, H*.5, W*.5, H*.5);
+    });
+    for(const p of this.players){
+      const hl = this.hl[p.side];
+      const e = clamp(this.energy + hl*.55, 0, 1.25);                // 큐 받으면 더 활기차게
+      ctx.globalAlpha = clamp((base + hl*.3) * p.a, 0, 1);
+      this.drawPlayer(p, e, P, hl);
+    }
+    ctx.restore();
+  },
+  drawPlayer(p, e, P, hl){
+    const s = p.s, k = clamp(e*2.5, 0, 1), O = ORCH_STYLE, TAU = Math.PI*2;
+    const phase = (P.sway*Math.cos(p.off*6) );
+    const sway = phase*.1*e*p.v, nod = P.pulse*e*s*.06;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.scale(p.f, 1);
+    ctx.fillStyle = '#120e22'; ctx.fillRect(-s*.26, -s*.06, s*.52, s*.07);          // 의자
+    ctx.rotate(sway);
+    ctx.fillStyle = p.body; ctx.beginPath(); ctx.ellipse(0, -s*.34, s*.19, s*.3, 0, 0, TAU); ctx.fill();
+    if(hl > .05){ ctx.strokeStyle = `rgba(255,214,140,${.8*hl})`; ctx.lineWidth = 2; ctx.stroke(); }
+    ctx.fillStyle = O.skin; ctx.beginPath(); ctx.arc(s*.02, -s*.76 + nod, s*.13, 0, TAU); ctx.fill();
+    ctx.fillStyle = p.hair; ctx.beginPath(); ctx.arc(s*.0, -s*.79 + nod, s*.135, Math.PI*1.02, Math.PI*1.98); ctx.fill();
+    ctx.lineCap = 'round';
+    const L = (a, b) => a + (b - a)*k;
+    if(p.type === 'violin' || p.type === 'cello'){
+      const bowS = P.bow*Math.min(e, 1.2)*s*(p.type === 'violin' ? .22 : .26);
+      if(p.type === 'violin'){
+        ctx.save(); ctx.translate(L(s*.1, s*.04), L(-s*.2, -s*.62) + nod*.5); ctx.rotate(L(1.2, .25));
+        ctx.fillStyle = O.wood; ctx.beginPath(); ctx.ellipse(s*.16, 0, s*.13, s*.065, 0, 0, TAU); ctx.fill();
+        ctx.strokeStyle = O.woodDark; ctx.lineWidth = s*.03; ctx.beginPath(); ctx.moveTo(s*.28, 0); ctx.lineTo(s*.45, 0); ctx.stroke();
+        ctx.restore();
+        const ang = -.35, ca = Math.cos(ang), sa = Math.sin(ang);
+        const bx = L(s*.2, s*.16 + ca*bowS), by = L(-s*.1, -s*.58 + sa*bowS);
+        const len = s*.32, ra = L(1.45, ang), rc = Math.cos(ra), rs = Math.sin(ra);
+        ctx.strokeStyle = 'rgba(240,230,210,.85)'; ctx.lineWidth = Math.max(1, s*.018);
+        ctx.beginPath(); ctx.moveTo(bx - rc*len, by - rs*len); ctx.lineTo(bx + rc*len, by + rs*len); ctx.stroke();
+        ctx.strokeStyle = p.body; ctx.lineWidth = s*.07;
+        ctx.beginPath(); ctx.moveTo(-s*.1, -s*.52); ctx.lineTo(bx - rc*len*.7, by - rs*len*.7); ctx.stroke();
+      } else {
+        ctx.fillStyle = O.wood; ctx.beginPath(); ctx.ellipse(s*.24, -s*.22, s*.13, s*.24, L(.25, .08), 0, TAU); ctx.fill();
+        ctx.strokeStyle = O.woodDark; ctx.lineWidth = s*.035;
+        ctx.beginPath(); ctx.moveTo(s*.22, -s*.44); ctx.lineTo(L(s*.3, s*.18), -s*.86); ctx.stroke();
+        const bx = L(s*.08, s*.24 + bowS), by = L(-s*.12, -s*.2);
+        const len = s*.3, ra = L(1.3, -.08), rc = Math.cos(ra), rs = Math.sin(ra);
+        ctx.strokeStyle = 'rgba(240,230,210,.85)'; ctx.lineWidth = Math.max(1, s*.02);
+        ctx.beginPath(); ctx.moveTo(bx - rc*len, by - rs*len); ctx.lineTo(bx + rc*len, by + rs*len); ctx.stroke();
+        ctx.strokeStyle = p.body; ctx.lineWidth = s*.07;
+        ctx.beginPath(); ctx.moveTo(-s*.06, -s*.5); ctx.lineTo(bx - rc*len*.75, by - rs*len*.75); ctx.stroke();
+      }
+    } else {
+      const lift = (p.type === 'horn' ? .12 + .28*Math.min(e, 1) : .25*Math.min(e, 1)) + P.pulse*e*.1;
+      ctx.save(); ctx.translate(s*.08, -s*.73 + nod);
+      ctx.rotate(L(p.type === 'horn' ? 1.25 : 1.45, (p.type === 'horn' ? 0 : .95) - lift));
+      const col = p.type === 'horn' ? O.brass : O.reed, len = s*(p.type === 'horn' ? .42 : .48);
+      ctx.strokeStyle = col; ctx.lineWidth = s*(p.type === 'horn' ? .05 : .045);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(len, 0); ctx.stroke();
+      ctx.fillStyle = col; ctx.beginPath();
+      if(p.type === 'horn'){ ctx.moveTo(len, 0); ctx.lineTo(len + s*.14, -s*.09); ctx.lineTo(len + s*.14, s*.09); ctx.closePath(); }
+      else ctx.arc(len, 0, s*.045, 0, TAU);
+      ctx.fill();
+      if(k > .5 && P.pulse > .03){                                   // 타점마다 소리 퍼짐
+        const rr = s*(.06 + .18*(1 - P.pulse))*(.6 + .6*Math.min(e, 1.2));
+        ctx.globalAlpha *= P.pulse; ctx.strokeStyle = 'rgba(255,230,170,.9)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(len + s*.2, 0, rr, -1, 1); ctx.stroke();
+      }
+      ctx.restore();
+      ctx.strokeStyle = p.body; ctx.lineWidth = s*.07;
+      ctx.beginPath(); ctx.moveTo(s*.0, -s*.5); ctx.lineTo(L(s*.12, s*.2), L(-s*.3, -s*.66)); ctx.stroke();
+    }
+    ctx.restore();
+    // 보면대
+    ctx.strokeStyle = 'rgba(30,24,50,.9)'; ctx.lineWidth = Math.max(1, s*.025);
+    const sx = p.x + p.f*s*.48;
+    ctx.beginPath(); ctx.moveTo(sx, p.y); ctx.lineTo(sx, p.y - s*.5); ctx.stroke();
+    ctx.fillStyle = 'rgba(40,32,64,.95)'; ctx.fillRect(sx - s*.12, p.y - s*.6, s*.24, s*.12);
+  }
+};
+
 
 function guideGeometry(){
   const { W, H } = Stage, r = Math.min(W, H)*.27, cx = W/2, cy = H*.46, m = Guide.m;
@@ -1237,6 +1411,7 @@ function drawRipples(t){
 function draw(t){
   ctx.setTransform(Stage.dpr, 0, 0, Stage.dpr, 0, 0);
   drawBackground(t);
+  Orchestra.draw(t);
   Mission.drawBack(t);
   drawGuide(t);
   drawTrails(t);
