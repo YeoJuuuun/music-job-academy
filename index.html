@@ -330,10 +330,10 @@ const DYNAMICS = [
 const HAND_COLORS = { R:'#f5c451', L:'#5fd4ff', T1:'#f5c451', T2:'#5fd4ff', T3:'#ff6fa8', T4:'#6ee7a8' };
 
 /* ---------- 지휘 가이드 방향 ----------
-   m = -1(기본): 화면에서 2박 '안'이 오른쪽, 3박 '바깥'이 왼쪽 (교사 테스트 기준)
-   m =  1      : 2박 왼쪽, 3박 오른쪽. '가이드 좌우 바꾸기' 버튼으로 전환, 기기에 기억 */
-const Guide = { m:-1 };
-try { const v = localStorage.getItem('conductorGuideM'); if(v === '1' || v === '-1') Guide.m = +v; } catch(e){}
+   m =  1(기본): 표준 4/4 도형 — 2박 '안' 왼쪽, 3박 '바깥' 오른쪽 (PC·모바일·카메라·터치 공통)
+   m = -1      : 좌우 반전. '가이드 좌우 바꾸기' 버튼으로 전환, 기기에 기억 */
+const Guide = { m:1 };
+try { const v = localStorage.getItem('conductorGuideM2'); if(v === '1' || v === '-1') Guide.m = +v; } catch(e){}
 
 /* ---------- 유틸 ---------- */
 const $ = s => document.querySelector(s);
@@ -1026,9 +1026,9 @@ $('#btn-sound').addEventListener('click', e => {
 });
 $('#btn-flip').addEventListener('click', () => {
   Guide.m *= -1;
-  try { localStorage.setItem('conductorGuideM', String(Guide.m)); } catch(e){}
+  try { localStorage.setItem('conductorGuideM2', String(Guide.m)); } catch(e){}
   Physics.resetBeats();
-  toast(Guide.m === -1 ? '가이드: 2박 오른쪽 · 3박 왼쪽' : '가이드: 2박 왼쪽 · 3박 오른쪽', 1600);
+  toast(Guide.m === 1 ? '가이드: 표준 (2박 왼쪽 · 3박 오른쪽)' : '가이드: 좌우 반전 (2박 오른쪽 · 3박 왼쪽)', 1800);
 });
 $('#btn-reset').addEventListener('click', () => { Physics.resetBeats(); ui.fb.textContent = '박자를 초기화했어요. 1박부터 다시!'; });
 $('#sens').addEventListener('input', e => {
