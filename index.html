@@ -1247,6 +1247,49 @@ const MISSIONS = {
     note:(s)=> !s.fastDone ? '타점 간격을 짧게! 100 BPM 이상으로 가속' : !s.ferm ? '손을 완전히 멈추고 소리를 늘이세요' : !s.cut ? '이제 한 번 내려찍어 끊으세요 (컷오프)' : '완료!',
     drawFront(s, t){ if(s.fastDone && (!s.cut || t - s.flash < 900)) drawFermata({ run:3, still:s.ferm ? 1500 : s.still, flash:s.flash }, t, 1500); }
   },
+  /* ---------- 헨델 「할렐루야」 챕터용 미션 ---------- */
+  marcato:{
+    init:()=>({ run:0, best:0, prevIv:0 }),
+    onBeat(s, ev){ s.run = marcatoStep(s.run, ev, s.prevIv); s.best = Math.max(s.best, s.run); if(ev.interval) s.prevIv = ev.interval; },
+    items:(s, st)=>[{ label:'마르카토 연속 (mf 이상 · 간격 차 20% 이내)', cur:s.best, max:st.target }],
+    note:(s)=> s.run ? `마르카토 ${s.run}박 — 한 박 한 박 또렷하게 끊어 찍기` : '팔을 너무 작게 쓰지 말고(mf 이상), 같은 간격으로 또렷하게',
+  },
+  subito:{
+    init:()=>({ n:0, prev:.5, flash:0 }),
+    onBeat(s, ev){
+      if(s.prev >= CONFIG.loudAmp && ev.amp <= CONFIG.softAmp + .05){ s.n++; s.flash = ev.t; toast('수비토 피아노! 갑자기 여리게'); Orchestra.cue('right', .6); }
+      s.prev = ev.amp;
+    },
+    items:(s, st)=>[{ label:'수비토 p (센 타점 바로 다음 박을 여리게)', cur:s.n, max:st.target }],
+    note:(s)=> s.prev >= CONFIG.loudAmp ? '지금! 다음 박을 갑자기 작게 (p)' : '먼저 한 박을 크게(f) 찍은 뒤, 바로 다음 박을 작게',
+    drawFront(s, t){ if(t - s.flash < 800){ const { W } = Stage, k = (t - s.flash)/800; ctx.save(); ctx.globalAlpha = 1 - k;
+      ctx.textAlign = 'center'; ctx.fillStyle = `rgb(${INK})`; ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 8;
+      ctx.font = `italic 400 ${clamp(W*.055,24,46)}px ${SERIF}`; ctx.fillText('subito p', W/2, (Stage.padTop || 0) + 40 + k*8); ctx.restore(); } }
+  },
+  gpAdagio:{
+    init:()=>({ n:0, ready:false, gp:false, end:false, still:0, run:0, prevIv:0, flash:0 }),
+    onBeat(s, ev, st){
+      if(!s.ready){
+        s.n = marcatoStep(s.n, ev, s.prevIv); if(ev.interval) s.prevIv = ev.interval;
+        if(s.n >= st.target){ s.ready = true; toast('좋아요! 이제 손을 완전히 멈춰 총휴지(G.P.)'); }
+      } else if(s.gp && !s.end){
+        s.end = true; s.flash = ev.t; Composer.finale(ev.amp, Composer.keyNow()); Orchestra.cue('left', 1); Orchestra.cue('right', 1);
+        toast('할렐루야! 장엄한 아다지오 종지');
+      }
+      s.run++; s.still = 0;
+    },
+    onTick(s, t, dt){
+      if(!s.ready || s.gp) return;
+      stillAccumulate(s, t, dt);
+      if(s.still >= 1500){ s.gp = true; toast('총휴지(G.P.) — 모두 침묵! 이제 천천히 마지막 타점'); }
+    },
+    items:(s, st)=>[
+      { label:'마르카토 연속', cur:s.ready ? st.target : s.n, max:st.target },
+      { label:'총휴지 G.P.: 1.5초 침묵', cur:s.gp ? 1 : 0, max:1, text:s.gp ? '완료' : s.ready ? `${(s.still/1000).toFixed(1)}/1.5초` : '대기' },
+      { label:'아다지오 종지: 마지막 타점', cur:s.end ? 1 : 0, max:1, text:s.end ? '완료' : '대기' } ],
+    note:(s)=> !s.ready ? '또렷한 마르카토로 박을 이어 가세요' : !s.gp ? '손을 완전히 멈추세요 — 모두가 숨을 멈추는 총휴지' : !s.end ? '천천히, 크게 한 번 내려찍어 마지막 "할렐루야"' : '완료!',
+    drawFront(s, t){ if(s.ready && (!s.end || t - s.flash < 900)) drawGP(s.gp ? 1500 : s.still, t, s.flash); }
+  },
   final:{
     init:()=>({}),
     progress(){ return Director.progressFinal(); },
@@ -1260,6 +1303,25 @@ const MISSIONS = {
     }
   },
 };
+/* 마르카토 판정: mf 이상(0.45)으로, 직전과 간격 차 20% 이내인 타점이 이어지면 연속 수 증가 */
+function marcatoStep(run, ev, prevIv){
+  if(ev.amp < .45) return 0;
+  const stable = ev.interval && prevIv && Math.abs(ev.interval - prevIv)/prevIv <= .2;
+  return stable ? run + 1 : 1;
+}
+/* 총휴지(G.P.) 표시: 멈춘 시간만큼 원이 채워짐 */
+function drawGP(still, t, flash){
+  const { W, H } = Stage, k = t - flash < 900 ? 1 : clamp(still/1500, 0, 1);
+  if(still < 250 && t - flash >= 900) return;
+  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const size = clamp(Math.min(W, H)*.12, 32, 78), fx = W/2, fy = (Stage.padTop || 0) + size*.7;
+  ctx.globalAlpha = .3 + .7*k; ctx.fillStyle = k >= 1 ? `rgb(${BRASS})` : `rgb(${INK})`;
+  ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 8;
+  ctx.font = `italic 400 ${size*.62}px ${SERIF}`; ctx.fillText('G.P.', fx, fy);
+  ctx.shadowBlur = 0; ctx.beginPath(); ctx.arc(fx, fy, size*.62, -Math.PI/2, -Math.PI/2 + Math.PI*2*k);
+  ctx.strokeStyle = `rgba(${BRASS},.85)`; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.restore();
+}
 function drawFermata(s, t, minMs){
   const { W, H } = Stage;
   const show = (s.run >= 3 && s.still > 300) || t - s.flash < 900;
@@ -1323,6 +1385,9 @@ const DEMANDS = {
   sfz:     { soon:'잠시 후 금관·팀파니 악센트! 한 박을 강하게 내려찍으세요!', now:'sfz · 보통으로 젓다가 한 박만 강하게' },
   choirCue:{ soon:'잠시 후 합창단 큐 사인을 주세요!', now:'합창단 입장 · 왼손을 들거나 오른쪽 합창단 쪽으로 큐' },
   ffStable:{ soon:'잠시 후 ff 클라이맥스! 크게, 일정한 템포로!', now:'환희의 클라이맥스 · ff로 크고 일정하게' },
+  marcato: { soon:'잠시 후 또렷한 마르카토로!', now:'마르카토 · 한 박 한 박 또렷하게 (mf 이상)' },
+  subito:  { soon:'잠시 후 갑자기 여리게(수비토 p)! 센 박 다음 바로 작게', now:'수비토 피아노 · 크게 한 박 → 바로 다음 박을 작게' },
+  fugue:   { soon:'잠시 후 푸가! 성부가 차례로 들어와요', now:'푸가 · 베이스→테너→알토→소프라노 입장 · 도형을 또렷하게' },
 };
 /* 단계별 구간 대본 (beats: 이 구간의 타점 수) — 없는 단계는 normal 반복 */
 const STAGE_SCRIPTS = {
@@ -1374,6 +1439,41 @@ const COMPOSER_CHAPTERS = [
         learn:'1~6단계 종합', goal:'저음 도입 → 크레셴도 → 악센트 → 합창단 입장 → ff 클라이맥스 → 가속 → 페르마타 컷오프' },
     ],
   },
+  {
+    id:'handel', tag:'H', status:'active', short:'헨델',
+    composer:'조지 프리드리히 헨델', composerEn:'George Frideric Handel', years:'1685 – 1759',
+    work:'오라토리오 「메시아」 HWV 56 중 「할렐루야」 합창', workShort:'「메시아」 할렐루야', workEn:'Messiah, HWV 56 — "Hallelujah" Chorus',
+    music:'handel', ensemble:'choir', sections:{ left:'오케스트라', right:'합창단' },
+    audio:{ src:'', baseBpm:100 },
+    card:{
+      intro:'독일 할레에서 태어나 이탈리아에서 오페라를 익힌 뒤 영국 런던에서 활동한 바로크 시대의 대표 작곡가입니다. 바흐와 같은 해에 태어났으며, 영국 국적을 얻어 오페라와 오라토리오로 큰 명성을 얻었습니다.',
+      points:[
+        '「메시아」는 1741년 여름 약 3주 남짓 만에 완성한 오라토리오(종교적 내용의 대규모 합창곡)로, 1742년 4월 아일랜드 더블린에서 초연되었습니다. 대본은 찰스 제넨스가 성경 구절을 엮어 만들었습니다.',
+        '「할렐루야」는 2부의 마지막 합창으로, 라장조(D major)의 밝은 조성에 트럼펫과 팀파니가 더해져 축제 같은 장엄함을 냅니다. 가사는 요한계시록에서 가져왔습니다.',
+        '한 곡 안에서 여러 짜임새가 대비됩니다. 모든 성부가 같은 리듬으로 외치는 화성적 "할렐루야", 여리게 노래하는 "The kingdom of this world", 성부가 차례로 들어오는 푸가 "And He shall reign for ever and ever"가 이어집니다.',
+        '"King of Kings"에서는 소프라노가 긴 음을 한 단계씩 높여 가고, 다른 성부들이 "for ever and ever, Hallelujah"로 응답하며 고조됩니다.',
+        '곡의 끝에서는 모두가 멈추는 총휴지(G.P.) 뒤에 느린 아다지오로 마지막 "할렐루야"를 부릅니다. 이 곡이 연주될 때 청중이 일어서는 전통은 영국 왕 조지 2세가 일어섰다는 일화에서 비롯되었다고 전해지지만, 확실한 기록은 남아 있지 않습니다.',
+      ],
+      skills:'이 챕터에서 익힐 지휘: 마르카토 · 합창단 입장 큐 · 수비토 피아노 · 푸가 성부 입장 큐 · "King of Kings" 크레셴도 · 총휴지(G.P.)와 아다지오 종지',
+    },
+    stages:[
+      { no:1, title:'서주 · 또렷한 마르카토', meter:4, mission:'marcato', target:8, texture:'motif',
+        learn:'mf 이상 · 일정한 간격', goal:'오케스트라 서주. 한 박 한 박 또렷하게(mf 이상), 같은 간격으로 8박 연속' },
+      { no:2, title:'합창단 입장 · "할렐루야!"', meter:4, mission:'choirCue', target:3, texture:'motif',
+        learn:'오른손 박자 + 왼손 입장 큐', goal:'오른손으로 박자를 젓다가 신호가 뜨면 왼손을 들거나 오른쪽 합창단 쪽으로 큐 3번' },
+      { no:3, title:'The kingdom of this world · 수비토 피아노', meter:4, mission:'subito', target:3, texture:'kingdom', choirOn:true,
+        learn:'f → 갑자기 p', goal:'한 박을 크게(f) 찍고, 바로 다음 박을 갑자기 작게(p) — 수비토 피아노 3번' },
+      { no:4, title:'푸가 · 성부 입장 큐', meter:4, mission:'cue', target:4, texture:'reign', choirOn:true,
+        sections:{ left:'베이스 · 테너', right:'알토 · 소프라노' },
+        learn:'좌우 성부에 큐', goal:'"And He shall reign" — 신호가 뜬 쪽 성부 구역으로 손을 보내 입장 큐 4번' },
+      { no:5, title:'King of Kings · 점점 높고 크게', meter:4, mission:'cresc', target:2, texture:'kings', choirOn:true,
+        learn:'단계적 크레셴도', goal:'소프라노가 한 단계씩 올라가요. 작게 시작해 4박 이상 점점 크게(f까지) 키우기 2번' },
+      { no:6, title:'총휴지와 아다지오 종지', meter:4, mission:'gpAdagio', target:6, texture:'coda', choirOn:true,
+        learn:'마르카토 → G.P. → 느린 종지', goal:'마르카토 6박 연속 → 손을 멈춰 1.5초 총휴지 → 천천히 크게 마지막 "할렐루야" 타점' },
+      { no:7, title:'할렐루야 · 파이널 무대', meter:4, mission:'final', texture:'tutti', score:() => HANDEL_SCORE,
+        learn:'1~6단계 종합', goal:'서주 → 합창단 입장 → 수비토 p → 푸가 → King of Kings → ff 클라이맥스 → G.P.와 종지' },
+    ],
+  },
 ];
 
 /* 「환희의 송가」 주제 (라장조 D major, 4/4, 16마디) — 베토벤(1824), 공유 저작물
@@ -1403,7 +1503,46 @@ const BEETHOVEN_SCORE = [
   { name:'페르마타 · 컷오프', demand:'fermata', bars:0, bar0:15, untilFermata:true, texture:'coda',
     check:{ type:'fermata', need:1, label:'1.5초 늘인 뒤 마무리 타점' } },
 ];
-const sectionsNow = () => (currentChapter && currentChapter.sections) || STAGE_CONFIG.sections;
+
+/* 「할렐루야」 합창 (라장조 D major, 4/4) — 헨델(1741), 공유 저작물. 신스 연주용으로 간추린 편곡
+   texture별 마디 묶음 / mel: 마디별 4박, 각 박은 [음(MIDI), 시작(박 안 비율), 길이(박)] / ch: 박별 화음 도수(0=I, 3=IV, 4=V) */
+const HANDEL = (() => {
+  const D5 = 74, A4 = 69, B4 = 71;
+  // "Hal-le-lu-jah!  Hal-le | lu-jah!  Hal-le-lu-jah!" — 점4분 + 8분 리듬, 2도(시-라)를 오가는 동기
+  const a = { mel:[ [[D5,0,1.5]], [[A4,.5,.5]], [[B4,0,.5],[A4,.5,.5]], [[A4,.5,.25],[A4,.75,.25]] ], ch:[0,0,3,0] };
+  const b = { mel:[ [[B4,0,.5],[A4,.5,.5]], [[D5,.5,.5]], [[A4,0,.5],[B4,.5,.5]], [[A4,0,1]] ], ch:[3,0,3,0] };
+  const up = (bar, k, map) => ({ mel:bar.mel.map(bt => bt.map(([m, at, d]) => [m + k, at, d])), ch:bar.ch.map(c => map[c] ?? c) });
+  const aV = up(a, 7, { 0:4, 3:0 }), bV = up(b, 7, { 0:4, 3:0 });          // 딸림조(A)로 옮긴 동기
+  const motif = [a, b, a, b, aV, bV, aV, bV];
+  // "The kingdom of this world" — 여린 코랄 / "is become the kingdom of our Lord" — 센 응답
+  const kingdom = [
+    { mel:[ [[66,0,1]], [[66,0,1]], [[67,0,1]], [[69,0,1]] ], ch:[0,0,3,0] },
+    { mel:[ [[69,0,2]], [], [[71,0,1]], [[69,0,1]] ], ch:[0,0,3,0] },
+    { mel:[ [[67,0,1]], [[66,0,1]], [[64,0,2]], [] ], ch:[3,0,4,4] },
+    { mel:[ [[62,0,2]], [], [[64,0,1]], [[66,0,1]] ], ch:[0,0,4,0] } ];
+  // "And He shall reign for ever and ever" — 푸가 주제 (성부마다 옮겨서 입장)
+  const reign = [
+    { mel:[ [[62,0,1]], [[69,0,.75],[69,.75,.25]], [[71,0,.5],[69,.5,.5]], [[67,0,.5],[66,.5,.5]] ], ch:[0,0,3,0] },
+    { mel:[ [[66,0,.5],[64,.5,.5]], [[62,0,.5],[64,.5,.5]], [[66,0,1]], [[62,0,1]] ], ch:[0,4,0,0] } ];
+  // "King of Kings" — 소프라노 긴 음이 D→E→F♯→G로 한 단계씩 상승, 아래 성부는 동기로 응답
+  const kings = [ { top:74, k:0, ch:[0,0,3,0] }, { top:76, k:7, ch:[4,4,0,4] }, { top:78, k:0, ch:[0,0,3,0] }, { top:79, k:5, ch:[3,3,3,3] } ]
+    .map(x => ({ mel:a.mel.map(bt => bt.map(([m, at, d]) => [m - 12 + x.k, at, d])), top:x.top, ch:x.ch }));
+  return { key:62, motif, kingdom, reign, kings, tutti:motif, coda:motif };
+})();
+
+/* 7단계 파이널: 할렐루야 하이라이트 — 1~6단계 기법이 차례로 등장 */
+const HANDEL_SCORE = [
+  { name:'서주 · 마르카토', demand:'marcato', bars:2, texture:'motif', check:{ type:'marcato', need:4, label:'마르카토 연속' } },
+  { name:'합창단 입장', demand:'choirCue', bars:4, texture:'motif', check:{ type:'cue', need:1, label:'합창단 큐 사인' } },
+  { name:'수비토 피아노', demand:'subito', bars:4, texture:'kingdom', check:{ type:'subito', need:1, label:'센 박 다음 갑자기 여리게' } },
+  { name:'푸가 · 성부 입장', demand:'fugue', bars:4, texture:'reign', check:{ type:'ok', need:6, label:'4박 도형 정확한 타점' } },
+  { name:'King of Kings', demand:'cresc', bars:4, texture:'kings', check:{ type:'cresc', need:1, label:'점점 크게 1번' } },
+  { name:'할렐루야 클라이맥스', demand:'ffStable', bars:4, texture:'tutti', now:'할렐루야 클라이맥스 · ff로 크고 일정하게',
+    check:{ type:'ffStable', need:6, label:'ff로 일정한 박 연속' } },
+  { name:'총휴지 · 아다지오 종지', demand:'fermata', bars:0, untilFermata:true, texture:'coda',
+    now:'총휴지(G.P.) · 손을 멈춰 1.5초 침묵 → 천천히 마지막 "할렐루야"', check:{ type:'fermata', need:1, label:'1.5초 침묵 뒤 마지막 타점' } },
+];
+const sectionsNow = () => (Mission.stage && Mission.stage.sections) || (currentChapter && currentChapter.sections) || STAGE_CONFIG.sections;
 
 /* 크레셴도 판정: 여리게(≤0.4)에서 시작해 4박 이상 줄지 않고 커져 f(≥0.6)까지, 폭 0.28 이상 */
 function crescStep(r, amp, done){
@@ -1508,7 +1647,7 @@ Object.assign(Sound, {
 /* ---------- 작곡·연주기: 확정 타점마다 이번 박의 음들을 예약 ---------- */
 const Composer = {
   prevMel:72, heldAt:0, prevAmp:.5,
-  styleFor(st){ if(currentChapter.music === 'ode') return 'ode'; return (currentChapter.id === 'basics' && st.no === 10) ? 'final' : st.meter === 1 ? 'chorale' : st.meter === 2 ? 'march' : st.meter === 3 ? 'waltz' : 'orchestra'; },
+  styleFor(st){ if(currentChapter.music === 'ode') return 'ode'; if(currentChapter.music === 'handel') return 'handel'; return (currentChapter.id === 'basics' && st.no === 10) ? 'final' : st.meter === 1 ? 'chorale' : st.meter === 2 ? 'march' : st.meter === 3 ? 'waltz' : 'orchestra'; },
   pick(cands, target, allowRepeat){
     cands.sort((a, b) => Math.abs(a - target) - Math.abs(b - target));
     const m = (!allowRepeat && cands[0] === this.prevMel && cands.length > 1) ? cands[1] : cands[0];
@@ -1544,6 +1683,7 @@ const Composer = {
     const beat = ev.beat, bar = Math.max(1, ev.measure);
     if(style === 'final') return this.playFinal(ev, pos, t0, a, iv, vol, bright, thick);
     if(style === 'ode') return this.playOde(ev, pos, t0, a, iv, vol, bright, thick);
+    if(style === 'handel') return this.playHandel(ev, pos, t0, a, iv, vol, bright, thick);
     const sty = STYLES[style];
     const prog = sty.prog[Math.floor((bar-1)/8) % sty.prog.length];
     const deg = prog[(bar-1) % 8], ch = chordOf(sty.key, deg, thick === 2 && deg === 4);
@@ -1608,10 +1748,11 @@ const Composer = {
     if(sec.texture === 'build' && beat === 4) S.timp(t0, vol*.45, 98, .3);
   },
   /* 페르마타: 딸림7화음을 길게 늘임 */
-  keyNow(){ return currentChapter && currentChapter.music === 'ode' ? ODE.key : 60; },
+  keyNow(){ const m = currentChapter && currentChapter.music; return m === 'ode' ? ODE.key : m === 'handel' ? HANDEL.key : 60; },
   /* 페르마타: 딸림7화음을 길게 늘임 (현재 곡의 조성) */
   hold(){
     if(!Sound.ready() || AudioSlot.active) return; Sound.setupFx();
+    if(currentChapter && currentChapter.music === 'handel') return;          // 헨델: 페르마타 자리는 총휴지(침묵)
     const S = Sound, k = this.keyNow(), t0 = S.ctx.currentTime + .02, ch = chordOf(k, 4, true), v = .09 + .3*Physics.amp;
     S.pad(ch.concat(ch[0] - 12), t0, 4.5, v, 2600); S.lead(ch[1] + 12, t0, 4.2, v*.6, 3500); S.bass(ch[0] - 24, t0, 4.5, v);
     if(Orchestra.choirOn) ch.forEach(m => S.choir(m, t0, 4.2, v*.5));
@@ -1619,6 +1760,7 @@ const Composer = {
   /* 피날레: 마지막 타점에 으뜸화음 투티 + 심벌 */
   finale(amp, key = 60){
     if(!Sound.ready() || AudioSlot.active) return; Sound.setupFx();
+    if(currentChapter && currentChapter.music === 'handel') return this.handelCadence(amp);
     const S = Sound, t0 = S.ctx.currentTime + .02, v = .2 + .45*clamp(amp, .3, 1), k = key;
     S.pad([k-12, k-5, k, k+4, k+7, k+12, k+16], t0, 5, v, 5200); S.brass([k, k+4, k+7, k+12], t0, 3.2, v, 5000);
     S.lead(k + 24, t0, 4.5, v*.6, 6000); S.lead(k + 12, t0, 4.5, v*.3, 4000); S.bass(k - 24, t0, 5, v);
@@ -1631,6 +1773,69 @@ const Composer = {
     const S = Sound, k = this.keyNow(), t0 = S.ctx.currentTime + .02, v = .2 + .4*clamp(amp, .3, 1);
     S.brass([k, k+4, k+7, k+12], t0, .55, v, 5000); S.pad([k-12, k, k+4, k+7], t0, .6, v, 4000); S.bass(k - 24, t0, .6, v);
     S.timp(t0, v, 73, .5); if(Orchestra.choirOn) [k, k+4, k+7].forEach(m => S.choir(m, t0, .5, v*.4));
+  },
+  /* 「할렐루야」 연주: 바로크 축제 편성 — 통주저음(하프시코드·베이스) + 현악 + 합창 + 트럼펫·팀파니 */
+  playHandel(ev, pos, t0, a, iv, vol, bright, thick){
+    if(Mission.def === MISSIONS.gpAdagio && Mission.s && Mission.s.gp) return;     // 총휴지 뒤는 종지가 맡음
+    const S = Sound, st = Mission.stage, sec = pos && pos.sec && st.score ? pos.sec : null;
+    const tex = sec ? sec.texture : st.texture;
+    const barIdx = sec ? Math.floor(pos.beatIdx/4) : Math.max(0, ev.measure - 1);
+    const beat = sec ? pos.beatIdx % 4 : ev.beat - 1;
+    const seg = HANDEL[tex] || HANDEL.motif, bar = seg[barIdx % seg.length];
+    const ch = chordOf(HANDEL.key, bar.ch[beat]), notes = bar.mel[beat] || [];
+    const strong = beat === 0 || beat === 2, choir = Orchestra.choirOn, festive = a >= .55;
+    const play = (list, shift, fn) => list.forEach(([m, at, d]) => fn(m + shift, t0 + at*iv, Math.max(.16, d*iv*.92)));
+    const cembalo = () => ch.forEach((m, i) => S.pluck(m - 12 + (i ? 0 : 12), t0 + i*.012, vol*.16, 2600 + a*2400));
+    S.bass(ch[0] - 24, t0, iv*.9, vol*(tex === 'kingdom' ? .55 : .85));       // 걷는 베이스: 매 박
+    if(tex === 'kingdom'){                                                    // 여린 코랄 — 강약에 따라 센 응답
+      if(strong) S.pad(ch, t0, iv*1.9, vol*.6, bright*.55);
+      play(notes, 0, (m, t, d) => { S.choir(m, t, d, vol*.6); S.lead(m, t, d, vol*.18, bright*.7); });
+      if(strong) [ch[0] - 12, ch[2] - 12].forEach(m => S.choir(m, t0, iv*1.8, vol*.3));
+      if(festive && strong){ S.brass(ch, t0, iv*.8, vol*.8, 1500 + a*4000); if(beat === 0) S.timp(t0, vol*.8, 73, .5); }
+      return;
+    }
+    cembalo();
+    if(tex === 'reign'){                                                      // 푸가: 베이스→테너→알토→소프라노 차례로 입장
+      const inCue = Mission.def === MISSIONS.cue && Mission.s, n = inCue ? Mission.s.n : barIdx % 4;   // 파이널: 마디마다 새 성부
+      const voices = [-12, -5, 0, 7], v = voices[Math.min(n, 3)];
+      const line = inCue ? notes : (seg[0].mel[beat] || []);                    // 파이널: 매 마디 주제 머리로 입장
+      play(line, v, (m, t, d) => { S.choir(m, t, d, vol*.6); S.lead(m, t, d, vol*.28, bright); });
+      if(n > 0 && strong) [ch[0] - 12, ch[1], ch[2]].slice(0, Math.min(n, 3)).forEach(m => S.choir(m, t0, iv*1.8, vol*.26));
+      if(festive && beat === 0) S.timp(t0, vol*.7, 73, .5);
+      return;
+    }
+    if(tex === 'kings'){                                                      // 소프라노 긴 음 + 트럼펫, 아래 성부는 응답
+      if(beat === 0){ const L = iv*3.8; S.choir(bar.top, t0, L, vol*.7); S.brass([bar.top], t0, L, vol*(.35 + a*.5), 1600 + a*4200); S.lead(bar.top, t0, L, vol*.2, bright); }
+      play(notes, 0, (m, t, d) => { if(choir) S.choir(m, t, d, vol*.4); S.lead(m, t, d, vol*.25, bright*.8); });
+      if(strong) S.timp(t0, vol*(.4 + a*.5), beat === 0 ? 73 : 55, .45);
+      return;
+    }
+    // motif · tutti · coda: "할렐루야!" 동기
+    play(notes, 0, (m, t, d) => S.lead(m, t, d, vol*.42, bright));
+    if(choir){
+      play(notes, 0, (m, t, d) => S.choir(m, t, d, vol*.55));
+      play(notes, -12, (m, t, d) => S.choir(m, t, d, vol*.3));            // 옥타브 아래 남성 성부
+    }
+    if(strong) S.pad(thick ? ch.concat(ch[0] + 12) : ch, t0, iv*1.6, vol*.5, bright*.6);
+    if(festive || tex === 'tutti' || tex === 'coda'){
+      if(strong) S.brass(ch.concat(ch[0] + 12), t0, iv*.7, vol*(.55 + a*.5), 1600 + a*4200);
+      if(strong) S.timp(t0, vol*(.5 + a*.5), beat === 0 ? 73 : 55, .45);
+      if(thick === 2) play(notes, 12, (m, t, d) => S.lead(m, t, d, vol*.14, bright));
+    }
+  },
+  /* 「할렐루야」 끝: 총휴지 뒤 아다지오 "Hal-le-lu — jah!" (IV → I 종지) */
+  handelCadence(amp){
+    const S = Sound, k = HANDEL.key, v = .18 + .42*clamp(amp, .3, 1), t0 = S.ctx.currentTime + .02, u = 1.05;
+    const IV = [k + 5 - 12, k + 5, k + 9, k + 12], I = [k - 12, k, k + 4, k + 7, k + 12];
+    [[0, u, 74], [u, u, 74], [2*u, 1.7*u, 74]].forEach(([at, d, top]) => {          // Hal · le · lu— (IV)
+      const t = t0 + at; IV.forEach(m => S.choir(m, t, d*.95, v*.4)); S.choir(top, t, d*.95, v*.55);
+      S.pad(IV, t, d, v*.6, 2600); S.bass(k + 5 - 24, t, d, v*.8); S.brass([k + 5, k + 9], t, d*.9, v*.6, 3000);
+      S.timp(t, v*.5, 49, .5);
+    });
+    const tj = t0 + 3.7*u;                                                          // jah! (I)
+    I.forEach(m => S.choir(m, tj, 3.6, v*.45)); S.choir(k + 12, tj, 3.6, v*.55);
+    S.pad(I, tj, 4.2, v, 5200); S.brass([k, k + 4, k + 7, k + 12], tj, 3.4, v, 5200); S.lead(k + 24, tj, 3.8, v*.4, 6000);
+    S.bass(k - 24, tj, 4.2, v); S.timp(tj, v, 73, 1.4); S.timp(tj + .12, v*.7, 73, 1.2); S.cymbal(tj, v*.35, 2.6);
   },
   /* 「환희의 송가」 연주: 단계(또는 파이널 구간)의 편성(texture)이 지휘 강약에 따라 반응 */
   playOde(ev, pos, t0, a, iv, vol, bright, thick){
@@ -1715,7 +1920,8 @@ const Director = {
   get sec(){ return this.sections[this.idx]; },
   enter(i, t, first){
     this.idx = i; this.beatsIn = 0; this.still = 0; this.holdDone = false; this.previewFor = -1;
-    this.cnt = { ok:0, soft:0, loud:0, fast:0, fastBest:0, slow:0, slowBest:0, ferm:0, cresc:0, cr:null, sfz:0, cue:0, ffRun:0, ffBest:0, prevAmp:.5, prevIv:0 };
+    const carry = this.cnt ? this.cnt.prevAmp : .5;                    // 직전 구간의 마지막 강약 (수비토 판정용)
+    this.cnt = { ok:0, soft:0, loud:0, fast:0, fastBest:0, slow:0, slowBest:0, ferm:0, cresc:0, cr:null, sfz:0, cue:0, ffRun:0, ffBest:0, marcRun:0, marcBest:0, subito:0, prevAmp:carry, prevIv:0 };
     if(this.final && currentChapter.ensemble === 'choir'){            // 합창단 입장 구간을 지나면 합창단이 계속 노래
       const ci = this.sections.findIndex(x => x.demand === 'choirCue'); Orchestra.choirOn = ci >= 0 && i > ci;
     }
@@ -1741,6 +1947,8 @@ const Director = {
     if(ev.bpmReady){ c.fast = ev.bpm >= 100 ? c.fast + 1 : 0; c.slow = ev.bpm <= 80 ? c.slow + 1 : 0;
       c.fastBest = Math.max(c.fastBest, c.fast); c.slowBest = Math.max(c.slowBest, c.slow); }
     if(ev.amp >= .7 && c.prevAmp <= .45) c.sfz++;
+    if(c.prevAmp >= CONFIG.loudAmp && ev.amp <= CONFIG.softAmp + .05) c.subito++;
+    c.marcRun = marcatoStep(c.marcRun, ev, c.prevIv); c.marcBest = Math.max(c.marcBest, c.marcRun);
     c.cr = crescStep(c.cr, ev.amp, () => c.cresc++);
     const stable = ev.interval && c.prevIv && Math.abs(ev.interval - c.prevIv)/c.prevIv <= .15;
     c.ffRun = ev.amp >= CONFIG.loudAmp ? (stable ? c.ffRun + 1 : 1) : 0; c.ffBest = Math.max(c.ffBest, c.ffRun);
@@ -1760,7 +1968,7 @@ const Director = {
   value(k){
     const c = this.cnt;
     return ({ ok:c.ok, soft:c.soft, loud:c.loud, fast:c.fastBest, slow:c.slowBest, fermata:c.ferm,
-              cresc:c.cresc, sfz:c.sfz, cue:c.cue, ffStable:c.ffBest })[k.type] || 0;
+              cresc:c.cresc, sfz:c.sfz, cue:c.cue, ffStable:c.ffBest, marcato:c.marcBest, subito:c.subito })[k.type] || 0;
   },
   passed(i){
     const s = this.sections[i], k = s.check; if(!k) return true;
