@@ -592,15 +592,19 @@ const Physics = {
     const s = this.sens;
     return { minDrop:lerp(.06, .022, s), minDownSpeed:lerp(.42, .12, s), cooldown:lerp(300, 190, s) };
   },
-  /* 최근 ms 구간의 이동 경로 길이·하강 깊이·최고 속도·최고 하강 속도 */
+  /* t 시점까지 최근 ms 구간의 이동 경로 길이·하강 깊이·최고 속도·최고 하강 속도 (t = 지금 또는 타점 최저점 시각) */
   stroke(h, t, ms){
-    let path = 0, minY = h.sy, peak = 0, peakDown = 0, prev = null;
+    let path = 0, minY = Infinity, endY = null, peak = 0, peakDown = 0, prev = null;
     for(let i = h.hist.length - 1; i >= 0; i--){
-      const p = h.hist[i]; if(t - p.t > ms) break;
+      const p = h.hist[i];
+      if(p.t > t) continue;
+      if(endY === null) endY = p.y;
+      if(t - p.t > ms) break;
       if(prev) path += Math.hypot(prev.x - p.x, prev.y - p.y);
       minY = Math.min(minY, p.y); peak = Math.max(peak, p.s); peakDown = Math.max(peakDown, p.vy); prev = p;
     }
-    return { path:path/this.unit, desc:Math.max(0, h.sy - minY)/this.unit, peak, peakDown };
+    if(endY === null) return { path:0, desc:0, peak:0, peakDown:0 };
+    return { path:path/this.unit, desc:Math.max(0, endY - minY)/this.unit, peak, peakDown };
   },
   /* 타점 순간의 강약: 0.3초 이동량 + 하강 깊이 + 최고 속도 → 곡선 보정 (작게 p·mp, 크게 f·ff) */
   ampFrom(st){
@@ -623,46 +627,54 @@ const Physics = {
     const nx = h.sx + (x - h.sx)*alpha, ny = h.sy + (y - h.sy)*alpha;
     const rvx = (nx - h.sx)/dt/this.unit, rvy = (ny - h.sy)/dt/this.unit;
     const k = isTouch ? .5 : .6;
-    h.vx = h.vx*(1-k) + rvx*k; h.vy = h.vy*(1-k) + rvy*k;
+    h.vx = h.vx*(1-k) + rvx*k; h.vy = h.vy*(1-k) + rvy*k; h.rvy = rvy;   // rvy: 스무딩 전 즉시 속도(방향 전환 감지용)
     h.sx = nx; h.sy = ny; h.lastT = t; h.lastSeen = t;
     h.trail.push({ x:nx, y:ny, t });
     h.hist.push({ x:nx, y:ny, t, s:Math.hypot(h.vx, h.vy), vy:h.vy });
     if(id === this.primaryId) this.detect(h, t);
   },
-  /* ①하강 감지(무장) → ②변곡점에서 confirmBeat */
+  /* ①하강 감지(무장) → 최저점 추적 → ②손이 최저점에서 다시 올라오기 시작하면 '최저점'을 타점으로 확정
+     (스무딩 속도가 0으로 떨어질 때까지 기다리지 않음 → 빠른 템포·낮은 카메라 프레임에서도 놓치지 않음) */
   detect(h, t){
     const P = this.beatParams();
     if(!h.armed){
-      if(h.vy > 0){
+      if((h.rvy || 0) > 0){
         const st = this.stroke(h, t, CONFIG.strokeMs);
-        if(st.desc >= P.minDrop && st.peakDown >= P.minDownSpeed){ h.armed = true; h.armedT = t; }
+        if(st.desc >= P.minDrop && st.peakDown >= P.minDownSpeed){ h.armed = true; h.armedT = t; h.bot = { t, x:h.sx, y:h.sy }; }
       }
       return;
     }
-    if(t - h.armedT > 1200){ h.armed = false; return; }   // 아주 느린 흘러내림은 타점 아님
-    if(h.vy <= P.minDownSpeed*.15){ h.armed = false; this.confirmBeat(h, t, 'turn'); }
+    if(h.sy >= h.bot.y){ h.bot = { t, x:h.sx, y:h.sy }; return; }      // 아직 내려가는 중: 최저점 갱신
+    if(t - h.armedT > 1500){ h.armed = false; return; }                  // 아주 느린 흘러내림은 타점 아님
+    const rise = (h.bot.y - h.sy)/this.unit;
+    if(rise >= P.minDrop*.25 || (h.rvy || 0) < -P.minDownSpeed) this.confirmBeat(h, h.bot, 'turn');
   },
   /* 터치/마우스: 내려찍다가 손을 떼면 그 지점을 타점 도달로 처리 (같은 확정 함수 사용) */
   snapRelease(id, t){
     const h = this.hands.get(id);
     if(h && id === this.primaryId && h.sx !== null){
       if(!h.armed){ const P = this.beatParams(), st = this.stroke(h, t, CONFIG.strokeMs);
-        if(h.vy > 0 && st.desc >= P.minDrop && st.peakDown >= P.minDownSpeed) h.armed = true; }
-      if(h.armed) this.confirmBeat(h, t, 'release');
+        if(h.vy > 0 && st.desc >= P.minDrop && st.peakDown >= P.minDownSpeed){ h.armed = true; h.bot = { t, x:h.sx, y:h.sy }; } }
+      if(h.armed) this.confirmBeat(h, h.bot.y >= h.sy ? h.bot : { t, x:h.sx, y:h.sy }, 'release');
     }
     this.release(id);
   },
-  /* 유효 타점 확정 — 카메라·터치 공통 단일 관문 */
-  confirmBeat(h, t, how){
+  /* 유효 타점 확정 — 카메라·터치 공통 단일 관문. bot = 하강 최저점 {t,x,y} (타점 시각·위치) */
+  confirmBeat(h, bot, how){
     h.armed = false;
-    const P = this.beatParams();
+    const P = this.beatParams(), t = bot.t;
     if(this.lastBeatT && t - this.lastBeatT < P.cooldown){ this.rejected++; return false; }   // ③ 쿨다운
+    // 반동(리바운드) 걸러내기: 일정한 박 흐름 중 갑자기 절반 이하 간격의 짧은 튕김은 타점 아님
+    if(this.lastBeatT && this.intervals.length >= 2 && t - this.lastBeatT < CONFIG.stopMs){
+      const iv = [...this.intervals].sort((a,b) => a-b), med = iv[iv.length >> 1];
+      if(t - this.lastBeatT < Math.min(med*.55, 380)){ this.rejected++; return false; }
+    }
     const st = this.stroke(h, t, CONFIG.strokeMs);
-    if(st.desc < P.minDrop*.8){ this.rejected++; return false; }                              // ① 재확인
+    if(st.desc < P.minDrop*.8){ this.rejected++; return false; }                              // ① 재확인 (최저점 기준)
     // 하강 깊이는 느린 템포에서도 한 번의 내려찍기 전체가 잡히도록 (타점 간격의 60%, 0.3~0.7초)
     const winMs = clamp((this.lastInterval || 600)*.6, CONFIG.strokeMs, 700);
     if(winMs > CONFIG.strokeMs) st.desc = Math.max(st.desc, this.stroke(h, t, winMs).desc);
-    this.triggerBeat(h.sx, h.sy, t, st, how);
+    this.triggerBeat(bot.x, bot.y, t, st, how);
     return true;
   },
   triggerBeat(x, y, t, st, how){
