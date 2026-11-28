@@ -392,8 +392,8 @@ const STAGES = [
     learn:'4박자 지휘 도형', goal:'1(아래) - 2(안) - 3(바깥) - 4(위) 도형으로 정확한 타점 16번' },
   { no:5,  title:'셈여림 pp ~ ff',        meter:4, mission:'dynamics', target:2,
     learn:'움직임 크기로 셈여림 표현', goal:'작은 움직임(pp~p) 타점 2번 + 큰 움직임(f~ff) 타점 2번' },
-  { no:6,  title:'템포 변화',             meter:4, mission:'tempo',    target:4, slowBpm:80, fastBpm:120,
-    learn:'타점 간격으로 빠르기 조절', goal:'80 BPM 이하로 4박 연속 + 120 BPM 이상으로 4박 연속' },
+  { no:6,  title:'템포 변화',             meter:4, mission:'tempo',    target:4, slowBpm:80, fastBpm:100,
+    learn:'타점 간격으로 빠르기 조절', goal:'80 BPM 이하로 4박 연속 + 100 BPM 이상으로 4박 연속' },
   { no:7,  title:'양손 분리 기초',        meter:4, mission:'leftHand', target:3,
     learn:'오른손은 박자, 왼손은 표현', goal:'오른손으로 박자를 젓는 중 왼손을 신호 라인 위로 3번 들어 올리기' },
   { no:8,  title:'파트별 큐 사인',        meter:4, mission:'cue',      target:4,
@@ -829,7 +829,7 @@ const MISSIONS = {
     },
     items:(s, st)=>[{ label:`느리게 (${st.slowBpm} BPM 이하) 연속 타점`, cur:s.slowDone ? st.target : s.slow, max:st.target },
                     { label:`빠르게 (${st.fastBpm} BPM 이상) 연속 타점`, cur:s.fastDone ? st.target : s.fast, max:st.target }],
-    note:(s, st)=>!s.slowDone ? 'Adagio처럼 천천히, 타점 간격을 넉넉하게!' : !s.fastDone ? 'Allegro처럼 빠르게, 타점 간격을 짧게!' : '두 구간 모두 성공!',
+    note:(s, st)=>!s.slowDone ? 'Adagio처럼 천천히, 타점 간격을 넉넉하게 (80 BPM 이하)' : !s.fastDone ? '이제 빠르게! 타점 간격을 0.6초 안쪽으로 짧게 (100 BPM 이상)' : '두 구간 모두 성공!',
   },
   leftHand:{
     init:()=>({ n:0, raised:false, flash:0, miss:0 }),
@@ -916,14 +916,14 @@ const MISSIONS = {
     phases:[
       { name:'① 4/4 기본 박자', items:s=>[{ label:'4박 도형대로 정확한 타점', cur:s.ok, max:8 }] },
       { name:'② 셈여림 대비', items:s=>[{ label:'여리게 (pp~p)', cur:s.soft, max:2 }, { label:'세게 (f~ff)', cur:s.loud, max:2 }] },
-      { name:'③ 템포 변화', items:s=>[{ label:'느리게 (80 BPM 이하) 연속', cur:s.slowDone ? 3 : s.slow, max:3 }, { label:'빠르게 (120 BPM 이상) 연속', cur:s.fastDone ? 3 : s.fast, max:3 }] },
+      { name:'③ 템포 변화', items:s=>[{ label:'느리게 (80 BPM 이하) 연속', cur:s.slowDone ? 3 : s.slow, max:3 }, { label:'빠르게 (100 BPM 이상) 연속', cur:s.fastDone ? 3 : s.fast, max:3 }] },
       { name:'④ 페르마타와 마무리', items:s=>[{ label:'1.5초 멈춘 뒤 다시 시작', cur:s.ferm, max:1 }] },
     ],
     init:()=>({ phase:0, ok:0, soft:0, loud:0, slow:0, fast:0, slowDone:false, fastDone:false, ferm:0, still:0, run:0, flash:0 }),
     onBeat(s, ev){
       if(s.phase === 0 && ev.ok === true) s.ok++;
       if(s.phase === 1){ if(ev.amp <= CONFIG.softAmp) s.soft++; if(ev.amp >= CONFIG.loudAmp) s.loud++; }
-      if(s.phase === 2){ tempoOnBeat(s, ev, 80, 120); if(s.slow >= 3) s.slowDone = true; if(s.fast >= 3) s.fastDone = true; }
+      if(s.phase === 2){ tempoOnBeat(s, ev, 80, 100); if(s.slow >= 3) s.slowDone = true; if(s.fast >= 3) s.fastDone = true; }
       const f = fermataOnBeat(s, ev, 1500);
       if(s.phase === 3 && f) s.ferm++;
       this.advance(s);
