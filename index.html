@@ -54,9 +54,9 @@
   .lobby-foot{margin-top:26px;color:var(--muted);font-size:12px;text-align:center;line-height:1.6}
 
   /* ---------- 지휘자 화면 ---------- */
-  #screen-conductor{flex-direction:column;height:100dvh;overflow:hidden;
-    padding:calc(8px + var(--safe-t)) 10px calc(8px + var(--safe-b));gap:8px;background:var(--bg)}
-  .topbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px}
+  #screen-conductor{flex-direction:column;height:100dvh;overflow:hidden;overflow:clip;
+    padding:calc(6px + var(--safe-t)) 8px calc(6px + var(--safe-b));gap:6px;background:var(--bg)}
+  .topbar{display:flex;align-items:center;gap:8px}
   .top-title{font-weight:800;font-size:17px;white-space:nowrap}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border-radius:12px;
     background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:600;white-space:nowrap;
@@ -66,7 +66,7 @@
   .btn.ghost{background:transparent}
   .btn.primary{background:var(--gold);color:#1b1530;border-color:var(--gold)}
   .btn.small{min-height:32px;padding:5px 10px;font-size:12.5px}
-  .stage-bar{flex:1 1 420px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding:2px 0 4px}
+  .stage-bar{flex:1 1 0;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding:2px 0 4px}
   .stage-btn{position:relative;flex:0 0 auto;min-width:44px;height:40px;padding:0 10px;border-radius:10px;background:var(--card);
     border:1px solid var(--line);font-weight:700;font-size:14px}
   .stage-btn.active{background:linear-gradient(135deg,var(--gold),#ff9e5e);color:#1b1530;border-color:transparent}
@@ -74,12 +74,12 @@
   .stage-btn.cleared::after{content:"✓";position:absolute;top:-5px;right:-4px;width:16px;height:16px;border-radius:50%;
     background:var(--green);color:#10231a;font-size:11px;line-height:16px;text-align:center;font-weight:900}
 
-  .main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:10px}
+  .main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 252px;gap:8px}
   .stage-wrap{position:relative;min-height:0;border-radius:var(--radius);overflow:hidden;background:#000;
     border:1px solid var(--line)}
   #canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
   #video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0}
-  .status-chip{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 20px);font-size:13px;
+  .status-chip{position:absolute;left:50%;top:8px;transform:translateX(-50%);max-width:calc(100% - 150px);font-size:12.5px;text-align:center;
     padding:7px 12px;border-radius:99px;background:rgba(10,8,22,.72);border:1px solid var(--line);
     backdrop-filter:blur(6px);pointer-events:none;line-height:1.35}
   .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;
@@ -99,53 +99,51 @@
   .ov-stage em{display:block;font-style:normal;font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.35}
   .ov-stage.cleared b::after{content:" · CLEAR ✓";color:var(--green)}
 
-  .panel{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:2px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
-  .si-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-  .si-no{font-size:12px;font-weight:800;color:var(--gold);letter-spacing:1px}
-  .si-title{font-size:16px;font-weight:800;margin:2px 0 4px}
-  .si-goal{font-size:13px;color:#dcd7f5;line-height:1.45}
-  .mission-row{display:flex;align-items:center;gap:8px;margin-top:8px}
-  .mission-gauge{flex:1;height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+  .panel{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:2px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+  .mi-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .mi-title{min-width:0;font-size:14px;line-height:1.25}
+  .mi-title b{font-weight:800}
+  .si-no{font-size:11px;font-weight:800;color:var(--gold);letter-spacing:.5px;margin-right:4px}
+  .si-goal{font-size:12px;color:#d6d1ef;line-height:1.4;margin-top:3px}
+  .mission-row{display:flex;align-items:center;gap:6px;margin-top:5px}
+  .mission-gauge{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
   .mission-gauge>i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--green),var(--gold));transition:width .2s}
-  .mission-pct{font-size:14px;font-weight:900;font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
-  .mission-items{list-style:none;margin-top:8px;display:flex;flex-direction:column;gap:4px}
-  .mission-items li{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:#d9d4f2}
+  .mission-pct{font-size:13px;font-weight:900;font-variant-numeric:tabular-nums;min-width:36px;text-align:right}
+  .mission-items{list-style:none;margin-top:4px;display:flex;flex-direction:column;gap:2px}
+  .mission-items li{display:flex;justify-content:space-between;gap:6px;font-size:11.5px;color:#d9d4f2}
   .mission-items li b{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:700;white-space:nowrap}
-  .mission-items li.done{color:var(--green)}
-  .mission-items li.done b{color:var(--green)}
-  .mission-note{font-size:12px;color:var(--cyan);margin-top:6px;min-height:16px}
-  .clear-tag{display:none;font-size:11px;font-weight:900;color:#10231a;background:var(--green);border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+  .mission-items li.done,.mission-items li.done b{color:var(--green)}
+  .clear-tag{display:none;font-size:10px;font-weight:900;color:#10231a;background:var(--green);border-radius:5px;padding:1px 5px;margin-left:5px;vertical-align:1px}
   .clear-tag.on{display:inline-block}
-  .metrics{display:flex;flex-direction:column;gap:10px}
-  .m-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
-  .m-label{font-size:12.5px;color:var(--muted);font-weight:700}
-  .m-sub{font-size:11.5px;color:var(--muted);text-align:right}
-  .m-val{font-size:30px;font-weight:900;letter-spacing:-.5px;line-height:1.1;font-variant-numeric:tabular-nums}
-  .m-val small{font-size:13px;font-weight:600;color:var(--muted);margin-left:4px}
-  .m-term{font-size:13px;color:#e6e1ff;min-height:18px}
-  .gauge{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px}
-  .gauge>i{display:block;height:100%;width:0;border-radius:99px;transition:width .12s linear}
+  .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 7px;display:flex;flex-direction:column;gap:1px;min-width:0}
+  .t-label{font-size:10.5px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .t-label em{font-style:normal;font-weight:600}
+  .tile>b{font-size:20px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .t-sub{font-size:10.5px;color:#cfc9ea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gauge{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:3px}
+  .gauge>i{display:block;height:100%;width:0;border-radius:99px;transition:width .1s linear}
   #bpm-bar{background:linear-gradient(90deg,var(--cyan),#8a7dff,var(--pink))}
   #amp-bar{background:linear-gradient(90deg,#5b6cff,var(--gold),#ff5e5e)}
-  .scale{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:3px}
-  .scale b{font-weight:700}
-  .scale b.on{color:var(--gold)}
-  .beat-dots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
-  .bd{border-radius:10px;padding:6px 2px;text-align:center;background:rgba(255,255,255,.06);border:1px solid var(--line);transition:all .12s}
-  .bd b{display:block;font-size:18px;line-height:1.1}
-  .bd span{font-size:11px;color:var(--muted)}
-  .bd.hit{background:rgba(245,196,81,.22);border-color:var(--gold);transform:scale(1.06)}
-  .bd.next{border-color:rgba(95,212,255,.6)}
-  .fb{font-size:13px;margin-top:6px;min-height:18px}
-  .stats{font-size:11.5px;color:var(--muted);margin-top:2px}
-  .controls{display:flex;flex-direction:column;gap:8px}
-  .ctrl-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .ctrl-row .btn{width:100%;padding:9px 8px;font-size:13.5px;white-space:normal;line-height:1.25}
-  .slider-row{display:flex;flex-direction:column;gap:4px}
-  .slider-row label{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);font-weight:700}
-  input[type=range]{width:100%;accent-color:var(--gold);height:28px}
-  .track{font-size:12px;color:var(--muted)}
+  .beat-dots{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:2px 0 1px}
+  .bd{border-radius:6px;padding:2px 0;text-align:center;background:rgba(255,255,255,.06);border:1px solid var(--line);transition:all .1s}
+  .bd b{display:block;font-size:13px;line-height:1.2}
+  .bd span{display:none}
+  .bd.hit{background:rgba(245,196,81,.3);border-color:var(--gold);transform:scale(1.08)}
+  .bd.next{border-color:rgba(95,212,255,.7)}
+  .fb{font-size:11.5px;color:#e6e1ff;min-height:16px;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .controls{display:flex;flex-direction:column;gap:6px}
+  .icon-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+  .ibtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:44px;border-radius:10px;
+    background:var(--card);border:1px solid var(--line);font-size:17px;line-height:1}
+  .ibtn span{font-size:10px;font-weight:700;color:var(--muted)}
+  .ibtn.on{background:rgba(245,196,81,.16);border-color:rgba(245,196,81,.6)}
+  .ibtn.on span{color:var(--gold)}
+  .ibtn:disabled{opacity:.45}
+  .sens-row{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);font-weight:700}
+  .sens-row input{flex:1;min-width:0;height:24px}
+  #sens-val{min-width:24px;text-align:right;font-variant-numeric:tabular-nums}
 
   /* ---------- 결과 화면 ---------- */
   .modal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
@@ -192,34 +190,39 @@
     max-width:calc(100% - 32px);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45)}
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-  /* 태블릿·모바일 세로: 무대 위, 패널 아래 */
+  /* 태블릿·모바일 세로: 무대가 주역, 아래에 얇은 계기판 */
   @media (max-width:900px) and (orientation:portrait){
-    .main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
-    .panel{max-height:42dvh;gap:8px}
-    .stage-info{padding:9px 12px}
-    .si-title{font-size:15px;margin:0}
-    .si-goal{font-size:12px}
-    .mission-items li{font-size:11.5px}
-    .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-    .metrics .card{padding:10px}
-    .m-val{font-size:22px}
-    .m-sub,.scale{display:none}
-    .beat-dots{gap:3px}.bd b{font-size:14px}.bd span{display:none}
-    .fb,.stats{font-size:11px}
+    .main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+    .panel{max-height:none;overflow:visible;min-width:0}
+    .si-goal{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .mission-items{flex-direction:row;flex-wrap:wrap;gap:2px 10px}
+    .mission-items li{font-size:10.5px}
+    .fb{display:none}
+    .controls{flex-direction:row;align-items:center;gap:8px}
+    .icon-row{flex:0 0 auto;display:flex;gap:4px}
+    .ibtn{width:40px;min-height:38px;font-size:16px}
+    .ibtn span{display:none}
+    .sens-row{flex:1;min-width:0}
+    .sens-row label{display:none}
   }
   /* 휴대폰 가로(높이가 낮음) */
   @media (orientation:landscape) and (max-height:560px){
-    #screen-conductor{gap:6px;padding-top:calc(6px + var(--safe-t))}
-    .main{grid-template-columns:minmax(0,1fr) 270px;gap:8px}
-    .top-title{display:none}
-    .btn,.stage-btn{min-height:34px;height:34px;padding:0 10px;font-size:13px}
-    .btn.small{height:auto;min-height:28px}
-    .stage-bar{flex-basis:200px}
-    .card{padding:8px 10px}
-    .m-val{font-size:20px}
-    .m-sub{display:none}
-    .panel{gap:6px}
-    .ctrl-row .btn{height:auto;min-height:34px}
+    #screen-conductor{gap:5px;padding-top:calc(5px + var(--safe-t))}
+    .main{grid-template-columns:minmax(0,1fr) 214px;gap:6px}
+    .stage-btn{height:32px;min-width:38px;font-size:12.5px}
+    .stage-btn small{display:none}
+    .btn{min-height:32px;height:32px;padding:0 10px;font-size:12.5px}
+    .btn.small{height:auto;min-height:26px}
+    .si-goal{display:none}
+    .tile>b{font-size:16px}
+    .ibtn{min-height:34px;font-size:15px}
+    .ibtn span{display:none}
+  }
+  @media (max-width:600px){
+    .bk-txt,.top-title{display:none}
+    .stage-btn{height:34px;min-width:40px;padding:0 8px;font-size:13px}
+    .stage-btn small{display:none}
+    #btn-lobby{min-height:34px;padding:0 12px}
   }
   @media (max-width:420px){
     .res-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -246,7 +249,7 @@
   <!-- ===================== 지휘자 화면 ===================== -->
   <section id="screen-conductor" class="screen">
     <div class="topbar">
-      <button id="btn-lobby" class="btn ghost">← 메인 로비로</button>
+      <button id="btn-lobby" class="btn ghost" aria-label="메인 로비로">←<span class="bk-txt"> 메인 로비로</span></button>
       <div class="top-title">🎼 오케스트라 지휘자</div>
       <nav id="stage-bar" class="stage-bar" aria-label="단계 선택"></nav>
     </div>
@@ -272,12 +275,9 @@
 
       <aside class="panel">
         <div class="card stage-info">
-          <div class="si-top">
-            <div>
-              <div class="si-no" id="si-no">STAGE -</div>
-              <div class="si-title"><span id="si-title">단계를 선택해 주세요</span><span class="clear-tag" id="clear-tag">CLEAR</span></div>
-            </div>
-            <button class="btn small" id="btn-result" disabled>결과 보기 / 종료</button>
+          <div class="mi-top">
+            <div class="mi-title"><span class="si-no" id="si-no">STAGE -</span><b id="si-title">단계를 선택해 주세요</b><span class="clear-tag" id="clear-tag">CLEAR</span></div>
+            <button class="btn small" id="btn-result" disabled>결과 / 종료</button>
           </div>
           <div class="si-goal" id="si-goal"></div>
           <div class="mission-row">
@@ -285,47 +285,24 @@
             <div class="mission-pct" id="mission-pct">0%</div>
           </div>
           <ul class="mission-items" id="mission-items"></ul>
-          <div class="mission-note" id="mission-note"></div>
         </div>
 
         <div class="metrics">
-          <div class="card">
-            <div class="m-head"><span class="m-label">BPM · 속도</span><span class="m-sub" id="bpm-src">타점 간격 기준</span></div>
-            <div class="m-val" id="bpm-val">--<small>BPM</small></div>
-            <div class="m-term" id="bpm-term">손을 움직여 보세요</div>
-            <div class="gauge"><i id="bpm-bar"></i></div>
-            <div class="scale"><b>60</b><b>90</b><b>120</b><b>160</b></div>
-          </div>
-          <div class="card">
-            <div class="m-head"><span class="m-label">강약 · 셈여림</span><span class="m-sub">움직임 폭</span></div>
-            <div class="m-val" id="amp-val">0<small>%</small></div>
-            <div class="m-term" id="amp-term">-</div>
-            <div class="gauge"><i id="amp-bar"></i></div>
-            <div class="scale" id="dyn-scale"><b>pp</b><b>p</b><b>mp</b><b>mf</b><b>f</b><b>ff</b></div>
-          </div>
-          <div class="card">
-            <div class="m-head"><span class="m-label">타점 판정 · Beat</span><span class="m-sub" id="measure-no">마디 -</span></div>
-            <div class="beat-dots" id="beat-dots"></div>
-            <div class="fb" id="beat-fb">아래로 내려찍었다가 튕겨 올리면 타점!</div>
-            <div class="stats" id="beat-stats">타점 0회</div>
-          </div>
+          <div class="tile"><span class="t-label">BPM 속도</span><b id="bpm-val">--</b><span class="t-sub" id="bpm-term">대기</span><div class="gauge"><i id="bpm-bar"></i></div></div>
+          <div class="tile"><span class="t-label">강약</span><b id="amp-val">pp</b><span class="t-sub" id="amp-term">0%</span><div class="gauge"><i id="amp-bar"></i></div></div>
+          <div class="tile"><span class="t-label">타점 <em id="measure-no"></em></span><div class="beat-dots" id="beat-dots"></div><span class="t-sub" id="beat-stats">0회</span></div>
         </div>
+        <div class="fb" id="beat-fb">아래로 내려찍었다가 튕겨 올리면 타점!</div>
 
         <div class="card controls">
-          <div class="ctrl-row">
-            <button class="btn" id="btn-cam">📷 카메라 켜기</button>
-            <button class="btn" id="btn-touch">✋ 터치/마우스 모드</button>
+          <div class="icon-row">
+            <button class="ibtn" id="btn-cam" title="카메라 켜기/끄기">📷<span>카메라</span></button>
+            <button class="ibtn" id="btn-touch" title="터치/마우스 지휘 모드">✋<span>터치</span></button>
+            <button class="ibtn on" id="btn-sound" title="소리 켜기/끄기">🔊<span>소리</span></button>
+            <button class="ibtn" id="btn-reset" title="미션 다시 시작">↺<span>다시</span></button>
+            <button class="ibtn" id="btn-flip" title="가이드 좌우 바꾸기">↔<span>좌우</span></button>
           </div>
-          <div class="slider-row">
-            <label for="sens"><span>인식 민감도</span><span id="sens-val">보통 (50)</span></label>
-            <input type="range" id="sens" min="0" max="100" value="50">
-          </div>
-          <div class="ctrl-row">
-            <button class="btn on" id="btn-sound">🔊 소리 켜짐</button>
-            <button class="btn" id="btn-reset">↺ 미션 다시 시작</button>
-          </div>
-          <button class="btn" id="btn-flip">↔ 가이드 좌우 바꾸기</button>
-          <div class="track" id="track-status">입력 대기 중</div>
+          <div class="sens-row"><label for="sens">민감도</label><input type="range" id="sens" min="0" max="100" value="50" aria-label="인식 민감도"><span id="sens-val">50</span></div>
         </div>
       </aside>
     </div>
@@ -451,6 +428,8 @@ const CONFIG = {
   camera:{ width:640, height:480, fps:30, detectIntervalMs:33 },
   bpm:{ gaugeMin:60, gaugeMax:160, hardMin:30, hardMax:220 },
   trailMs:750, ampWindowMs:1600, phraseResetMs:2200, noHandHintMs:8000,
+  strokeMs:320,                      // 타점 직전 하강 구간(약 0.3초)으로 강약·타점 판정
+  amp:{ pathFull:.6, speedFull:3.2, curve:1.25 },  // 이동량 0.6(화면 짧은 변 기준) + 속도 3.2/s → ff, 곡선으로 f 쏠림 방지
   softAmp:.30, loudAmp:.60,          // pp~p / f~ff 판정 기준
   orchestra:{ enabled:true },        // 무대 뒤 오케스트라 연주자 레이어 (false면 끔)
   mediapipe:{
@@ -552,7 +531,7 @@ const Sound = {
     const bar = meter === 1 ? Math.ceil(measure/4) : measure;     // 1박자 단계는 4타점마다 화음 변경
     const ch = PROGRESSION[(Math.max(1,bar)-1) % PROGRESSION.length];
     const a = clamp(amp, .03, 1);
-    const vol = (.05 + .5*Math.pow(a, 1.2)) * (beat === 1 ? 1.15 : .85);
+    const vol = (.07 + .5*Math.pow(a, 1.1)) * (beat === 1 ? 1.2 : .85);
     const cutoff = 700 + a*5200;
     const beatSec = 60 / clamp(bpm || 90, 40, 200);
     const dur = clamp(beatSec * (beat === 1 ? 1.6 : 1), .25, 1.8);
@@ -598,32 +577,53 @@ const Physics = {
     return h;
   },
   release(id){ const h = this.hands.get(id); if(!h) return; h.sx = null; h.armed = false; h.peak = 0; },
+  /* 최근 ms 구간의 이동 경로 길이·하강량·최고 속도 (화면 짧은 변 기준 비율) */
+  stroke(h, t, ms){
+    let path = 0, minY = h.sy, peak = 0, peakDown = 0, prev = null;
+    for(let i = h.hist.length - 1; i >= 0; i--){
+      const p = h.hist[i]; if(t - p.t > ms) break;
+      if(prev) path += Math.hypot(prev.x - p.x, prev.y - p.y);
+      minY = Math.min(minY, p.y); peak = Math.max(peak, p.s); peakDown = Math.max(peakDown, p.vy || 0); prev = p;
+    }
+    return { path:path/this.unit, desc:(h.sy - minY)/this.unit, peak, peakDown };
+  },
+  ampFrom(st){
+    const A = CONFIG.amp;
+    const raw = .55*Math.min(st.path/A.pathFull, 1) + .45*Math.min(st.peak/A.speedFull, 1);
+    return clamp(Math.pow(clamp(raw, 0, 1), A.curve), 0, 1);
+  },
   refractory(){ return lerp(330, 190, this.sens); },
   addSample(id, x, y, t, isTouch){
     const h = this.getHand(id);
     h.touch = !!isTouch;
-    if(h.sx === null || t - h.lastT > 250){
+    if(h.sx === null || t - h.lastT > (isTouch ? 250 : 400)){
       h.sx = x; h.sy = y; h.vx = 0; h.vy = 0; h.lastT = t; h.lastSeen = t; h.armed = false; h.peak = 0;
       h.trail.push({ x, y, t, brk:true });
       return;
     }
     const dt = (t - h.lastT) / 1000;
     if(dt < .004) return;
-    const alpha = isTouch ? .7 : .55;
+    const alpha = isTouch ? .7 : .65;
     const nx = h.sx + (x - h.sx)*alpha, ny = h.sy + (y - h.sy)*alpha;
     const rvx = (nx - h.sx)/dt/this.unit, rvy = (ny - h.sy)/dt/this.unit;
-    const k = isTouch ? .45 : .55;
+    const k = isTouch ? .5 : .6;
     h.vx = h.vx*(1-k) + rvx*k; h.vy = h.vy*(1-k) + rvy*k;
     h.sx = nx; h.sy = ny; h.lastT = t; h.lastSeen = t;
     h.trail.push({ x:nx, y:ny, t });
-    h.hist.push({ x:nx, y:ny, t, s:Math.hypot(h.vx, h.vy) });
+    h.hist.push({ x:nx, y:ny, t, s:Math.hypot(h.vx, h.vy), vy:h.vy });
     if(id === this.primaryId) this.detect(h, t);
   },
   /* 타점 판정: 아래로 충분히 빠르게 내려가던 손이 멈추거나 위로 방향을 바꾸는 변곡점 */
   detect(h, t){
     const minDown = lerp(1.25, .22, this.sens) * (h.touch ? .6 : 1);
+    const minDrop = lerp(.06, .018, this.sens);                // 0.3초 안에 이만큼 내려오면 하강으로 인정
     if(h.vy > minDown){ h.armed = true; h.peak = Math.max(h.peak, h.vy); }
-    else if(h.armed && h.vy < minDown*.18){
+    else if(!h.armed && h.vy > minDown*.35){
+      // 첫 박처럼 정지 상태에서 짧고 빠르게 내려찍는 동작: 스무딩 속도가 덜 올라와도 하강량으로 인정
+      const st = this.stroke(h, t, CONFIG.strokeMs);
+      if(st.desc > minDrop){ h.armed = true; h.peak = Math.max(h.peak, h.vy, st.peakDown); }
+    }
+    if(h.armed && h.vy < minDown*.18){
       const pk = h.peak; h.armed = false; h.peak = 0;
       if(t - this.lastBeatT >= this.refractory()) this.triggerBeat(h.sx, h.sy, t, pk);
     }
@@ -635,8 +635,7 @@ const Physics = {
   },
   manualBeat(x, y, t){
     if(t - this.lastBeatT < this.refractory()) return;
-    this.amp = Math.max(this.amp, .35);
-    this.triggerBeat(x, y, t, 1.2);
+    this.triggerBeat(x, y, t, 2.0);
   },
   triggerBeat(x, y, t, peak){
     const interval = t - this.lastBeatT;
@@ -653,7 +652,16 @@ const Physics = {
       let sw = 0, s = 0; this.intervals.forEach((v,i) => { const w = i+1; s += v*w; sw += w; });
       this.bpm = clamp(60000/(s/sw), CONFIG.bpm.hardMin, CONFIG.bpm.hardMax);
     }
-    const beatAmp = clamp(this.amp*.75 + clamp(peak/3.2, 0, 1)*.25, .03, 1);
+    // 강약: 타점 직전 0.3초의 이동량·속도로 즉시 계산 (1박이 정지 후 시작돼도 크기가 바로 반영)
+    const ph = this.primaryId ? this.hands.get(this.primaryId) : null;
+    let beatAmp = this.amp;
+    if(ph && ph.hist.length > 1){
+      const st = this.stroke(ph, t, CONFIG.strokeMs);
+      st.peak = Math.max(st.peak, peak || 0);
+      beatAmp = this.ampFrom(st);
+    } else if(peak) beatAmp = Math.max(this.amp, this.ampFrom({ path:.25, peak }));
+    beatAmp = clamp(beatAmp, .04, 1);
+    this.amp = beatAmp; this.ampShown += (beatAmp - this.ampShown)*.7;   // 게이지·도형도 즉시 반응
 
     const beat = this.beatInBar;
     let ok = null;
@@ -686,13 +694,15 @@ const Physics = {
     const p = this.primaryId ? this.hands.get(this.primaryId) : null;
     let target = 0, sp = 0;
     if(p && p.hist.length > 2){
-      let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
-      for(const s of p.hist){ x0=Math.min(x0,s.x); x1=Math.max(x1,s.x); y0=Math.min(y0,s.y); y1=Math.max(y1,s.y); sp += s.s; }
+      for(const s of p.hist) sp += s.s;
       sp /= p.hist.length;
-      target = clamp(Math.max(x1-x0, y1-y0)/this.unit/.6, 0, 1);
+      if(p.sx !== null && t - p.lastSeen < 400){
+        const st = this.stroke(p, t, 600);
+        target = this.ampFrom({ path:st.path*.6, peak:st.peak });   // 0.6초 구간 → 0.3초 기준으로 환산
+      }
     }
-    this.amp += (target - this.amp) * .2;
-    this.ampShown += (this.amp - this.ampShown) * .25;
+    this.amp += (target - this.amp) * (target > this.amp ? .3 : .04);   // 빠르게 오르고 천천히 내려옴
+    this.ampShown += (this.amp - this.ampShown) * .3;
     this.speed += (sp - this.speed) * .2;
   },
   displayBpm(t){
@@ -1017,7 +1027,7 @@ const Cam = {
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
       const e = new Error('UNSUPPORTED'); e.name = window.isSecureContext ? 'Unsupported' : 'Insecure'; throw e;
     }
-    setStatus('📷 카메라 연결 중…');
+    this.statusMsg = '📷 카메라 연결 중…'; setStatus(this.statusMsg);
     const stream = await navigator.mediaDevices.getUserMedia({
       audio:false,
       video:{ facingMode:'user', width:{ ideal:CONFIG.camera.width }, height:{ ideal:CONFIG.camera.height },
@@ -1026,10 +1036,9 @@ const Cam = {
     this.stream = stream; video.srcObject = stream;
     try { await video.play(); } catch(e){}
     this.active = true; this.startedAt = performance.now(); this.lastHandT = 0;
-    setStatus('🤖 AI 손 인식 모델 불러오는 중… (처음 한 번 몇 초 걸려요)');
+    this.statusMsg = '🤖 손 인식 모델 불러오는 중… (처음 한 번 몇 초)'; setStatus(this.statusMsg);
     await this.loadModel();
     if(!this.active) return;
-    setStatus('🖐 손을 화면에 보여 주세요');
   },
   stop(){
     this.active = false;
@@ -1167,6 +1176,12 @@ const Orchestra = {
     g.fillStyle = 'rgba(255,255,255,.22)'; g.font = `700 ${clamp(W*.022,10,13)}px system-ui`; g.textBaseline = 'bottom';
     g.textAlign = 'left';  g.fillText('🎻 ' + STAGE_CONFIG.sections.left, W*.04, H*.66);
     g.textAlign = 'right'; g.fillText(STAGE_CONFIG.sections.right + ' 🎺', W*.96, H*.66);
+    // 홀 이름·스폰서 (무대 설정) — 무대 하단 중앙
+    g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.3)'; g.font = `600 ${clamp(W*.02,9,12)}px system-ui`;
+    const sp = STAGE_CONFIG.sponsor;
+    const hallLine = (STAGE_CONFIG.showHallOnStage ? STAGE_CONFIG.hallName : '') +
+      (sp.enabled && sp.showOnStage && sp.name ? `  ·  ${sp.label} ${sp.name}` : '');
+    if(hallLine) g.fillText(hallLine, W/2, H - 6);
   },
   cue(side, strength){ if(side) this.hl[side] = Math.max(this.hl[side], strength); },
   update(t){
@@ -1303,14 +1318,6 @@ function drawBackground(t){
     ctx.strokeStyle = 'rgba(255,255,255,.05)'; ctx.lineWidth = 1;
     for(let i=0;i<5;i++){ const y = H*.18 + i*12; ctx.beginPath(); ctx.moveTo(20,y); ctx.lineTo(W-20,y); ctx.stroke(); }
   }
-  // 홀 이름·스폰서 (무대 설정)
-  ctx.save(); ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillStyle = 'rgba(255,255,255,.38)';
-  ctx.font = `600 ${clamp(W*.022,10,13)}px system-ui`;
-  let ty = 10;
-  if(STAGE_CONFIG.showHallOnStage){ ctx.fillText(STAGE_CONFIG.hallName, W - 12, ty); ty += 16; }
-  if(STAGE_CONFIG.sponsor.enabled && STAGE_CONFIG.sponsor.showOnStage && STAGE_CONFIG.sponsor.name)
-    ctx.fillText(`${STAGE_CONFIG.sponsor.label} ${STAGE_CONFIG.sponsor.name}`, W - 12, ty);
-  ctx.restore();
 }
 function drawGuide(t){
   const { r, cx, cy, G, pts } = guideGeometry(), n = Physics.meter;
@@ -1335,7 +1342,8 @@ function drawGuide(t){
   const live = Physics.lastBeatT && t - Physics.lastBeatT < CONFIG.phraseResetMs;
   const next = live ? Physics.beatInBar % n + 1 : 1;
   const hit = Physics.lastHit && t - Physics.lastHit.t < 450 ? Physics.lastHit.beat : 0;
-  const rad = clamp(r*.12, 14, 26);
+  const dynK = .6 + .95*clamp(Physics.ampShown, 0, 1);            // pp 0.6배 ~ ff 1.55배
+  const rad = clamp(r*.12, 14, 26) * dynK;
   for(let b=1;b<=n;b++){
     const p = pts[b];
     if(b === next){
@@ -1345,9 +1353,9 @@ function drawGuide(t){
     }
     ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, Math.PI*2);
     ctx.fillStyle = b === hit ? 'rgba(245,196,81,.95)' : 'rgba(20,16,40,.7)'; ctx.fill();
-    ctx.strokeStyle = b === hit ? '#fff' : 'rgba(255,255,255,.45)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.strokeStyle = b === hit ? '#fff' : 'rgba(255,255,255,.45)'; ctx.lineWidth = 1 + 3*dynK*dynK/2.4; ctx.stroke();
     ctx.fillStyle = b === hit ? '#1b1530' : '#fff';
-    ctx.font = `800 ${rad*.95}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `800 ${clamp(rad*.95, 11, 40)}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(b, p.x, p.y + 1);
     ctx.font = `600 ${clamp(rad*.6,11,14)}px system-ui`; ctx.fillStyle = 'rgba(255,255,255,.75)';
     const top = G.labels[b] === '위';
@@ -1366,18 +1374,19 @@ function drawTrails(t){
       const life = 1 - (t - tr[i].t)/CONFIG.trailMs;
       if(life <= 0) continue;
       ctx.strokeStyle = col; ctx.globalAlpha = life*.9;
-      ctx.lineWidth = 2 + life*9;
+      ctx.lineWidth = 2 + life*(4 + (h.id === Physics.primaryId ? 9*Physics.ampShown : 5));
       ctx.beginPath(); ctx.moveTo(tr[i-1].x, tr[i-1].y); ctx.lineTo(tr[i].x, tr[i].y); ctx.stroke();
     }
     ctx.globalAlpha = 1;
     if(h.sx !== null && t - h.lastSeen < 400){
-      ctx.beginPath(); ctx.arc(h.sx, h.sy, 10, 0, Math.PI*2); ctx.fillStyle = col; ctx.fill();
+      const hr = h.id === Physics.primaryId ? 7 + 9*Physics.ampShown : 10;
+      ctx.beginPath(); ctx.arc(h.sx, h.sy, hr, 0, Math.PI*2); ctx.fillStyle = col; ctx.fill();
       ctx.shadowBlur = 0; ctx.fillStyle = '#1b1530'; ctx.font = '800 11px system-ui';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const lab = h.id === 'R' ? 'R' : h.id === 'L' ? 'L' : h.id.slice(1);
       ctx.fillText(lab, h.sx, h.sy + .5);
       if(h.id === Physics.primaryId){
-        ctx.beginPath(); ctx.arc(h.sx, h.sy, 16, 0, Math.PI*2);
+        ctx.beginPath(); ctx.arc(h.sx, h.sy, hr + 6, 0, Math.PI*2);
         ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 1.5; ctx.stroke();
       }
     }
@@ -1388,11 +1397,13 @@ function drawRipples(t){
   Stage.ripples = Stage.ripples.filter(rp => t - rp.t0 < 800);
   for(const rp of Stage.ripples){
     const k = clamp((t - rp.t0)/800, 0, 1), ease = 1 - Math.pow(1-k, 3);
-    for(let j=0;j<2;j++){
-      const rr = (20 + ease*(70 + rp.amp*110)) * (1 - j*.35);
-      ctx.beginPath(); ctx.arc(rp.x, rp.y, rr, 0, Math.PI*2);
+    const rings = rp.amp < .3 ? 1 : rp.amp < .6 ? 2 : 3;               // 셈여림이 클수록 파동 겹수·크기·두께 증가
+    const u = Math.min(Stage.W, Stage.H);
+    for(let j=0;j<rings;j++){
+      const rr = (8 + ease*(u*.05 + rp.amp*rp.amp*u*.32)) * (1 - j*.28);
+      ctx.beginPath(); ctx.arc(rp.x, rp.y, Math.max(1, rr), 0, Math.PI*2);
       ctx.strokeStyle = rp.color; ctx.globalAlpha = (1-k)*(j ? .5 : .9);
-      ctx.lineWidth = (1-k)*8 + 1; ctx.stroke();
+      ctx.lineWidth = (1-k)*(1.5 + rp.amp*11) + 1; ctx.stroke();
     }
   }
   ctx.globalAlpha = 1;
@@ -1400,7 +1411,7 @@ function drawRipples(t){
   if(f && t - f.t < 700){
     const k = (t - f.t)/700, { W, H } = Stage;
     ctx.save(); ctx.globalAlpha = 1 - k; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    const size = clamp(Math.min(W,H)*.16, 40, 110) * (1 + (1-k)*.15);
+    const size = clamp(Math.min(W,H)*.16, 40, 110) * (.55 + .7*f.amp) * (1 + (1-k)*.15);
     ctx.font = `900 ${size}px system-ui`; ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(245,196,81,.9)'; ctx.shadowBlur = 24;
     ctx.fillText(f.beat, 18, 10);
     ctx.font = `800 italic ${size*.38}px Georgia,serif`; ctx.fillStyle = '#f5c451'; ctx.shadowBlur = 10;
@@ -1422,7 +1433,7 @@ function draw(t){
 Physics.onBeat = ev => {
   Sound.playBeat(ev);
   Stage.ripples.push({ x:ev.x, y:ev.y, t0:ev.t, amp:ev.amp, color: ev.beat === 1 ? '#f5c451' : '#5fd4ff' });
-  Stage.flash = { beat:ev.beat, t:ev.t, dyn:dynOf(ev.amp).mark };
+  Stage.flash = { beat:ev.beat, t:ev.t, dyn:dynOf(ev.amp).mark, amp:ev.amp };
   Mission.onBeat(ev);
 };
 
@@ -1430,12 +1441,12 @@ Physics.onBeat = ev => {
    패널 UI 갱신 (10Hz)
    ===================================================================== */
 const ui = {
-  bpmVal:$('#bpm-val'), bpmTerm:$('#bpm-term'), bpmBar:$('#bpm-bar'), bpmSrc:$('#bpm-src'),
-  ampVal:$('#amp-val'), ampTerm:$('#amp-term'), ampBar:$('#amp-bar'), dynScale:[...document.querySelectorAll('#dyn-scale b')],
-  dots:[], fb:$('#beat-fb'), stats:$('#beat-stats'), measure:$('#measure-no'), track:$('#track-status'),
-  mBar:$('#mission-bar'), mPct:$('#mission-pct'), mItems:$('#mission-items'), mNote:$('#mission-note'), lastItemsHTML:''
+  bpmVal:$('#bpm-val'), bpmTerm:$('#bpm-term'), bpmBar:$('#bpm-bar'),
+  ampVal:$('#amp-val'), ampTerm:$('#amp-term'), ampBar:$('#amp-bar'),
+  dots:[], fb:$('#beat-fb'), stats:$('#beat-stats'), measure:$('#measure-no'),
+  mBar:$('#mission-bar'), mPct:$('#mission-pct'), mItems:$('#mission-items'), lastItemsHTML:'', chip:''
 };
-function setStatus(msg){ $('#status-chip').textContent = msg; }
+function setStatus(msg){ if(msg !== ui.chip){ $('#status-chip').textContent = msg; ui.chip = msg; } }
 function renderBeatDots(meter){
   const box = $('#beat-dots'), G = METER_GUIDES[meter];
   box.style.gridTemplateColumns = `repeat(${meter},1fr)`;
@@ -1450,58 +1461,47 @@ function itemsHTML(items){
   }).join('');
 }
 function updateUI(t){
-  const { bpm, src } = Physics.displayBpm(t);
+  const { bpm } = Physics.displayBpm(t);
   if(bpm){
-    ui.bpmVal.innerHTML = `${Math.round(bpm)}<small>BPM</small>`;
-    ui.bpmTerm.textContent = tempoName(bpm);
+    ui.bpmVal.textContent = Math.round(bpm);
+    ui.bpmTerm.textContent = tempoName(bpm).split(' · ')[0];
     ui.bpmBar.style.width = clamp((bpm - CONFIG.bpm.gaugeMin)/(CONFIG.bpm.gaugeMax - CONFIG.bpm.gaugeMin), 0, 1)*100 + '%';
-  } else {
-    ui.bpmVal.innerHTML = `--<small>BPM</small>`; ui.bpmTerm.textContent = '타점을 2번 이상 만들어 보세요'; ui.bpmBar.style.width = '0%';
-  }
-  ui.bpmSrc.textContent = src;
+  } else { ui.bpmVal.textContent = '--'; ui.bpmTerm.textContent = '대기'; ui.bpmBar.style.width = '0%'; }
 
   const a = Physics.ampShown, d = dynOf(a);
-  ui.ampVal.innerHTML = `${Math.round(a*100)}<small>% · ${d.mark}</small>`;
-  ui.ampTerm.textContent = `${d.mark} — ${d.ko}`;
+  ui.ampVal.textContent = d.mark;
+  ui.ampTerm.textContent = `${Math.round(a*100)}% · ${d.ko}`;
   ui.ampBar.style.width = (a*100) + '%';
-  ui.dynScale.forEach(b => b.classList.toggle('on', b.textContent === d.mark));
 
   const n = Physics.meter;
   const live = Physics.lastBeatT && t - Physics.lastBeatT < CONFIG.phraseResetMs;
   const next = live ? Physics.beatInBar % n + 1 : 1;
   const hit = Physics.lastHit && t - Physics.lastHit.t < 300 ? Physics.lastHit.beat : 0;
   ui.dots.forEach((el, i) => { el.classList.toggle('hit', hit === i+1); el.classList.toggle('next', next === i+1 && !hit); });
-  ui.measure.textContent = Physics.measure ? `${Physics.measure}${n === 1 ? '번째' : '마디'}` : '마디 -';
+  ui.measure.textContent = Physics.measure ? `· ${Physics.measure}${n === 1 ? '번' : '마디'}` : '';
   if(Physics.feedback) ui.fb.textContent = Physics.feedback;
-  ui.stats.textContent = `타점 ${Physics.beatsTotal}회` + (Physics.judged ? ` · 정확도 ${Math.round(Physics.okCount/Physics.judged*100)}%` : '');
+  ui.stats.textContent = `${Physics.beatsTotal}회` + (Physics.judged ? ` · ${Math.round(Physics.okCount/Physics.judged*100)}%` : '');
 
-  // 미션 진행
   if(Mission.def){
     const p = Mission.progress();
     ui.mBar.style.width = (p*100) + '%';
     ui.mPct.textContent = Math.round(p*100) + '%';
     const html = itemsHTML(Mission.items());
     if(html !== ui.lastItemsHTML){ ui.mItems.innerHTML = html; ui.lastItemsHTML = html; }
-    ui.mNote.textContent = Mission.cleared ? '🎉 미션 클리어! 결과를 확인해 보세요' : Mission.note(t);
   }
 
-  // 입력 상태
-  if(Cam.active){
-    const r = Physics.isVisible('R', t), l = Physics.isVisible('L', t);
-    ui.track.textContent = `카메라 추적 · 오른손 ${r ? '✅' : '—'} · 왼손 ${l ? '✅' : '—'}`;
-    if(Cam.landmarker){
-      if(r || l) setStatus(`📷 지휘 중 · 기준 손: ${Physics.primaryId === 'L' ? '왼손' : '오른손'} 검지 끝`);
-      else if(t - Math.max(Cam.lastHandT, Cam.startedAt) > CONFIG.noHandHintMs)
-        setStatus('🤔 손이 인식되지 않나요? 조명을 밝게 하거나, 카메라에서 한 걸음 떨어지거나, 터치 모드를 써 보세요');
-      else setStatus('🖐 손바닥을 카메라 쪽으로 펴서 보여 주세요');
-    }
-  } else if(Touch.enabled){
-    ui.track.textContent = `터치/마우스 모드 · 손가락 ${Touch.pointers.size}개`;
-    setStatus('✋ 터치/마우스 지휘 · 드래그로 궤적, 아래로 튕기거나 톡 치면 타점');
-  } else {
-    ui.track.textContent = '입력 꺼짐';
-    if(currentStage) setStatus('카메라를 켜거나 터치/마우스 모드를 켜 주세요');
-  }
+  // 무대 위 안내(상단 칩): 카메라 문제 → 미션 안내 → 입력 안내 순
+  let msg;
+  if((Cam.active && !Cam.landmarker) || Cam.starting) msg = Cam.statusMsg || '📷 카메라 준비 중…';
+  else if(Cam.active && !Physics.isVisible('R', t) && !Physics.isVisible('L', t))
+    msg = t - Math.max(Cam.lastHandT, Cam.startedAt) > CONFIG.noHandHintMs
+      ? '🤔 손이 안 보여요 · 조명을 밝게 하거나 한 걸음 떨어지거나 ✋터치 모드를 써 보세요'
+      : '🖐 손바닥을 카메라 쪽으로 펴서 보여 주세요';
+  else if(Mission.def) msg = Mission.cleared ? '🎉 미션 클리어!' : Mission.note(t);
+  else if(Cam.active || Touch.enabled) msg = '단계를 선택해 주세요';
+  else msg = currentStage ? '📷 카메라 또는 ✋ 터치 모드를 켜 주세요' : '단계를 선택하면 시작합니다';
+  if(!Cam.active && !Cam.starting && !Touch.enabled && currentStage) msg = '📷 카메라 또는 ✋ 터치 모드를 켜 주세요';
+  setStatus(msg);
 }
 
 /* =====================================================================
@@ -1582,10 +1582,11 @@ function selectStage(no){
   currentStage = s;
   hideResult();
   document.querySelectorAll('.stage-btn').forEach(b => b.classList.toggle('active', +b.dataset.no === no));
-  const active = document.querySelector('.stage-btn.active'); if(active) active.scrollIntoView({ block:'nearest', inline:'center', behavior:'smooth' });
-  $('#si-no').textContent = `STAGE ${s.no} · ${s.meter === 1 ? '1박 타점' : s.meter + '/4박자'} · ${s.learn}`;
+  const active = document.querySelector('.stage-btn.active'), bar = $('#stage-bar');
+  if(active) bar.scrollTo({ left: active.offsetLeft - bar.offsetLeft - (bar.clientWidth - active.offsetWidth)/2, behavior:'smooth' });
+  $('#si-no').textContent = `STAGE ${s.no}`;
   $('#si-title').textContent = s.title;
-  $('#si-goal').textContent = `🎯 미션: ${s.goal}`;
+  $('#si-goal').textContent = `🎯 ${s.goal}`;
   $('#btn-result').disabled = false;
   $('#start-overlay').classList.add('hidden');
   Physics.meter = s.meter;
@@ -1602,7 +1603,7 @@ function selectStage(no){
 function updateClearTag(){ $('#clear-tag').classList.toggle('on', !!(currentStage && clearedStages[currentStage.no])); }
 async function startCamera(){
   setTouch(false, true);
-  $('#btn-cam').disabled = true;
+  $('#btn-cam').disabled = true; Cam.starting = true;
   try {
     await Cam.start();
   } catch(e){
@@ -1617,6 +1618,7 @@ async function startCamera(){
     toast(`${msg} 터치/마우스 모드로 전환합니다.`, 3400);
     setTouch(true);
   } finally {
+    Cam.starting = false;
     $('#btn-cam').disabled = false;
     syncButtons();
   }
@@ -1631,8 +1633,8 @@ function setTouch(on, silent){
 }
 function syncButtons(){
   const bc = $('#btn-cam'), bt = $('#btn-touch');
-  bc.textContent = Cam.active ? '📷 카메라 끄기' : '📷 카메라 켜기'; bc.classList.toggle('on', Cam.active);
-  bt.textContent = Touch.enabled ? '✋ 터치 모드 켜짐' : '✋ 터치/마우스 모드'; bt.classList.toggle('on', Touch.enabled);
+  bc.classList.toggle('on', Cam.active); bc.title = Cam.active ? '카메라 끄기' : '카메라 켜기';
+  bt.classList.toggle('on', Touch.enabled); bt.title = Touch.enabled ? '터치 모드 끄기' : '터치/마우스 지휘 모드 켜기';
 }
 function loop(){
   rafId = requestAnimationFrame(loop);      // 오류가 나도 다음 프레임은 계속
@@ -1656,7 +1658,7 @@ const SCREENS = {
       resizeStage(); Physics.reset(); currentStage = null; Mission.def = null; Mission.stage = null;
       document.querySelectorAll('.stage-btn').forEach(b => b.classList.remove('active'));
       $('#si-no').textContent = 'STAGE -'; $('#si-title').textContent = '단계를 선택해 주세요';
-      $('#si-goal').textContent = ''; ui.mItems.innerHTML = ''; ui.mNote.textContent = ''; ui.mBar.style.width = '0%'; ui.mPct.textContent = '0%';
+      $('#si-goal').textContent = ''; ui.mItems.innerHTML = ''; ui.mBar.style.width = '0%'; ui.mPct.textContent = '0%';
       $('#btn-result').disabled = true; updateClearTag();
       Physics.meter = 4; renderBeatDots(4);
       $('#start-overlay').classList.remove('hidden');
@@ -1710,7 +1712,7 @@ $('#btn-cam').addEventListener('click', () => { Sound.unlock(); Cam.active ? sto
 $('#btn-touch').addEventListener('click', () => { Sound.unlock(); setTouch(!Touch.enabled); });
 $('#btn-sound').addEventListener('click', e => {
   Sound.unlock(); Sound.muted = !Sound.muted;
-  e.currentTarget.textContent = Sound.muted ? '🔇 소리 꺼짐' : '🔊 소리 켜짐';
+  e.currentTarget.innerHTML = Sound.muted ? '🔇<span>소리</span>' : '🔊<span>소리</span>';
   e.currentTarget.classList.toggle('on', !Sound.muted);
 });
 $('#btn-reset').addEventListener('click', () => { if(currentStage) selectStage(currentStage.no); });
@@ -1723,7 +1725,7 @@ $('#btn-flip').addEventListener('click', () => {
 });
 $('#sens').addEventListener('input', e => {
   const v = +e.target.value; Physics.sens = v/100;
-  $('#sens-val').textContent = `${v < 34 ? '낮음' : v < 67 ? '보통' : '높음'} (${v})`;
+  $('#sens-val').textContent = v;
 });
 document.querySelectorAll('#method-seg button').forEach(b => b.addEventListener('click', () => {
   startMethod = b.dataset.method;
