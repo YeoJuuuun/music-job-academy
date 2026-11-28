@@ -622,8 +622,8 @@ const Cam = {
     const found = [];
     res.landmarks.forEach((lms, i) => {
       const label = res.handedness && res.handedness[i] && res.handedness[i][0] ? res.handedness[i][0].categoryName : 'Right';
-      // 좌우 반전 안 된 원본 영상을 넣으므로 MediaPipe 라벨을 뒤집어야 실제 손과 일치
-      let id = label === 'Left' ? 'R' : 'L';
+      // 실제 기기 테스트 결과: Tasks Vision 라벨이 사용자 기준 손과 그대로 일치 (Right = 오른손)
+      let id = label === 'Left' ? 'L' : 'R';
       if(found.some(f => f.id === id)) id = id === 'R' ? 'L' : 'R';
       const tip = lms[8];
       found.push({ id, x: W - (tip.x*dw + ox), y: tip.y*dh + oy });   // 거울 모드 좌표
