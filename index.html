@@ -31,7 +31,7 @@
   button:disabled{opacity:.35;cursor:not-allowed}
   button:focus-visible{outline:1px solid var(--brass);outline-offset:3px}
   .num{font-variant-numeric:tabular-nums lining-nums}
-  .screen{display:none;min-height:100dvh}
+  .screen{display:none;min-height:100vh;min-height:100dvh}
   .screen.active{display:flex}
   .eyebrow{font-family:var(--sans);font-size:11px;letter-spacing:.32em;color:var(--brass);text-transform:uppercase;font-weight:500}
 
@@ -119,7 +119,7 @@
   .home-foot:empty{display:none}
 
   /* ---------- 지휘 화면 ---------- */
-  #screen-conductor{flex-direction:column;height:100dvh;overflow:hidden;overflow:clip;background:var(--bg);
+  #screen-conductor{flex-direction:column;height:100vh;height:100dvh;overflow:hidden;overflow:clip;background:var(--bg);
     padding:calc(4px + var(--safe-t)) 0 var(--safe-b)}
   .topbar{display:flex;align-items:center;gap:14px;padding:6px 16px 8px;border-bottom:1px solid var(--rule2)}
   #btn-lobby{font-size:12.5px;letter-spacing:.1em;color:var(--ink2);padding:6px 0;white-space:nowrap}
@@ -227,10 +227,6 @@
   .ov-box{width:100%;max-width:820px;margin:auto}
   .ov-box h2{font-family:var(--serif);font-weight:400;font-size:clamp(22px,4vw,30px);letter-spacing:.12em;margin:10px 0 8px}
   .ov-box p{color:var(--mute);font-size:13px;line-height:1.7;margin-bottom:18px}
-  .seg{display:flex;gap:22px;align-items:center;margin-bottom:18px;font-size:12px;letter-spacing:.14em;color:var(--mute)}
-  .seg::before{content:"인식 방법";font-size:10.5px;letter-spacing:.3em;color:var(--faint)}
-  .seg button{padding:6px 0;color:var(--mute);border-bottom:1px solid transparent;letter-spacing:.1em}
-  .seg button.on{color:var(--ink);border-bottom-color:var(--brass)}
   .ov-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:34px;border-top:1px solid var(--rule)}
   .ov-stage{display:grid;grid-template-columns:40px minmax(0,1fr);gap:2px 12px;text-align:left;padding:14px 2px;border-bottom:1px solid var(--rule);transition:background .2s}
   .ov-stage:hover{background:rgba(235,229,214,.03)}
@@ -286,6 +282,93 @@
     .preview{aspect-ratio:auto;height:44vh}
     .howto li{grid-template-columns:100px minmax(0,1fr);padding:8px 0} .howto b{font-size:14px;white-space:nowrap}
     .howto span{font-size:11.5px;line-height:1.55}
+  }
+  /* ---------- 작곡가 편지 엔딩 ---------- */
+  .ending{position:fixed;inset:0;z-index:80;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .6s}
+  .ending.hidden{display:none}
+  html.end-lock,html.end-lock body{overflow:hidden;overscroll-behavior:none}
+  .ending.closing{opacity:0;pointer-events:none}
+  .end-dark{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,rgba(10,9,12,.955),rgba(3,3,5,.99) 70%);opacity:0;transition:opacity 1.4s ease}
+  .ending.dim .end-dark{opacity:1}
+  .end-spot{position:absolute;left:50%;top:-6vh;width:min(76vw,640px);height:112vh;transform:translateX(-50%);opacity:0;transition:opacity 1.8s ease;pointer-events:none;
+    background:linear-gradient(to bottom,rgba(255,226,170,.02),rgba(255,222,160,.11) 45%,rgba(255,212,145,.17));clip-path:polygon(45% 0,55% 0,100% 100%,0 100%)}
+  .end-floor{position:absolute;left:50%;bottom:calc(8vh + env(safe-area-inset-bottom,0px));width:min(66vw,540px);height:15vh;transform:translateX(-50%);opacity:0;
+    transition:opacity 1.8s ease;background:radial-gradient(ellipse at center,rgba(255,214,150,.34),rgba(255,214,150,.08) 55%,transparent 72%);pointer-events:none}
+  .ending.spot .end-spot,.ending.spot .end-floor{opacity:1}
+  .end-stage{position:absolute;left:0;right:0;bottom:calc(9vh + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;pointer-events:none}
+  .end-char{height:min(60vh,540px);aspect-ratio:220/400;transform:translateX(-80vw);opacity:0;transition:transform 3.3s cubic-bezier(.25,.62,.32,1),opacity 1.4s ease}
+  .end-char .csvg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 0 18px rgba(255,210,140,.10))}
+  .ending.walk .end-char{transform:translateX(0);opacity:1}
+  .ending.walk:not(.arrived) .bob{animation:endBob .46s ease-in-out infinite}
+  .ending.walk:not(.arrived) .leg-l{animation:endLeg .92s ease-in-out infinite}
+  .ending.walk:not(.arrived) .leg-r{animation:endLeg .92s ease-in-out infinite reverse}
+  .ending.walk:not(.arrived) .arm-l{animation:endArm .92s ease-in-out infinite reverse}
+  .ending.walk:not(.arrived) .arm-r{animation:endArm .92s ease-in-out infinite}
+  .leg-l{transform-origin:97px 246px}.leg-r{transform-origin:123px 246px}
+  .arm-l{transform-origin:70px 152px}.arm-r{transform-origin:150px 152px}
+  @keyframes endBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  @keyframes endLeg{0%,100%{transform:rotate(8deg)}50%{transform:rotate(-8deg)}}
+  @keyframes endArm{0%,100%{transform:rotate(6deg)}50%{transform:rotate(-6deg)}}
+  .f-neutral,.f-smile{transition:opacity .9s ease}
+  .f-smile{opacity:0}
+  .ending.smile .f-neutral{opacity:0}.ending.smile .f-smile{opacity:1}
+  .head{transform-origin:110px 128px;transition:transform 1s ease}
+  .ending.smile .head.tilt{transform:rotate(-5deg)}
+  .arms-down{transition:opacity .5s ease}
+  .offer-g{opacity:0;transform:translateY(12px);transition:opacity .6s ease,transform 1s cubic-bezier(.2,.7,.3,1)}
+  .ending.offer .arms-down{opacity:0}
+  .ending.offer .offer-g{opacity:1;transform:translateY(0)}
+  .ending.offer:not(.opened) .env-seal{animation:sealGlow 1.6s ease-in-out infinite}
+  @keyframes sealGlow{0%,100%{filter:none}50%{filter:drop-shadow(0 0 4px rgba(255,214,140,.9))}}
+  .env-flap{transform-origin:110px 208px;transition:transform .6s ease}
+  .env-paper{transition:transform .7s ease .35s}
+  .env-seal{transition:opacity .35s ease}
+  .ending.opened .env-flap{transform:scaleY(-1)}
+  .ending.opened .env-seal{opacity:0}
+  .ending.opened .env-paper{transform:translateY(-26px)}
+  .ending.reading .end-stage{opacity:.22;transition:opacity 1s}
+  .end-hint{position:absolute;left:0;right:0;bottom:calc(3.2vh + env(safe-area-inset-bottom,0px));text-align:center;font-family:var(--serif);font-size:15px;
+    letter-spacing:.14em;color:var(--brass2);opacity:0;pointer-events:none;transition:opacity .6s}
+  .end-hint.on{animation:hintBlink 1.8s ease-in-out infinite}
+  @keyframes hintBlink{0%,100%{opacity:.35}50%{opacity:1}}
+  .end-letter{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;cursor:default;
+    padding:calc(14px + var(--safe-t)) 14px calc(14px + env(safe-area-inset-bottom,0px));background:rgba(4,4,6,.5)}
+  .end-letter.hidden{display:none}
+  .end-paper{position:relative;width:min(580px,100%);max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    padding:34px clamp(20px,6vw,46px) 26px;color:#3a2f22;border-radius:2px;
+    background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.55),transparent 60%),linear-gradient(160deg,#f6eedb,#ecdfc2 60%,#e4d3b0);
+    box-shadow:0 28px 80px rgba(0,0,0,.6),inset 0 0 0 1px rgba(176,132,60,.5),inset 0 0 0 7px #f3e9d2,inset 0 0 0 8px rgba(176,132,60,.45);
+    animation:letterIn 1.1s cubic-bezier(.2,.7,.25,1) both}
+  @keyframes letterIn{from{opacity:0;transform:translateY(46px) scale(.9);clip-path:inset(45% 0 45% 0)}to{opacity:1;transform:none;clip-path:inset(0)}}
+  .lt-seal{width:34px;height:34px;margin:0 auto 10px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#d39a3c,#a5691f 70%);
+    box-shadow:0 2px 6px rgba(90,50,10,.35),inset 0 0 0 3px rgba(243,220,160,.35);display:flex;align-items:center;justify-content:center;
+    font-family:Georgia,serif;font-style:italic;font-size:15px;color:#f6deaa}
+  .lt-eyebrow{text-align:center;font-size:10px;letter-spacing:.42em;color:#9a7a3e;text-transform:uppercase}
+  .lt-name{text-align:center;font-family:var(--serif);font-weight:400;font-size:clamp(21px,5vw,27px);letter-spacing:.1em;margin:8px 0 2px;color:#2f2518}
+  .lt-en{text-align:center;font-family:var(--serif);font-style:italic;font-size:12.5px;color:#8a7350;letter-spacing:.04em}
+  .lt-rule{width:96px;height:1px;margin:16px auto 18px;background:linear-gradient(90deg,transparent,#b0843c,transparent)}
+  .lt-body{font-family:var(--serif);font-size:clamp(15px,3.9vw,16.5px);line-height:2;letter-spacing:.01em;color:#3a2f22;word-break:keep-all;overflow-wrap:break-word;cursor:pointer}
+  .lt-body .s{opacity:0;transition:opacity 1.1s ease}
+  .lt-body .s.on{opacity:1}
+  .lt-sign{text-align:right;margin-top:18px;opacity:0;transition:opacity 1.2s ease}
+  .lt-sign.on{opacity:1}
+  .lt-sign span{display:block;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:clamp(19px,4.6vw,23px);color:#5e4219}
+  .lt-sign small{display:block;margin-top:2px;font-size:12px;color:#8a7350;letter-spacing:.06em}
+  .lt-note{margin-top:16px;font-size:10.5px;line-height:1.6;color:#9b8763;text-align:center;word-break:keep-all}
+  .lt-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+  .lt-btns.hidden{display:none}
+  .lt-btns button{min-height:44px;padding:10px 18px;font-size:13px;letter-spacing:.08em;border:1px solid rgba(150,110,45,.55);color:#4a3a20;background:rgba(255,250,238,.5);border-radius:2px}
+  .lt-btns button.primary{background:#5b4318;color:#f6e7c4;border-color:#5b4318}
+  .ch-wrap{position:relative}
+  .chapter.has-letter{padding-bottom:46px}
+  .ch-letter{position:absolute;left:66px;bottom:12px;font-size:12px;letter-spacing:.12em;color:var(--brass2);padding:6px 0;border-bottom:1px solid rgba(214,189,134,.4)}
+  .ch-letter:hover{color:var(--ink)}
+  .res-btns .btn.letter{border-color:var(--brass);color:var(--brass2)}
+  @media (max-width:720px){ .ch-letter{left:54px} }
+  @media (orientation:landscape) and (max-height:560px){
+    .end-char{height:72vh}.end-stage{bottom:calc(6vh + env(safe-area-inset-bottom,0px))}.end-floor{bottom:calc(4vh + env(safe-area-inset-bottom,0px))}
+    .end-hint{bottom:calc(1.6vh + env(safe-area-inset-bottom,0px));font-size:13px}
+    .end-paper{padding:20px 26px 18px}.lt-seal{display:none}.lt-rule{margin:10px auto 12px}.lt-body{line-height:1.8}
   }
   /* ---------- 결과: 공연 리뷰 카드 ---------- */
   .modal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
@@ -504,7 +587,7 @@
     </div>
   </section>
 
-  <!-- ===================== 지휘 준비: 인식 방법 · 거리 조절 · 사용법 ===================== -->
+  <!-- ===================== 지휘 준비: 카메라 거리 조절 · 사용법 ===================== -->
   <div id="setup" class="setup hidden" role="dialog" aria-modal="true" aria-labelledby="setup-title">
     <div class="setup-inner">
       <header class="setup-head">
@@ -540,6 +623,30 @@
           <button class="s-btn primary" id="setup-go">지휘 시작 →</button>
         </div>
       </footer>
+    </div>
+  </div>
+
+  <!-- ===================== 작곡가 편지 엔딩 (SVG 캐릭터 + 편지) ===================== -->
+  <div id="ending" class="ending hidden" aria-live="polite">
+    <div class="end-dark"></div>
+    <div class="end-spot"></div><div class="end-floor"></div>
+    <div class="end-stage"><div class="end-char" id="end-char"></div></div>
+    <div class="end-hint" id="end-hint">편지를 터치해 열어보세요</div>
+    <div class="end-letter hidden" id="end-letter" role="dialog" aria-modal="true" aria-labelledby="lt-name">
+      <div class="end-paper" id="end-paper">
+        <div class="lt-seal" id="lt-seal"></div>
+        <div class="lt-eyebrow">A Letter from</div>
+        <h3 class="lt-name" id="lt-name"></h3>
+        <div class="lt-en" id="lt-en"></div>
+        <div class="lt-rule"></div>
+        <div class="lt-body" id="lt-body"></div>
+        <div class="lt-sign" id="lt-sign"></div>
+        <p class="lt-note">※ 작곡가의 삶과 음악을 바탕으로 쓴 가상의 편지입니다.</p>
+        <div class="lt-btns hidden" id="lt-btns">
+          <button class="primary" id="lt-next">다음 챕터로 →</button>
+          <button id="lt-home">메인 무대로 돌아가기</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -609,6 +716,15 @@
 
 <script>
 'use strict';
+
+/* 저장소 안전 래퍼 — 사파리 개인정보 보호 모드 등에서 localStorage가 막혀도 앱이 멈추지 않음 */
+const Store = {
+  get(k, d = null){ try { const v = window.localStorage.getItem(k); return v === null ? d : v; } catch(e){ return d; } },
+  set(k, v){ try { window.localStorage.setItem(k, String(v)); } catch(e){} },
+  remove(k){ try { window.localStorage.removeItem(k); } catch(e){} },
+  getJSON(k, d){ try { const v = window.localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
+  setJSON(k, v){ try { window.localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+};
 
 /* =====================================================================
    [설정 0] 무대 설정 — 홀 이름·오케스트라 이름·브랜드(스폰서) 요소는 여기만 바꾸면 됩니다.
@@ -773,19 +889,19 @@ const DYNAMICS = [
   { max:.45, mark:'mp', ko:'조금 여리게' }, { max:.60, mark:'mf', ko:'조금 세게' },
   { max:.78, mark:'f',  ko:'세게' },        { max:1.01, mark:'ff', ko:'아주 세게' },
 ];
-const HAND_COLORS = { R:'#d6bd86', L:'#a9b6c4', T1:'#d6bd86', T2:'#a9b6c4', T3:'#c9a3a3', T4:'#a9b894' };
+const HAND_COLORS = { R:'#d6bd86', L:'#a9b6c4' };   // 오른손(박자) · 왼손(큐)
 const SERIF = '"Noto Serif KR","Nanum Myeongjo","AppleMyungjo",serif', SANS = '"Noto Sans KR",system-ui,sans-serif';
 const INK = '235,229,214', BRASS = '214,189,134';
 
 /* ---------- 지휘 가이드 좌우 (m=1 표준: 2박 '안' 왼쪽) ---------- */
 const Guide = { m:1 };
-try { const v = localStorage.getItem('conductorGuideM2'); if(v === '1' || v === '-1') Guide.m = +v; } catch(e){}
+{ const v = Store.get('conductorGuideM2'); if(v === '1' || v === '-1') Guide.m = +v; }
 /* ---------- 클리어 기록 (이 기기에만 저장) ---------- */
 let clearedStages = {}, bestRecords = {};
-try { bestRecords = JSON.parse(localStorage.getItem('conductorBest') || '{}') || {}; } catch(e){}
-function saveBest(){ try { localStorage.setItem('conductorBest', JSON.stringify(bestRecords)); } catch(e){} }
-try { clearedStages = JSON.parse(localStorage.getItem('conductorCleared') || '{}') || {}; } catch(e){}
-function saveCleared(){ try { localStorage.setItem('conductorCleared', JSON.stringify(clearedStages)); } catch(e){} }
+bestRecords = Store.getJSON('conductorBest', {}) || {};
+function saveBest(){ Store.setJSON('conductorBest', bestRecords); }
+clearedStages = Store.getJSON('conductorCleared', {}) || {};
+function saveCleared(){ Store.setJSON('conductorCleared', clearedStages); }
 
 /* ---------- 유틸 ---------- */
 const $ = s => document.querySelector(s);
@@ -829,14 +945,17 @@ const Sound = {
       this.ctx = new AC();
       const comp = this.ctx.createDynamicsCompressor();
       comp.threshold.value = -16; comp.ratio.value = 4;
-      this.master = this.ctx.createGain(); this.master.gain.value = .8;
-      this.master.connect(comp); comp.connect(this.ctx.destination);
+      this.out = this.ctx.createGain(); this.out.connect(comp); comp.connect(this.ctx.destination);   // 공통 출력 (BGM·엔딩 음악은 여기로)
+      this.master = this.ctx.createGain(); this.master.gain.value = .8; this.master.connect(this.out); // 지휘 시퀀서 버스 (따로 줄일 수 있음)
       const len = this.ctx.sampleRate * .2, buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
       const d = buf.getChannelData(0); for(let i=0;i<len;i++) d[i] = Math.random()*2-1;
       this.noise = buf;
     }
-    if(this.ctx.state === 'suspended') this.ctx.resume();
+    if(this.ctx.state === 'suspended'){ try { const r = this.ctx.resume(); if(r && r.catch) r.catch(() => {}); } catch(e){} }
   },
+  /* 지휘 시퀀서 소리만 부드럽게 줄이기 / 되돌리기 (화면 전환·엔딩 때 이전 음이 겹치지 않게) */
+  fadeSeq(sec = .4){ try { if(!this.master) return; const g = this.master.gain, t = this.ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(.0001, t + sec); } catch(e){} },
+  restoreSeq(){ try { if(!this.master) return; const g = this.master.gain, t = this.ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(Math.max(g.value, .0001), t); g.linearRampToValueAtTime(.8, t + .06); } catch(e){} },
   ready(){ return this.ctx && !this.muted; },
   mtof(m){ return 440 * Math.pow(2, (m-69)/12); },
   voice(midi, t0, dur, vol, type, cutoff){
@@ -2045,14 +2164,14 @@ const MISSION_SYMBOLS = { dynamics:['p','f'], softRun:['pp'], cresc:['crescendo'
 const DEMAND_SYMBOLS = { soft:['p'], loud:['f'], cresc:['crescendo'], sfz:['sfz'], fermata:['fermata'], choirCue:['cue'], leftHand:['cue'], slow:['ritardando'],
   ffStable:['ff'], marcato:['marcato'], subito:['subito'], legato:['legato'], dim:['decrescendo'], contrast:['p','f'], accel:['accelerando'],
   longCresc:['crescendo'], ffMax:['ff'], dimRit:['decrescendo','ritardando'] };
-let seenSymbols = (() => { try { return new Set(JSON.parse(localStorage.getItem('seenSymbols') || '[]')); } catch(e){ return new Set(); } })();
+let seenSymbols = (() => { const a = Store.getJSON('seenSymbols', []); return new Set(Array.isArray(a) ? a : []); })();
 const SymbolNote = {
   queue:[], showing:false, timer:0,
   intro(keys){ (keys || []).forEach(k => { if(SYMBOLS[k] && !seenSymbols.has(k) && !this.queue.includes(k)) this.queue.push(k); }); this.next(); },
   next(){
     if(this.showing || !this.queue.length || activeScreen !== 'conductor') return;
     const k = this.queue.shift(), s = SYMBOLS[k], el = $('#sym-note');
-    seenSymbols.add(k); try { localStorage.setItem('seenSymbols', JSON.stringify([...seenSymbols])); } catch(e){}
+    seenSymbols.add(k); Store.setJSON('seenSymbols', [...seenSymbols]);
     $('#sym-name').textContent = s.name; $('#sym-mean').textContent = s.mean; $('#sym-role').textContent = s.role;
     el.classList.remove('hidden'); this.showing = true; $('#stage-wrap').classList.add('sym-on');
     clearTimeout(this.timer);
@@ -2713,6 +2832,7 @@ const Mission = {
     if(this.cleared || this.progress() < 1) return;
     this.cleared = true; this.clearT = t; this.paused = true;
     clearedStages[clearKey(this.stage.no)] = true; saveCleared(); markCleared();
+    if(this.stage.mission === 'final' && currentChapter.kind === 'composer') Letters.save(currentChapter.id);   // 작곡가 편지 획득
     Orchestra.cue('left', 1); Orchestra.cue('right', 1);
     if(this.stage.no !== 10) Sound.fanfare(); toast(`Mission Clear · ${this.stage.mission === 'final' ? 'Final Stage' : 'Stage ' + ROMAN[this.stage.no]}`, 1800);
     this.resultTimer = setTimeout(() => showResult(), 1700);
@@ -3469,7 +3589,9 @@ function showResult(){
   $('#res-acc').textContent = Session.judged ? Math.round(acc*100) + '%' : '-';
   $('#res-items').innerHTML = itemsHTML(Mission.items());
   $('#res-comment').textContent = clean(makeComment(st, cleared, acc, avgBpm, Session.maxAmp, Session.beats));
-  $('#res-next').disabled = st.no >= currentChapter.stages().length;
+  const nb = $('#res-next'), letterNow = cleared && st.mission === 'final' && currentChapter.kind === 'composer' && !!LETTERS[currentChapter.id];
+  if(letterNow){ nb.textContent = '작곡가의 편지 받기 →'; nb.disabled = false; nb.dataset.letter = currentChapter.id; nb.classList.add('letter'); Ending.armAuto(currentChapter.id); }
+  else { nb.textContent = '다음 단계'; delete nb.dataset.letter; nb.classList.remove('letter'); nb.disabled = st.no >= currentChapter.stages().length; }
   const sp = STAGE_CONFIG.sponsor;
   $('#res-sponsor').textContent = sp.enabled && sp.name ? `${sp.label} ${sp.name}` : '';
   $('#result').classList.remove('hidden');
@@ -3502,15 +3624,260 @@ function updateBestTags(){
     tag.textContent = `최고 ${b.grade} · ${b.score}점`;
   });
 }
-function hideResult(){ $('#result').classList.add('hidden'); }
+function hideResult(){ $('#result').classList.add('hidden'); if(typeof Ending !== 'undefined') Ending.cancelAuto(); }
 
 /* =====================================================================
    지휘자 화면 제어
    ===================================================================== */
+/* =====================================================================
+   작곡가 챕터 엔딩 — 캐릭터 등장 + 편지 전달 (순수 인라인 SVG + CSS 애니메이션, 외부 이미지 없음)
+   흐름: 7단계 클리어 → 결과 → 조명 어두워짐 → 골드 스포트라이트 → 작곡가가 걸어 나옴 → 미소 + 봉투 건넴
+         → "편지를 터치해 열어보세요" → 봉투 열림 → 편지 한 문장씩 → [다음 챕터로] / [메인 무대로 돌아가기]
+   받은 편지는 localStorage(podiumLetters)에 저장 → 작곡가 카드의 '받은 편지 다시 보기'로 언제든 다시 열람
+   ===================================================================== */
+const LETTERS = {
+  beethoven:{ sign:'Ludwig van Beethoven',
+    text:"소리가 들리지 않게 되었을 때, 나는 내 인생의 음악도 끝났다고 생각했단다. 하지만 절망의 끝에서 깨달았지. 진정한 음악은 귀가 아니라, 고난을 뚫고 나오려는 뜨거운 마음에서 울려 퍼진다는 것을 말이야. 오늘 네 손끝에서 피어난 그 당당한 박자처럼, 살면서 어떤 어둠을 만나더라도 너만의 환희를 끝까지 연주하길 바란다." },
+  handel:{ sign:'George Frideric Handel',
+    text:"나는 한때 모든 것을 잃고 병들어 다시는 악보를 그릴 수 없을 거라 여겼단다. 그러나 포기하지 않고 다시 펜을 들었을 때, 내 인생에서 가장 찬란한 합창이 태어났지. 넘어지는 것은 부끄러운 일이 아니란다. 다시 지휘봉을 들어 올리는 용기만 있다면, 너의 가장 어두운 밤도 결국 빛나는 축제가 될 거란다." },
+  puccini:{ sign:'Giacomo Puccini',
+    text:"아무리 화려한 기교도 진심이 담기지 않으면 사람의 마음을 울릴 수 없단다. 나는 늘 선율 하나에 내 영혼의 온도를 담으려 애썼지. 오늘 네가 1절의 고요함을 견디고 '빈체로(승리하리라)'를 외치며 무대를 열어젖혔듯, 네 삶에서도 두려움 없이 네 마음을 표현하렴. 진심을 다하는 사람은 결국 승리하게 되어 있단다." },
+  mozart:{ sign:'Wolfgang Amadeus Mozart',
+    text:"사람들은 나를 타고난 천재라고 부르지만, 사실 나는 누구보다 음악을 놀이처럼 즐기며 끊임없이 탐구한 사람일 뿐이야. 음악은 무겁고 두려운 숙제가 아니란다. 오늘 네가 보여준 그 가볍고 경쾌한 손짓처럼, 인생의 어떤 순간에서도 호기심과 미소를 잃지 않고 즐겁게 너만의 리듬을 만들어 가길 응원할게!" },
+  tchaikovsky:{ sign:'Pyotr Ilyich Tchaikovsky',
+    text:"나는 남들보다 마음이 여리고 스스로를 의심할 때가 많았단다. 하지만 숨기고 싶었던 그 섬세함과 슬픔을 솔직하게 선율로 풀어냈을 때, 비로소 수많은 사람의 마음을 위로할 수 있었지. 남들보다 예민하고 상처받기 쉬운 네 마음은 결코 약점이 아니란다. 그것을 음악으로 표현할 줄 아는 너만의 가장 아름다운 힘이지." },
+};
+/* 받은 편지 기록 */
+const Letters = {
+  all(){ const a = Store.getJSON('podiumLetters', {}); return a && typeof a === 'object' ? a : {}; },
+  has(id){ return !!this.all()[id]; },
+  save(id){ const a = this.all(); if(!a[id]){ a[id] = Date.now(); Store.setJSON('podiumLetters', a); } },
+  clear(){ Store.remove('podiumLetters'); }
+};
+
+/* ---------- 작곡가 캐릭터 (viewBox 220×400, 정면) ---------- */
+const COMPOSER_LOOKS = {
+  beethoven:{ skin:'#e6c7a6', coat:'#1d2232', coatDark:'#121621', trousers:'#191c27', tails:true, cuff:'#efe9de', brow:'#5d5249', faceRx:27 },
+  handel:{ skin:'#ecccb0', coat:'#5b2d22', coatDark:'#432016', trousers:'#2a1d18', long:true, cuff:'#f4efe6', brow:'#b5ab9c', faceRx:29 },
+  puccini:{ skin:'#e7c7a5', coat:'#30333a', coatDark:'#24272d', trousers:'#1e2025', long:true, cuff:'#efe9de', brow:'#2d2622', faceRx:27 },
+  mozart:{ skin:'#f1d6bf', coat:'#8d1c2c', coatDark:'#6b1421', trousers:'#efe6d2', long:true, cuff:'#f6f3ee', brow:'#9b8670', faceRx:26, playful:true },
+  tchaikovsky:{ skin:'#e9ccb1', coat:'#151b2d', coatDark:'#0e1220', trousers:'#12151f', tails:true, cuff:'#efe9de', brow:'#cfcac2', faceRx:27 },
+};
+function composerSVG(id, initial){
+  const L = COMPOSER_LOOKS[id] || COMPOSER_LOOKS.beethoven, sk = L.skin, co = L.coat, cd = L.coatDark;
+  const coatPath = L.long ? 'M66 150 Q110 131 154 150 L166 322 Q110 334 54 322 Z' : 'M66 150 Q110 131 154 150 L160 252 Q110 264 60 252 Z';
+  const tails = L.tails ? `<path d="M64 238 L82 336 L104 302 L100 250 Z" fill="${cd}"/><path d="M156 238 L138 336 L116 302 L120 250 Z" fill="${cd}"/>` : '';
+  const legs = `<g class="leg leg-l"><path d="M89 246 L105 246 L104 378 L90 378 Z" fill="${L.trousers}"/><ellipse cx="94" cy="383" rx="13" ry="6" fill="#0c0d10"/></g>
+    <g class="leg leg-r"><path d="M115 246 L131 246 L130 378 L116 378 Z" fill="${L.trousers}"/><ellipse cx="126" cy="383" rx="13" ry="6" fill="#0c0d10"/></g>
+    ${id === 'mozart' ? '<path d="M89 300 L105 300 L104 378 L90 378 Z M115 300 L131 300 L130 378 L116 378 Z" fill="#f4f0e8"/><ellipse cx="94" cy="383" rx="13" ry="6" fill="#141414"/><ellipse cx="126" cy="383" rx="13" ry="6" fill="#141414"/>' : ''}`;
+  const body = `<path d="${coatPath}" fill="${co}"/>
+    <path d="M100 134 L120 134 L114 202 L106 202 Z" fill="#efe9de"/>
+    <path d="M98 134 L84 156 L104 208 L106 202 Z" fill="${cd}"/><path d="M122 134 L136 156 L116 208 L114 202 Z" fill="${cd}"/>
+    ${L.long ? `<path d="M110 206 L110 324" stroke="${cd}" stroke-width="1.5"/>` : ''}`;
+  let back = '', neckwear = '', front = '', extra = '', beard = '', mustache = '';
+  if(id === 'beethoven'){
+    back = `<path d="M74 106 Q60 92 70 80 Q56 68 72 60 Q66 44 84 44 Q86 30 102 36 Q112 24 122 36 Q138 28 140 44 Q158 44 150 60 Q166 68 152 80 Q162 94 146 106 Q148 90 138 84 Q130 70 110 70 Q90 70 82 84 Q72 90 74 106 Z" fill="#857b70"/>
+      <path d="M84 50 Q92 60 89 72 M112 32 Q115 50 108 64 M140 50 Q131 62 134 74 M70 84 Q80 86 84 96 M150 84 Q140 86 136 96" stroke="#a69c8f" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M81 90 Q78 106 86 116 L89 94 Z M139 90 Q142 106 134 116 L131 94 Z" fill="#7a7066"/>`;
+    neckwear = `<path d="M94 128 Q110 140 126 128 L130 142 Q110 154 90 142 Z" fill="#a3262e"/><path d="M113 142 L124 188 L110 184 L107 146 Z" fill="#8c1e26"/>`;
+    front = `<path d="M86 80 Q98 60 112 70 Q120 58 134 77 Q125 72 118 79 Q110 70 100 79 Q93 74 86 84 Z" fill="#8c8277"/>`;
+  } else if(id === 'handel'){
+    const curls = [[78,76],[142,76],[74,92],[146,92],[72,108],[148,108],[72,124],[148,124],[74,140],[146,140],[78,156],[142,156],[82,170],[138,170],[88,62],[100,54],[112,52],[124,55],[134,64]];
+    back = curls.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="12" fill="#ebe5d8" stroke="#cfc5b2" stroke-width="1"/><path d="M${x-5} ${y} q5 -6 9 0" stroke="#d6ccba" stroke-width="1.2" fill="none"/>`).join('');
+    neckwear = `<path d="M100 132 Q110 140 120 132 L124 150 Q110 160 96 150 Z M98 150 Q110 162 122 150 L120 168 Q110 176 100 168 Z M101 168 Q110 178 119 168 L116 184 Q110 190 104 184 Z" fill="#f4efe6" stroke="#d9d1c2" stroke-width=".8"/>`;
+    extra = [200, 217, 234, 251, 268, 285, 302].map(y => `<circle cx="116" cy="${y}" r="2.6" fill="#d6bd86"/>`).join('');
+    front = [[92,70],[104,65],[116,65],[128,70]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8.5" fill="#ece6d9" stroke="#cfc5b2" stroke-width=".9"/>`).join('');
+  } else if(id === 'puccini'){
+    back = `<path d="M81 76 Q79 90 84 100 L88 80 Z M139 76 Q141 90 136 100 L132 80 Z" fill="#2d2622"/>`;
+    neckwear = `<path d="M93 128 Q110 140 127 128 L131 143 Q110 155 89 143 Z" fill="#c9b27c"/>
+      <path d="M96 142 L91 214 L104 214 L107 146 Z M124 142 L129 202 L116 202 L113 146 Z" fill="#bea56c"/>
+      <path d="M93 210 L93 218 M97 210 L97 218 M101 210 L101 218 M119 198 L119 206 M123 198 L123 206 M127 198 L127 206" stroke="#a88f58" stroke-width="1"/>`;
+    extra = `<circle cx="117" cy="232" r="2.6" fill="#1b1d22"/><circle cx="117" cy="262" r="2.6" fill="#1b1d22"/><circle cx="117" cy="292" r="2.6" fill="#1b1d22"/>`;
+    mustache = `<path d="M95 106 Q102 100 110 104 Q118 100 125 106 Q119 111 110 108 Q101 111 95 106 Z" fill="#2d2622"/>`;
+    front = `<path d="M62 68 Q110 56 158 68 Q150 76 110 74 Q70 76 62 68 Z" fill="#2a2a30"/>
+      <path d="M80 68 Q78 42 92 35 Q110 28 128 35 Q142 42 140 68 Q110 62 80 68 Z" fill="#37373e"/>
+      <path d="M81 62 Q110 56 139 62 L140 68 Q110 62 80 68 Z" fill="#19191e"/><path d="M100 35 Q110 43 120 35" stroke="#29292f" stroke-width="2" fill="none"/>`;
+  } else if(id === 'mozart'){
+    back = `<ellipse cx="110" cy="86" rx="32" ry="37" fill="#ebe6dd"/><path d="M110 120 l-9 -5 v10 z M110 120 l9 -5 v10 z" fill="#1d1d22"/>`;
+    neckwear = `<path d="M100 132 Q110 142 120 132 L122 146 Q110 156 98 146 Z M100 146 Q110 158 120 146 L117 162 Q110 168 103 162 Z" fill="#f6f3ee" stroke="#ddd6ca" stroke-width=".8"/>`;
+    extra = `<path d="M100 150 L120 150 L122 252 L98 252 Z" fill="#d8be8a"/><path d="M107 150 L99 322 M113 150 L121 322" stroke="#d6bd86" stroke-width="2"/>
+      ${[176, 196, 216, 236].map(y => `<circle cx="110" cy="${y}" r="2.2" fill="#a8873f"/>`).join('')}`;
+    front = `<path d="M80 96 Q78 52 110 50 Q142 52 140 96 Q136 70 124 66 Q110 62 96 66 Q84 70 80 96 Z" fill="#f2eee7"/>
+      ${[[77,98],[77,110],[143,98],[143,110]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="9" ry="5.6" fill="#f2eee7" stroke="#d9d3c8" stroke-width=".9"/>`).join('')}`;
+  } else {
+    back = `<path d="M80 86 Q78 100 84 110 L87 90 Z M140 86 Q142 100 136 110 L133 90 Z" fill="#dcd9d2"/>`;
+    neckwear = `<path d="M110 137 L97 130 L97 144 Z M110 137 L123 130 L123 144 Z" fill="#0d0d10"/><circle cx="110" cy="137" r="2.8" fill="#1d1d22"/>`;
+    front = `<path d="M82 92 Q82 62 104 58 Q122 56 134 66 Q140 76 138 92 Q132 74 120 70 Q104 66 92 74 Q86 80 82 92 Z" fill="#e3e0da"/>`;
+    beard = `<path d="M83 102 Q84 140 110 153 Q136 140 137 102 Q132 118 120 122 Q110 126 100 122 Q88 118 83 102 Z" fill="#e9e6e0" stroke="#d0ccc4" stroke-width=".8"/>
+      <path d="M94 128 Q98 138 104 144 M110 130 L110 148 M126 128 Q122 138 116 144" stroke="#d7d3cc" stroke-width="1" fill="none"/>`;
+    mustache = `<path d="M96 107 Q103 102 110 106 Q117 102 124 107 Q117 112 110 109 Q103 112 96 107 Z" fill="#eeebe6" stroke="#d0ccc4" stroke-width=".6"/>`;
+  }
+  const rx = L.faceRx, playful = L.playful;
+  const armsDown = `<g class="arms-down">
+    <g class="arm arm-l"><path d="M70 152 Q60 205 63 256" stroke="${co}" stroke-width="19" stroke-linecap="round" fill="none"/><path d="M55 256 L71 258" stroke="${L.cuff}" stroke-width="5"/><circle cx="63" cy="265" r="8" fill="${sk}"/></g>
+    <g class="arm arm-r"><path d="M150 152 Q160 205 157 256" stroke="${co}" stroke-width="19" stroke-linecap="round" fill="none"/><path d="M149 258 L165 256" stroke="${L.cuff}" stroke-width="5"/><circle cx="157" cy="265" r="8" fill="${sk}"/></g></g>`;
+  const offer = `<g class="offer-g">
+    <path d="M70 152 Q64 206 88 223" stroke="${co}" stroke-width="19" stroke-linecap="round" fill="none"/>
+    <path d="M150 152 Q156 206 132 223" stroke="${co}" stroke-width="19" stroke-linecap="round" fill="none"/>
+    <g class="env">
+      <rect x="82" y="208" width="56" height="36" rx="1.5" fill="#eadfc6"/>
+      <g class="env-paper"><rect x="87" y="211" width="46" height="30" fill="#f8f2e2"/><path d="M92 218 H128 M92 223 H124 M92 228 H127" stroke="#d6c9a8" stroke-width=".9"/></g>
+      <path d="M82 244 L82 214 L110 234 L138 214 L138 244 Z" fill="#e2d4b4" stroke="#cbb88f" stroke-width=".6"/>
+      <path class="env-flap" d="M82 208 L110 231 L138 208 Z" fill="#d9c8a2" stroke="#c4ae80" stroke-width=".6"/>
+      <g class="env-seal"><circle cx="110" cy="229" r="7.6" fill="#b0782a"/><circle cx="110" cy="229" r="5.4" fill="none" stroke="#e3c27a" stroke-width=".8"/>
+        <text x="110" y="231.8" text-anchor="middle" font-family="Georgia,serif" font-size="7.5" font-style="italic" fill="#f3dca0">${initial}</text></g>
+    </g>
+    <ellipse cx="85" cy="226" rx="8" ry="7" fill="${sk}"/><ellipse cx="135" cy="226" rx="8" ry="7" fill="${sk}"/></g>`;
+  const face = `<g class="head${playful ? ' tilt' : ''}">
+    ${back}
+    <rect x="102" y="116" width="16" height="20" fill="${sk}"/>
+    <ellipse cx="${110 - rx}" cy="97" rx="5" ry="8" fill="${sk}"/><ellipse cx="${110 + rx}" cy="97" rx="5" ry="8" fill="${sk}"/>
+    <ellipse cx="110" cy="94" rx="${rx}" ry="32" fill="${sk}"/>
+    <ellipse cx="110" cy="112" rx="${rx - 6}" ry="12" fill="#000" opacity=".05"/>
+    ${beard}
+    <path d="M110 96 Q107 104 111 106" stroke="#b98f74" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    <g class="f-neutral">
+      <path d="${id === 'beethoven' ? 'M92 83 L105 87 M128 83 L115 87' : 'M93 85 Q99 82 105 85 M115 85 Q121 82 127 85'}" stroke="${L.brow}" stroke-width="${id === 'beethoven' ? 3 : 2.2}" fill="none" stroke-linecap="round"/>
+      <ellipse cx="99" cy="93" rx="2.4" ry="3" fill="#2a211c"/><ellipse cx="121" cy="93" rx="2.4" ry="3" fill="#2a211c"/>
+      <circle cx="99.8" cy="92" r=".8" fill="#fff"/><circle cx="121.8" cy="92" r=".8" fill="#fff"/>
+      <path d="M103 113 Q110 114.5 117 113" stroke="#7a4a3a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    </g>
+    <g class="f-smile">
+      <path d="M93 82 Q99 78 105 82 M115 82 Q121 78 127 82" stroke="${L.brow}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <path d="M95 94 Q99 89 103 94 M117 94 Q121 89 125 94" stroke="#2a211c" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <ellipse cx="95" cy="104" rx="5" ry="3" fill="#e58f86" opacity=".38"/><ellipse cx="125" cy="104" rx="5" ry="3" fill="#e58f86" opacity=".38"/>
+      ${playful ? '<path d="M100 110 Q110 125 120 110 Q110 114 100 110 Z" fill="#9a3d3a"/>' : '<path d="M101 111 Q110 120 119 111" stroke="#7a4a3a" stroke-width="2" fill="none" stroke-linecap="round"/>'}
+    </g>
+    ${playful ? '<ellipse cx="95" cy="104" rx="5" ry="3" fill="#e58f86" opacity=".2"/><ellipse cx="125" cy="104" rx="5" ry="3" fill="#e58f86" opacity=".2"/>' : ''}
+    ${mustache}${front}
+  </g>`;
+  return `<svg class="csvg" viewBox="0 0 220 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="작곡가 캐릭터">
+    <ellipse cx="110" cy="388" rx="54" ry="7" fill="#000" opacity=".45"/>
+    <g class="bob">${tails}${legs}${body}${extra}${neckwear}${armsDown}${face}${offer}</g></svg>`;
+}
+
+/* ---------- 엔딩 음악: 시퀀서를 부드럽게 줄이고, 따뜻한 패드 + 피아노 잔향 ---------- */
+const EndMusic = {
+  bus:null, timer:0, step:0, on:false,
+  start(idx){
+    if(this.on || !Sound.ctx || Sound.muted) return;
+    try {
+      const c = Sound.ctx, out = Sound.out || Sound.master; this.on = true; this.step = 0; this.prog = [[0,5,3,4],[0,3,5,4],[3,4,0,5],[0,4,5,3],[5,3,0,4]][idx % 5];
+      this.bus = c.createGain(); this.bus.gain.setValueAtTime(.0001, c.currentTime); this.bus.gain.linearRampToValueAtTime(.9, c.currentTime + 2.5);
+      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400;
+      const len = Math.round(c.sampleRate*3.4), ir = c.createBuffer(2, len, c.sampleRate);
+      for(let ch = 0; ch < 2; ch++){ const d = ir.getChannelData(ch); for(let i = 0; i < len; i++) d[i] = (Math.random()*2 - 1)*Math.pow(1 - i/len, 2.4); }
+      const conv = c.createConvolver(); conv.buffer = ir; const dry = c.createGain(); dry.gain.value = .6; const wet = c.createGain(); wet.gain.value = .55;
+      this.bus.connect(lp); lp.connect(dry); dry.connect(out); lp.connect(conv); conv.connect(wet); wet.connect(out);
+      this.loop();
+    } catch(e){ this.on = false; }
+  },
+  tone(m, t, dur, vol, type, atk){
+    const c = Sound.ctx, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.value = Sound.mtof(m); o.connect(g); g.connect(this.bus);
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + atk); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.start(t); o.stop(t + dur + .05);
+  },
+  loop(){
+    if(!this.on || !Sound.ctx) return;
+    const c = Sound.ctx, T = c.currentTime + .05, key = 62, deg = this.prog[this.step++ % 4], ch = chordOf(key, deg), D = 4.6;
+    ch.concat(ch[0] + 12).forEach(m => { this.tone(m - 12, T, D + 1.2, .022, 'sine', 1.6); this.tone(m - 12, T, D + 1, .01, 'triangle', 1.8); });
+    this.tone(ch[0] - 24, T, D + .8, .05, 'sine', 1.2);
+    const arp = [ch[0] + 12, ch[1] + 12, ch[2] + 12, ch[1] + 24, ch[2] + 12];
+    arp.forEach((m, i) => { const t = T + .5 + i*.78 + Math.random()*.08; this.tone(m, t, 2.6, .045, 'triangle', .006); this.tone(m + 12, t, 1.4, .012, 'sine', .004); });
+    this.timer = setTimeout(() => this.loop(), D*1000);
+  },
+  stop(){
+    clearTimeout(this.timer); this.timer = 0;
+    if(!this.on) return; this.on = false;
+    const b = this.bus; this.bus = null;
+    try { const t = Sound.ctx.currentTime; b.gain.cancelScheduledValues(t); b.gain.setValueAtTime(b.gain.value, t); b.gain.linearRampToValueAtTime(.0001, t + 1.2); } catch(e){}
+    setTimeout(() => { try { b.disconnect(); } catch(e){} }, 1600);
+  }
+};
+
+/* ---------- 엔딩 연출 제어 ---------- */
+const Ending = {
+  isOpen:false, phase:'', timers:[], autoTimer:0, ch:null, mode:'',
+  later(fn, ms){ const id = setTimeout(() => { this.timers = this.timers.filter(x => x !== id); fn(); }, ms); this.timers.push(id); },
+  clearTimers(){ this.timers.forEach(clearTimeout); this.timers = []; },
+  armAuto(id){ this.cancelAuto(); this.autoTimer = setTimeout(() => { if(!$('#result').classList.contains('hidden')) this.open(id, 'clear'); }, 6500); },
+  cancelAuto(){ clearTimeout(this.autoTimer); this.autoTimer = 0; },
+  open(id, mode){
+    const c = COMPOSER_CHAPTERS.find(x => x.id === id), L = LETTERS[id];
+    if(!c || !L || this.isOpen) return;
+    this.cancelAuto(); hideResult(); SymbolNote.clear();
+    this.isOpen = true; this.ch = c; this.mode = mode; this.phase = 'dim';
+    if(mode === 'clear') Letters.save(id);
+    if(Mission.def) Mission.paused = true;
+    Sound.fadeSeq(1.6); AudioSlot.stop(); BGM.stopHome(); BGM.duck(false);          // 시퀀서·BGM은 부드럽게 줄이고
+    const root = $('#ending');
+    $('#end-char').innerHTML = composerSVG(id, c.tag);
+    $('#lt-seal').textContent = c.tag; $('#lt-name').textContent = c.composer; $('#lt-en').textContent = `${c.composerEn} · ${c.years}`;
+    $('#lt-sign').innerHTML = `<span>${L.sign}</span><small>— ${c.composer}</small>`;
+    const sentences = L.text.match(/[^.!?]+[.!?]+['"’”)]*\s*/g) || [L.text];
+    $('#lt-body').innerHTML = sentences.map(x => `<span class="s">${x}</span>`).join('');
+    const order = COMPOSER_CHAPTERS.filter(x => x.status === 'active'), nx = order[(order.indexOf(c) + 1) % order.length];
+    $('#lt-next').textContent = nx && nx !== c ? `다음 챕터로 · ${nx.short} →` : '다음 챕터로 →'; $('#lt-next').dataset.ch = nx ? nx.id : '';
+    $('#lt-btns').classList.add('hidden'); $('#end-letter').classList.add('hidden'); $('#end-paper').scrollTop = 0;
+    document.documentElement.classList.add('end-lock');                              // 엔딩 중 배경 스크롤 잠금
+    root.className = 'ending'; void root.offsetWidth;
+    root.classList.add('dim');                                                        // 1) 무대 조명이 어두워짐
+    this.later(() => EndMusic.start(COMPOSER_CHAPTERS.indexOf(c)), 700);             //    따뜻한 잔향 코드
+    this.later(() => root.classList.add('spot'), 1300);                              //    골드 스포트라이트
+    this.later(() => { this.phase = 'walk'; root.classList.add('walk'); }, 2100);    // 2) 측면에서 걸어 나옴
+    this.later(() => this.arrive(), 5500);
+  },
+  arrive(){
+    const root = $('#ending'); this.clearTimers();
+    if(!EndMusic.on) EndMusic.start(COMPOSER_CHAPTERS.indexOf(this.ch));
+    root.classList.add('dim', 'spot', 'walk', 'arrived'); this.phase = 'arrived';
+    this.later(() => root.classList.add('smile'), 350);                              // 3) 온화한 미소
+    this.later(() => { root.classList.add('offer'); this.phase = 'offer'; }, 1100);  //    두 손으로 봉투를 건넴
+    this.later(() => $('#end-hint').classList.add('on'), 2000);                      // 4) 안내
+  },
+  tap(){
+    if(this.phase === 'dim' || this.phase === 'walk') this.arrive();                 // 빨리 보기: 바로 봉투 건네는 장면으로
+    else if(this.phase === 'offer') this.openEnvelope();
+  },
+  openEnvelope(){
+    const root = $('#ending'); this.phase = 'open'; this.clearTimers();
+    $('#end-hint').classList.remove('on'); root.classList.add('offer', 'smile', 'opened');
+    this.later(() => this.showLetter(), 1050);
+  },
+  showLetter(){
+    this.phase = 'letter'; $('#ending').classList.add('reading'); $('#end-letter').classList.remove('hidden');
+    const s = [...document.querySelectorAll('#lt-body .s')];
+    s.forEach((el, i) => this.later(() => el.classList.add('on'), 900 + i*1500));    // 5) 한 문장씩
+    this.later(() => this.finishLetter(), 900 + s.length*1500 + 400);
+  },
+  revealAll(){ this.clearTimers(); document.querySelectorAll('#lt-body .s').forEach(el => el.classList.add('on')); this.finishLetter(); },
+  finishLetter(){ this.phase = 'done'; $('#lt-sign').classList.add('on'); $('#lt-btns').classList.remove('hidden'); },
+  close(){
+    if(!this.isOpen) return;
+    this.clearTimers(); this.cancelAuto(); EndMusic.stop();
+    this.isOpen = false; this.phase = '';
+    document.documentElement.classList.remove('end-lock');
+    const root = $('#ending'); root.classList.add('closing');
+    setTimeout(() => { if(!this.isOpen){ root.className = 'ending hidden'; $('#end-char').innerHTML = ''; $('#end-hint').classList.remove('on'); $('#lt-sign').classList.remove('on'); } }, 600);
+    if(activeScreen === 'home'){ BGM.duck(true); if(!BGM.homeOn) BGM.scheduleHome(900); }
+  },
+  toHome(){
+    this.close();
+    if(activeScreen !== 'home') openScreen('home'); else renderHome();
+    setHomeTab('composer');
+  },
+  toNext(){
+    const nx = COMPOSER_CHAPTERS.find(x => x.id === $('#lt-next').dataset.ch);
+    this.toHome();
+    if(nx){ currentChapter = composerChapter(nx); openNote(currentChapter, true); }
+  }
+};
+
 let currentStage = null, rafId = 0, lastUI = 0;
 const CAM_DENIED_MSG = '카메라 권한을 허용한 뒤 다시 시도해 주세요';
 /* =====================================================================
-   지휘 준비 화면 (인식 방법 · 거리 조절 미리보기 · 사용법) — 지휘 무대 위에 겹쳐 열림
+   지휘 준비 화면 (카메라 거리 조절 미리보기 · 사용법) — 지휘 무대 위에 겹쳐 열림
    'entry': 홈에서 들어올 때 / 'review': 무대에서 '사용법 · 거리'로 다시 볼 때
    ===================================================================== */
 const Setup = {
@@ -3524,7 +3891,7 @@ const Setup = {
     const st = pendingStage ? currentChapter.stages().find(x => x.no === pendingStage) : null;
     $('#setup-sub').textContent = mode === 'review' ? '거리와 사용법을 다시 확인하세요. 진행 중인 단계는 그대로 유지돼요.'
       : st ? `${currentChapter.title} · ${stageTag(st)} · ${st.title}` : `${currentChapter.title} · 카메라 거리를 맞춘 뒤 시작하세요.`;
-    try { $('#skip-setup').checked = localStorage.getItem('skipSetup') === '1'; } catch(e){}
+    $('#skip-setup').checked = Store.get('skipSetup') === '1';
     if(!Cam.active && !Cam.starting) startCamera();                                 // 카메라 손 인식 전용
     cancelAnimationFrame(this.raf); this.raf = requestAnimationFrame(t => this.draw(t));
   },
@@ -3594,7 +3961,7 @@ const Setup = {
 /* 홈에서 지휘 무대로 들어가는 공통 경로: 준비 화면을 거침 (건너뛰기 설정 시 바로) */
 function enterConductor(pendingStage){
   openScreen('conductor');
-  let skip = false; try { skip = localStorage.getItem('skipSetup') === '1'; } catch(e){}
+  const skip = Store.get('skipSetup') === '1';
   if(skip){ if(pendingStage) selectStage(pendingStage); return; }
   Setup.show('entry', pendingStage);
 }
@@ -3621,7 +3988,7 @@ function markCleared(){
   document.querySelectorAll('.stage-btn, .ov-stage').forEach(el => el.classList.toggle('cleared', isCleared(el.dataset.no)));
 }
 function selectStage(no){
-  Sound.unlock();
+  Sound.unlock(); Sound.restoreSeq();
   const s = currentChapter.stages().find(x => x.no === no); if(!s) return;
   currentStage = s;
   hideResult();
@@ -3708,7 +4075,7 @@ const SCREENS = {
       cancelAnimationFrame(rafId); rafId = requestAnimationFrame(loop);
       WakeLock.on();
     },
-    leave(){ if(Setup.open) Setup.close(); SymbolNote.clear(); cancelAnimationFrame(rafId); stopCamera(); hideResult(); clearTimeout(Mission.resultTimer); AudioSlot.stop(); WakeLock.off(); }
+    leave(){ Ending.close(); Ending.cancelAuto(); Sound.fadeSeq(.35); if(Setup.open) Setup.close(); SymbolNote.clear(); cancelAnimationFrame(rafId); stopCamera(); hideResult(); clearTimeout(Mission.resultTimer); AudioSlot.stop(); WakeLock.off(); }
   }
 };
 let activeScreen = 'home';
@@ -3740,7 +4107,7 @@ function closeNote(){ $('#note').classList.add('hidden'); }
 function setHomeTab(tab){
   document.querySelectorAll('#home-tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   $('#pane-tutorial').classList.toggle('hidden', tab !== 'tutorial'); $('#pane-composer').classList.toggle('hidden', tab !== 'composer');
-  try { localStorage.setItem('homeTab', tab); } catch(e){}
+  Store.set('homeTab', tab);
 }
 function nextStageNo(){
   const st = currentChapter.stages();
@@ -3788,7 +4155,14 @@ function renderHome(){
       <span class="ch-bar"><i style="width:${st.length ? done/st.length*100 : 0}%"></i></span>
       <span class="ch-cta">${active ? `해설 · 시작 →` : '준비 중'}</span>`;
     b.addEventListener('click', () => { Sound.unlock(); if(!active){ toast('준비 중인 작곡가 챕터입니다'); return; } openNote(ch, true); });
-    cl.appendChild(b);
+    const wrap = document.createElement('div'); wrap.className = 'ch-wrap'; wrap.appendChild(b);
+    if(active && Letters.has(c.id) && LETTERS[c.id]){                                 // 받은 편지는 언제든 다시 열람
+      b.classList.add('has-letter');
+      const lb = document.createElement('button'); lb.className = 'ch-letter'; lb.textContent = '받은 편지 다시 보기 →';
+      lb.addEventListener('click', ev => { ev.stopPropagation(); Sound.unlock(); Ending.open(c.id, 'replay'); });
+      wrap.appendChild(lb);
+    }
+    cl.appendChild(wrap);
   });
   const sp = STAGE_CONFIG.sponsor;
   $('#home-foot').textContent = sp.enabled && sp.name ? `${sp.label} ${sp.name}`.toUpperCase() : '';
@@ -3812,7 +4186,7 @@ $('#btn-pip').addEventListener('click', e => {
 });
 $('#btn-flip').addEventListener('click', () => {
   Guide.m *= -1;
-  try { localStorage.setItem('conductorGuideM2', String(Guide.m)); } catch(e){}
+  Store.set('conductorGuideM2', Guide.m);
   Physics.resetBeats();
   toast(Guide.m === 1 ? '가이드: 표준 (2박 왼쪽 · 3박 오른쪽)' : '가이드: 좌우 반전 (2박 오른쪽 · 3박 왼쪽)', 1800);
 });
@@ -3830,14 +4204,29 @@ $('#note-start').addEventListener('click', () => {
   if(noteStart){ currentChapter = ch; enterConductor(null); }
 });
 $('#ov-note').addEventListener('click', () => openNote(currentChapter, false));
-try { const tb = localStorage.getItem('homeTab'); if(tb === 'composer') setHomeTab('composer'); } catch(e){}
+if(Store.get('homeTab') === 'composer') setHomeTab('composer');
 $('#btn-continue').addEventListener('click', () => {
   Sound.unlock(); currentChapter = CHAPTERS[0];
   const no = nextStageNo(); enterConductor(no);
 });
 // 결과 화면 버튼
 $('#res-retry').addEventListener('click', () => { if(currentStage) selectStage(currentStage.no); });
-$('#res-next').addEventListener('click', () => { if(currentStage && currentStage.no < currentChapter.stages().length) selectStage(currentStage.no + 1); });
+$('#res-next').addEventListener('click', e => {
+  const id = e.currentTarget.dataset.letter;
+  if(id){ Ending.open(id, 'clear'); return; }                                         // 작곡가 챕터 완주 → 편지 엔딩
+  if(currentStage && currentStage.no < currentChapter.stages().length) selectStage(currentStage.no + 1);
+});
+$('#result').addEventListener('pointerdown', () => Ending.cancelAuto());              // 결과를 살펴보는 중이면 자동 전환 멈춤
+$('#ending').addEventListener('click', e => { if(e.target.closest('#end-letter')) return; Ending.tap(); });
+$('#lt-body').addEventListener('click', () => { if(Ending.phase === 'letter') Ending.revealAll(); });
+$('#end-paper').addEventListener('click', e => { if(Ending.phase === 'letter' && !e.target.closest('button')) Ending.revealAll(); });
+$('#lt-home').addEventListener('click', e => { e.stopPropagation(); Ending.toHome(); });
+$('#lt-next').addEventListener('click', e => { e.stopPropagation(); Ending.toNext(); });
+window.addEventListener('keydown', e => {
+  if(!Ending.isOpen || (e.key !== 'Enter' && e.key !== ' ')) return;
+  if(e.target && e.target.tagName === 'BUTTON') return;
+  e.preventDefault(); Ending.phase === 'letter' ? Ending.revealAll() : Ending.tap();
+});
 $('#res-select').addEventListener('click', openStageSelect);
 $('#res-lobby').addEventListener('click', () => openScreen('home'));
 // PC: 스페이스바 = 왼손 신호(7단계)
@@ -3865,6 +4254,7 @@ $('#btn-fs').addEventListener('click', () => {
 /* Esc: 열려 있는 창 닫기 */
 window.addEventListener('keydown', e => {
   if(e.key !== 'Escape') return;
+  if(Ending.isOpen) return;                                     // 편지 엔딩 중에는 Esc로 다른 화면이 닫히지 않게
   if(Setup.open){ Setup.mode === 'review' ? Setup.go() : null; return; }
   if(!$('#note').classList.contains('hidden')) closeNote();
   else if(!$('#result').classList.contains('hidden')) openStageSelect();
@@ -3872,15 +4262,16 @@ window.addEventListener('keydown', e => {
 $('#btn-guide').addEventListener('click', () => { Sound.unlock(); Setup.show('review', null); });
 $('#setup-go').addEventListener('click', () => { Sound.unlock(); Setup.go(); });
 $('#setup-home').addEventListener('click', () => { Setup.close(); openScreen('home'); });
-$('#skip-setup').addEventListener('change', e => { try { localStorage.setItem('skipSetup', e.target.checked ? '1' : '0'); } catch(_){} });
+$('#skip-setup').addEventListener('change', e => Store.set('skipSetup', e.target.checked ? '1' : '0'));
 $('#btn-bgm').addEventListener('click', () => {                    // 음소거 토글: 이미 흐르는 음악을 끄거나 다시 켬
   BGM.init(); BGM.setOn(!BGM.on); if(BGM.on && !BGM.homeOn && activeScreen === 'home') BGM.scheduleHome(300);
 });
 $('#btn-reset-records').addEventListener('click', () => {
-  if(!window.confirm('모든 단계의 클리어 표시와 최고 기록을 지울까요?')) return;
+  if(!window.confirm('모든 단계의 클리어 표시와 최고 기록, 악상기호 설명 기록, 받은 작곡가 편지를 모두 지울까요?')) return;
   clearedStages = {}; bestRecords = {}; saveCleared(); saveBest(); renderHome();
-  seenSymbols = new Set(); try { localStorage.removeItem('seenSymbols'); } catch(e){}               // 악상기호 설명도 다시 보이게
-  toast('연습 기록과 악상기호 설명을 초기화했어요');
+  seenSymbols = new Set(); Store.remove('seenSymbols');                                // 악상기호 설명도 다시 보이게
+  Letters.clear(); renderHome();                                                       // 받은 작곡가 편지도 초기화
+  toast('연습 기록, 악상기호 설명, 받은 편지를 초기화했어요');
 });
 
 if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ Cam.error = window.isSecureContext ? '이 브라우저는 카메라를 지원하지 않아요.' : '카메라는 HTTPS 주소에서만 켤 수 있어요.'; Cam.errorMain = CAM_DENIED_MSG; }
@@ -3906,7 +4297,8 @@ const BGM = {
       const conv = c.createConvolver(); conv.buffer = ir;
       this.bus = c.createGain(); this.bus.gain.value = this.on ? 1 : 0;
       const dry = c.createGain(); dry.gain.value = .55; const wet = c.createGain(); wet.gain.value = .6;
-      this.bus.connect(dry); dry.connect(Sound.master); this.bus.connect(conv); conv.connect(wet); wet.connect(Sound.master);
+      const out = Sound.out || Sound.master;                       // BGM은 시퀀서와 분리된 출력으로
+      this.bus.connect(dry); dry.connect(out); this.bus.connect(conv); conv.connect(wet); wet.connect(out);
     }
     return true;
   },
@@ -3989,11 +4381,11 @@ const AudioStart = {
     else if(activeScreen === 'home') BGM.scheduleHome(150);
     ['pointerdown','pointerup','touchstart','touchend','click','keydown'].forEach(ev => removeEventListener(ev, this.onGesture, true));
   },
-  onGesture(){ Sound.unlock(); if(Sound.ctx) Sound.ctx.resume().then(() => AudioStart.kick()).catch(() => {}); AudioStart.kick(); },
+  onGesture(){ try { Sound.unlock(); if(Sound.ctx) Sound.ctx.resume().then(() => AudioStart.kick()).catch(() => {}); } catch(e){} AudioStart.kick(); },
   init(){
     ['pointerdown','pointerup','touchstart','touchend','click','keydown'].forEach(ev => addEventListener(ev, this.onGesture, { capture:true, passive:true }));
     try { Sound.unlock(); } catch(e){}                                             // 페이지 로드 직후 즉시 재생 시도
-    if(Sound.ctx){ Sound.ctx.addEventListener('statechange', () => this.kick()); Sound.ctx.resume().then(() => this.kick()).catch(() => {}); }
+    if(Sound.ctx){ try { Sound.ctx.addEventListener('statechange', () => this.kick()); Sound.ctx.resume().then(() => this.kick()).catch(() => {}); } catch(e){} }
     this.kick();
   }
 };
