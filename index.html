@@ -376,7 +376,7 @@
 <body>
 <div id="intro" class="intro" aria-hidden="true"><canvas id="intro-cv"></canvas>
   <div class="intro-gate"><span class="ig-en">TOUCH TO ENTER</span><span class="ig-ko">화면을 눌러 입장하세요 · 소리가 함께 재생됩니다</span></div>
-  <span class="intro-skip">화면을 누르면 건너뜁니다</span></div>
+  </div>
 <div id="app">
 
   <!-- ===================== 홈: 지휘 교육도구 ===================== -->
@@ -1200,16 +1200,16 @@ const MISSIONS = {
   },
   choirCue:{
     init:()=>({ n:0, active:false, since:0, wait:performance.now() + 3000, previewed:false, flash:0 }),
-    onTick(s, t){
-      if(!s.active && !s.previewed && t >= s.wait - 1800){ s.previewed = true; Director.preview('잠시 후 합창단 큐 사인을 주세요!', t, 1800); }
-      if(!s.active && t >= s.wait){ s.active = true; s.since = t; CueGate.reset(t, 'right'); Sound.cue(); Director.showNow('지금! 왼손을 들거나 오른쪽 합창단 쪽으로 큐', t); }
+    onTick(s, t, dt, st){
+      if(!s.active && !s.previewed && t >= s.wait - 1800){ s.previewed = true; Director.preview(`잠시 후 ${st.cueName || '합창단'} 큐 사인을 주세요!`, t, 1800); }
+      if(!s.active && t >= s.wait){ s.active = true; s.since = t; CueGate.reset(t, 'right'); Sound.cue(); Director.showNow(`지금! 왼손을 들거나 오른쪽 ${st.cueName || '합창단'} 쪽으로 큐`, t); }
       if(s.active && t - s.since > 250 && cueHit(t, 'right')){
         s.n++; s.flash = t; s.active = false; s.previewed = false; s.wait = t + 3800;
-        Orchestra.choirOn = true; Orchestra.cue('right', 1); toast('합창단 입장! 큐 사인 성공');
+        Orchestra.choirOn = true; Orchestra.cue('right', 1); toast(`${st.cueName || '합창단'} 입장! 큐 사인 성공`);
       } else if(s.active && t - s.since > 6500){ s.active = false; s.previewed = false; s.wait = t + 2500; toast('큐 타이밍을 놓쳤어요. 다음 신호를 기다리세요'); }
     },
-    items:(s, st)=>[{ label:'오른손 박자 중 합창단 큐', cur:s.n, max:st.target }],
-    note:(s, st, t)=> s.active ? (Physics.lastBeatT && t - Physics.lastBeatT < 2000 ? '지금! 왼손을 신호선 위로, 또는 오른쪽 합창단 구역으로' : '먼저 오른손으로 박자를 저어 주세요')
+    items:(s, st)=>[{ label:`오른손 박자 중 ${st.cueName || '합창단'} 큐`, cur:s.n, max:st.target }],
+    note:(s, st, t)=> s.active ? (Physics.lastBeatT && t - Physics.lastBeatT < 2000 ? `지금! 왼손을 신호선 위로, 또는 오른쪽 ${st.cueName || '합창단'} 구역으로` : '먼저 오른손으로 박자를 저어 주세요')
       : '오른손으로 박자를 저으며 다음 큐를 기다리세요',
     drawBack(s, t){ drawCueZone('right', sectionsNow().right, s.active, t, s.flash); },
     drawFront(s, t){ if(s.active || t - s.flash < 700) MISSIONS.leftHand.drawFront({ flash:s.flash }, t); }
@@ -1290,6 +1290,57 @@ const MISSIONS = {
     note:(s)=> !s.ready ? '또렷한 마르카토로 박을 이어 가세요' : !s.gp ? '손을 완전히 멈추세요 — 모두가 숨을 멈추는 총휴지' : !s.end ? '천천히, 크게 한 번 내려찍어 마지막 "할렐루야"' : '완료!',
     drawFront(s, t){ if(s.ready && (!s.end || t - s.flash < 900)) drawGP(s.gp ? 1500 : s.still, t, s.flash); }
   },
+  /* ---------- 푸치니 「네순 도르마」 챕터용 미션 ---------- */
+  legato:{
+    init:()=>({ run:0, best:0, prevAmp:null, prevIv:0 }),
+    onBeat(s, ev){ s.run = legatoStep(s.run, ev, s.prevAmp, s.prevIv); s.best = Math.max(s.best, s.run); s.prevAmp = ev.amp; if(ev.interval) s.prevIv = ev.interval; },
+    items:(s, st)=>[{ label:'레가토 연속 (pp~p · 고른 크기와 간격)', cur:s.best, max:st.target }],
+    note:(s)=> s.run ? `레가토 ${s.run}박 — 끊지 말고 둥글게 이어 그리기` : '팔을 몸 가까이, 작고 둥글게 · 크기와 간격을 고르게',
+  },
+  aria:{
+    init:()=>({ run:0, best:0, prevIv:0 }),
+    onBeat(s, ev, st){ s.run = ariaStep(s.run, ev, s.prevIv, st.bpmLo, st.bpmHi); s.best = Math.max(s.best, s.run); if(ev.interval) s.prevIv = ev.interval; },
+    items:(s, st)=>[{ label:`노래 호흡 템포 유지 (${st.bpmLo}~${st.bpmHi} BPM · 간격 차 12% 이내)`, cur:s.best, max:st.target }],
+    note:(s, st)=> s.run ? `안정 ${s.run}박 · ${Math.round(Physics.bpm || 0)} BPM — 가수가 숨 쉴 수 있게 그대로` : `${st.bpmLo}~${st.bpmHi} BPM 사이, 노래하듯 일정한 간격으로`,
+  },
+  dim:{
+    init:()=>({ n:0, r:null }),
+    onBeat(s, ev){ s.r = dimStep(s.r, ev.amp, () => { s.n++; toast('디미누엔도 성공! 소리가 차분히 가라앉았어요'); }); },
+    items:(s, st)=>[{ label:'디미누엔도 (f → p까지 4박 이상 점점 작게)', cur:s.n, max:st.target }],
+    note:(s)=> s.r ? `디미누엔도 진행 중 ${s.r.len}박 · ${dynOf(s.r.start).mark} → ${dynOf(s.r.low).mark}` : '먼저 크게(f) 시작한 뒤 박마다 조금씩 작게',
+  },
+  crescFF:{
+    init:()=>({ cr:null, crDone:false, ff:0 }),
+    onBeat(s, ev, st){
+      if(!s.crDone){ s.cr = crescStep(s.cr, ev.amp, () => { s.crDone = true; toast('크레셴도 성공! 이제 ff로 웅장하게'); Orchestra.cue('left', 1); Orchestra.cue('right', 1); }); return; }
+      s.ff = ev.amp >= CONFIG.loudAmp ? s.ff + 1 : 0;
+    },
+    items:(s, st)=>[{ label:'크레셴도 (작게 → f까지)', cur:s.crDone ? 1 : 0, max:1, text:s.crDone ? '완료' : s.cr ? `${s.cr.len}박 진행` : '대기' },
+                    { label:'웅장한 f~ff 연속', cur:s.ff, max:st.target }],
+    note:(s)=> !s.crDone ? (s.cr ? `점점 크게 ${s.cr.len}박째 — 팔을 조금씩 더 넓게` : '작게 시작해 박마다 넓게 열어 가세요') : s.ff ? `ff ${s.ff}박 — 팔을 크게, 무대 전체를 감싸듯` : '이제 큰 도형(f~ff)으로 계속!',
+  },
+  cutoff:{
+    init:()=>({ ff:0, ready:false, hold:false, cut:false, done:false, still:0, run:0, flash:0, after:0 }),
+    onBeat(s, ev, st){
+      if(s.cut && !s.done){ s.after = 0; toast('컷오프 뒤에는 손을 멈춰 정지해요'); return; }
+      if(!s.ready){ s.ff = ev.amp >= CONFIG.loudAmp ? s.ff + 1 : 0; if(s.ff >= st.target){ s.ready = true; toast('좋아요! 손을 멈춰 마지막 음을 늘이세요'); } }
+      else if(s.hold && !s.cut){ s.cut = true; s.flash = ev.t; Composer.cutoff(ev.amp); Orchestra.cue('left', 1); Orchestra.cue('right', 1); toast('컷오프! 이제 그대로 정지'); }
+      s.run++; s.still = 0;
+    },
+    onTick(s, t, dt){
+      if(s.cut && !s.done){ s.after += dt; if(s.after >= 1000){ s.done = true; toast('깔끔한 마무리! 브라비시모'); } return; }
+      if(!s.ready || s.hold) return;
+      stillAccumulate(s, t, dt);
+      if(s.still >= 1200){ s.hold = true; Composer.hold(); toast('늘임! 이제 한 번 내려찍어 끊으세요'); }
+    },
+    items:(s, st)=>[
+      { label:'f~ff 연속', cur:s.ready ? st.target : s.ff, max:st.target },
+      { label:'마지막 음 늘임 1.2초', cur:s.hold ? 1 : 0, max:1, text:s.hold ? '완료' : s.ready ? `${(s.still/1000).toFixed(1)}/1.2초` : '대기' },
+      { label:'컷오프 타점', cur:s.cut ? 1 : 0, max:1, text:s.cut ? '완료' : '대기' },
+      { label:'컷오프 뒤 정지 1초', cur:s.done ? 1 : 0, max:1, text:s.done ? '완료' : s.cut ? `${(s.after/1000).toFixed(1)}/1초` : '대기' } ],
+    note:(s)=> !s.ready ? '크고 웅장하게(f~ff) 박을 이어 가세요' : !s.hold ? '손을 멈춰 마지막 음을 길게 늘이세요' : !s.cut ? '한 번 또렷하게 내려찍어 끊기' : !s.done ? '움직이지 말고 그대로 정지!' : '완료!',
+    drawFront(s, t){ if(s.ready && (!s.cut || t - s.flash < 900)) drawFermata({ run:3, still:s.hold ? 1500 : s.still*1.25, flash:s.flash }, t, 1500); }
+  },
   final:{
     init:()=>({}),
     progress(){ return Director.progressFinal(); },
@@ -1321,6 +1372,27 @@ function drawGP(still, t, flash){
   ctx.shadowBlur = 0; ctx.beginPath(); ctx.arc(fx, fy, size*.62, -Math.PI/2, -Math.PI/2 + Math.PI*2*k);
   ctx.strokeStyle = `rgba(${BRASS},.85)`; ctx.lineWidth = 1.2; ctx.stroke();
   ctx.restore();
+}
+/* 레가토 판정: 여리게(≤0.42), 직전 박과 크기 차 0.15 이내, 간격 차 20% 이내 */
+function legatoStep(run, ev, prevAmp, prevIv){
+  if(ev.amp > .42) return 0;
+  const smooth = prevAmp !== null && Math.abs(ev.amp - prevAmp) <= .15 && ev.interval && prevIv && Math.abs(ev.interval - prevIv)/prevIv <= .2;
+  return smooth ? run + 1 : 1;
+}
+/* 아리아 호흡: 지정 BPM 범위 안에서 간격 차 12% 이내로 이어짐 */
+function ariaStep(run, ev, prevIv, lo, hi){
+  if(!ev.bpmReady || ev.bpm < lo || ev.bpm > hi) return 0;
+  const stable = ev.interval && prevIv && Math.abs(ev.interval - prevIv)/prevIv <= .12;
+  return stable ? run + 1 : 1;
+}
+/* 디미누엔도 판정: 세게(≥0.55)에서 시작해 4박 이상 커지지 않고 줄어 p(≤0.3)까지, 폭 0.28 이상 */
+function dimStep(r, amp, done){
+  if(r && amp <= r.low + .06){
+    r.low = Math.min(r.low, amp); r.len++;
+    if(r.len >= 4 && r.low <= .3 && r.start - r.low >= .28){ done(); return null; }
+    return r;
+  }
+  return amp >= .55 ? { start:amp, low:amp, len:1 } : null;
 }
 function drawFermata(s, t, minMs){
   const { W, H } = Stage;
@@ -1387,6 +1459,9 @@ const DEMANDS = {
   ffStable:{ soon:'잠시 후 ff 클라이맥스! 크게, 일정한 템포로!', now:'환희의 클라이맥스 · ff로 크고 일정하게' },
   marcato: { soon:'잠시 후 또렷한 마르카토로!', now:'마르카토 · 한 박 한 박 또렷하게 (mf 이상)' },
   subito:  { soon:'잠시 후 갑자기 여리게(수비토 p)! 센 박 다음 바로 작게', now:'수비토 피아노 · 크게 한 박 → 바로 다음 박을 작게' },
+  legato:  { soon:'잠시 후 여리고 부드럽게(레가토) 이어 그리세요!', now:'레가토 · 작고 둥글게, 크기와 간격을 고르게 (pp~p)' },
+  aria:    { soon:'잠시 후 노래 호흡에 맞춰 템포를 일정하게!', now:'아리아 · 노래하듯 일정한 템포 (56~84 BPM)' },
+  dim:     { soon:'잠시 후 점점 작게(디미누엔도) 가라앉히세요!', now:'디미누엔도 · 크게에서 작게로 차분히' },
   fugue:   { soon:'잠시 후 푸가! 성부가 차례로 들어와요', now:'푸가 · 베이스→테너→알토→소프라노 입장 · 도형을 또렷하게' },
 };
 /* 단계별 구간 대본 (beats: 이 구간의 타점 수) — 없는 단계는 normal 반복 */
@@ -1474,6 +1549,40 @@ const COMPOSER_CHAPTERS = [
         learn:'1~6단계 종합', goal:'서주 → 합창단 입장 → 수비토 p → 푸가 → King of Kings → ff 클라이맥스 → G.P.와 종지' },
     ],
   },
+  {
+    id:'puccini', tag:'P', status:'active', short:'푸치니',
+    composer:'자코모 푸치니', composerEn:'Giacomo Puccini', years:'1858 – 1924',
+    work:'오페라 「투란도트」 중 「네순 도르마」 (아무도 잠들지 말라)', workShort:'「투란도트」 네순 도르마', workEn:'Turandot — "Nessun dorma"',
+    music:'puccini', ensemble:'orch', sections:{ left:'현악 파트', right:'테너 · 금관' },
+    audio:{ src:'', baseBpm:66 },
+    card:{
+      intro:'이탈리아 루카에서 태어난 오페라 작곡가로, 「라 보엠」 「토스카」 「나비부인」 등 노래하듯 흐르는 선율과 극적인 관현악으로 사랑받았습니다. 마지막 오페라 「투란도트」를 완성하지 못한 채 1924년 벨기에 브뤼셀에서 세상을 떠났습니다.',
+      points:[
+        '「투란도트」는 고대 중국 베이징을 배경으로, 세 수수께끼를 맞히지 못한 구혼자를 처형하는 얼음 같은 공주 투란도트와 이름을 숨긴 왕자 칼라프의 이야기입니다.',
+        '푸치니가 남긴 부분 뒤는 프랑코 알파노가 완성했고, 1926년 밀라노 라 스칼라 극장에서 토스카니니의 지휘로 초연되었습니다. 초연 때 토스카니니는 푸치니가 멈춘 지점에서 연주를 멈췄다고 전해집니다.',
+        '「네순 도르마」는 3막에서 칼라프가 부르는 테너 아리아입니다. "날이 밝기 전까지 내 이름을 알아내라, 아무도 잠들지 말라"는 공주의 명령 속에서, 새벽이 오면 승리하리라고 노래합니다.',
+        '곡은 라장조(D major)로, 여리고 서정적인 도입에서 시작해 마지막 "빈체로!(Vincerò! 나는 이기리라!)"에서 높은 음을 길게 늘이며 장엄하게 끝납니다.',
+        '1990년 이탈리아 월드컵 중계에 루치아노 파바로티의 녹음이 쓰이면서 오페라를 넘어 세계적으로 유명해졌습니다.',
+      ],
+      skills:'이 챕터에서 익힐 지휘: 서정적 레가토 · 노래 호흡에 맞춘 템포 · 디미누엔도 · "빈체로" 진입 큐 · 크레셴도와 f~ff · 종결 화음 컷오프와 정지',
+    },
+    stages:[
+      { no:1, title:'도입과 1절 · 서정적 레가토', meter:4, mission:'legato', target:8, texture:'intro',
+        learn:'pp~p · 고르게 이어 그리기', goal:'작고 둥근 동작으로, 크기와 간격을 고르게 유지하며 여린 레가토 8박 연속' },
+      { no:2, title:'아리아 호흡 맞추기', meter:4, mission:'aria', target:8, texture:'aria', bpmLo:56, bpmHi:84,
+        learn:'노래 선율에 맞춘 안정된 템포', goal:'56~84 BPM 사이에서 간격 차 12% 이내로 8박 연속 — 가수가 숨 쉴 수 있는 템포' },
+      { no:3, title:'1절 마무리 · 디미누엔도', meter:4, mission:'dim', target:2, texture:'dim',
+        learn:'f → p 점점 작게', goal:'크게(f) 시작해 4박 이상 점점 작게(p까지) 가라앉히는 디미누엔도 2번' },
+      { no:4, title:'"빈체로" 진입 큐', meter:4, mission:'choirCue', target:3, texture:'aria', cueName:'테너 · 금관',
+        learn:'오른손 박자 + 열어 올리는 큐', goal:'오른손으로 박자를 젓다가 신호가 뜨면 왼손을 위로 열어 올리거나 오른쪽(테너·금관)으로 큐 3번' },
+      { no:5, title:'"빈체로" 절정 · 크레셴도와 f~ff', meter:4, mission:'crescFF', target:6, texture:'vincero',
+        learn:'넓은 지휘 폭 · 큰 도형', goal:'작게 시작해 점점 크게(크레셴도) → 이어서 큰 도형(f~ff)으로 6박 연속' },
+      { no:6, title:'종결 화음 컷오프', meter:4, mission:'cutoff', target:4, texture:'vincero',
+        learn:'늘임 → 끊기 → 정지', goal:'f~ff 4박 → 손을 멈춰 1.2초 늘임 → 한 번 내려찍어 컷오프 → 1초 동안 그대로 정지' },
+      { no:7, title:'네순 도르마 · 파이널 무대', meter:4, mission:'final', texture:'aria', score:() => PUCCINI_SCORE, cueName:'테너 · 금관',
+        learn:'1~6단계 종합', goal:'도입 레가토 → 1절 아리아 → 디미누엔도 → 빈체로 큐 → 크레셴도 → ff 클라이맥스 → 늘임과 컷오프' },
+    ],
+  },
 ];
 
 /* 「환희의 송가」 주제 (라장조 D major, 4/4, 16마디) — 베토벤(1824), 공유 저작물
@@ -1502,6 +1611,51 @@ const BEETHOVEN_SCORE = [
   { name:'가속', demand:'fast', bars:4, bar0:4, texture:'coda', check:{ type:'fast', need:3, label:'100 BPM 이상 연속' } },
   { name:'페르마타 · 컷오프', demand:'fermata', bars:0, bar0:15, untilFermata:true, texture:'coda',
     check:{ type:'fermata', need:1, label:'1.5초 늘인 뒤 마무리 타점' } },
+];
+
+/* 「네순 도르마」 (라장조 D major, 4/4) — 푸치니, 공유 저작물. 신스 연주용 단축 편곡
+   (도입 → 1절 → 중간 전개 생략 → "빈체로" 클라이맥스 → 피날레) / mel: 박별 [음, 시작, 길이] / ch: 박별 화음 도수 */
+const PUCCINI = (() => {
+  const B = (mel, ch) => ({ mel, ch });
+  // 도입 · "Nessun dorma! Nessun dorma!" — 같은 음을 읊조리듯 (여린 현악 위)
+  const intro = [
+    B([ [[66,0,.5],[66,.5,.5]], [[66,0,1]], [[66,0,.5],[64,.5,.5]], [[66,0,1]] ], [0,0,4,0]),
+    B([ [[67,0,1]], [[66,0,.5],[64,.5,.5]], [[62,0,2]], [] ], [3,3,0,0]),
+    B([ [[69,0,.5],[69,.5,.5]], [[71,0,1]], [[69,0,.5],[67,.5,.5]], [[66,0,1]] ], [0,3,3,0]),
+    B([ [[64,0,2]], [], [[57,0,1]], [[62,0,1]] ], [4,4,4,0]) ];
+  // 1절 주제 · 길게 노래하는 선율 (조금씩 높아짐)
+  const aria = [
+    B([ [[69,0,1]], [[69,0,.5],[71,.5,.5]], [[69,0,1]], [[67,0,.5],[66,.5,.5]] ], [0,0,0,3]),
+    B([ [[67,0,1.5]], [[66,.5,.5]], [[64,0,2]], [] ], [3,0,4,4]),
+    B([ [[71,0,1]], [[71,0,.5],[73,.5,.5]], [[71,0,1]], [[69,0,.5],[67,.5,.5]] ], [3,3,4,4]),
+    B([ [[69,0,2]], [], [[66,0,1]], [[64,0,1]] ], [0,0,4,4]) ];
+  // 1절 마무리 · 내려앉는 선율
+  const dim = [
+    B([ [[74,0,1]], [[73,0,.5],[71,.5,.5]], [[69,0,1]], [[67,0,1]] ], [0,4,0,3]),
+    B([ [[66,0,1]], [[64,0,1]], [[62,0,2]], [] ], [0,4,0,0]) ];
+  // "Dilegua, o notte! … Vincerò!" — 높은 선율과 전체 관현악, 마지막 높은 시(B4)를 늘였다 라(A4)로
+  const vincero = [
+    B([ [[74,0,1]], [[73,0,.5],[71,.5,.5]], [[69,0,1]], [[66,0,1]] ], [0,4,0,0]),
+    B([ [[67,0,1]], [[69,0,1]], [[71,0,1.5]], [[69,.5,.5]] ], [3,3,3,0]),
+    B([ [[69,0,1]], [[69,0,1]], [[71,0,2]], [] ], [0,0,3,3]),
+    B([ [[69,0,2]], [], [[74,0,2]], [] ], [4,4,0,0]) ];
+  return { key:62, intro, aria, dim, vincero, coda:vincero };
+})();
+
+/* 7단계 파이널: 도입 → 1절 → (중간 전개 생략) → 빈체로 → 피날레 · 기법 전환 1.5~2초 전 예고 */
+const PUCCINI_SCORE = [
+  { name:'도입 · 레가토', demand:'legato', bars:4, texture:'intro', check:{ type:'legato', need:4, label:'여린 레가토 연속' } },
+  { name:'1절 · 아리아 호흡', demand:'aria', bars:4, texture:'aria', check:{ type:'aria', need:5, label:'안정된 노래 템포' } },
+  { name:'1절 마무리 · 디미누엔도', demand:'dim', bars:2, texture:'dim', check:{ type:'dim', need:1, label:'점점 작게 1번' } },
+  { name:'빈체로 진입 큐', demand:'choirCue', bars:2, texture:'aria', now:'빈체로 진입 · 왼손을 열어 올리거나 오른쪽(테너·금관)으로 큐',
+    soon:'잠시 후 "빈체로" 진입 큐 사인을 준비하세요!', check:{ type:'cue', need:1, label:'빈체로 큐 사인' } },
+  { name:'빈체로 크레셴도', demand:'cresc', bars:4, texture:'vincero', soon:'잠시 후 "빈체로"! 점점 크게 고조시켜 표현하세요!',
+    check:{ type:'cresc', need:1, label:'점점 크게 1번' } },
+  { name:'빈체로 절정', demand:'ffStable', bars:4, texture:'vincero', now:'빈체로 절정 · f~ff로 넓고 웅장하게', soon:'잠시 후 절정! f~ff로 웅장하게 표현하세요!',
+    check:{ type:'ffStable', need:6, label:'ff로 일정한 박 연속' } },
+  { name:'피날레 · 늘임과 컷오프', demand:'fermata', bars:0, untilFermata:true, texture:'coda',
+    now:'피날레 · 손을 멈춰 마지막 음을 늘인 뒤 한 번에 끊기', soon:'잠시 후 피날레! 손을 멈춰 마지막 음을 늘이세요!',
+    check:{ type:'fermata', need:1, label:'1.5초 늘인 뒤 컷오프' } },
 ];
 
 /* 「할렐루야」 합창 (라장조 D major, 4/4) — 헨델(1741), 공유 저작물. 신스 연주용으로 간추린 편곡
@@ -1647,7 +1801,7 @@ Object.assign(Sound, {
 /* ---------- 작곡·연주기: 확정 타점마다 이번 박의 음들을 예약 ---------- */
 const Composer = {
   prevMel:72, heldAt:0, prevAmp:.5,
-  styleFor(st){ if(currentChapter.music === 'ode') return 'ode'; if(currentChapter.music === 'handel') return 'handel'; return (currentChapter.id === 'basics' && st.no === 10) ? 'final' : st.meter === 1 ? 'chorale' : st.meter === 2 ? 'march' : st.meter === 3 ? 'waltz' : 'orchestra'; },
+  styleFor(st){ if(currentChapter.music === 'ode') return 'ode'; if(currentChapter.music === 'handel') return 'handel'; if(currentChapter.music === 'puccini') return 'puccini'; return (currentChapter.id === 'basics' && st.no === 10) ? 'final' : st.meter === 1 ? 'chorale' : st.meter === 2 ? 'march' : st.meter === 3 ? 'waltz' : 'orchestra'; },
   pick(cands, target, allowRepeat){
     cands.sort((a, b) => Math.abs(a - target) - Math.abs(b - target));
     const m = (!allowRepeat && cands[0] === this.prevMel && cands.length > 1) ? cands[1] : cands[0];
@@ -1684,6 +1838,7 @@ const Composer = {
     if(style === 'final') return this.playFinal(ev, pos, t0, a, iv, vol, bright, thick);
     if(style === 'ode') return this.playOde(ev, pos, t0, a, iv, vol, bright, thick);
     if(style === 'handel') return this.playHandel(ev, pos, t0, a, iv, vol, bright, thick);
+    if(style === 'puccini') return this.playPuccini(ev, pos, t0, a, iv, vol, bright, thick);
     const sty = STYLES[style];
     const prog = sty.prog[Math.floor((bar-1)/8) % sty.prog.length];
     const deg = prog[(bar-1) % 8], ch = chordOf(sty.key, deg, thick === 2 && deg === 4);
@@ -1748,7 +1903,7 @@ const Composer = {
     if(sec.texture === 'build' && beat === 4) S.timp(t0, vol*.45, 98, .3);
   },
   /* 페르마타: 딸림7화음을 길게 늘임 */
-  keyNow(){ const m = currentChapter && currentChapter.music; return m === 'ode' ? ODE.key : m === 'handel' ? HANDEL.key : 60; },
+  keyNow(){ const m = currentChapter && currentChapter.music; return m === 'ode' ? ODE.key : m === 'handel' ? HANDEL.key : m === 'puccini' ? PUCCINI.key : 60; },
   /* 페르마타: 딸림7화음을 길게 늘임 (현재 곡의 조성) */
   hold(){
     if(!Sound.ready() || AudioSlot.active) return; Sound.setupFx();
@@ -1773,6 +1928,37 @@ const Composer = {
     const S = Sound, k = this.keyNow(), t0 = S.ctx.currentTime + .02, v = .2 + .4*clamp(amp, .3, 1);
     S.brass([k, k+4, k+7, k+12], t0, .55, v, 5000); S.pad([k-12, k, k+4, k+7], t0, .6, v, 4000); S.bass(k - 24, t0, .6, v);
     S.timp(t0, v, 73, .5); if(Orchestra.choirOn) [k, k+4, k+7].forEach(m => S.choir(m, t0, .5, v*.4));
+  },
+  /* 「네순 도르마」 연주: 하프 아르페지오 + 현악 + 테너(독창) + 금관·팀파니 — 강약에 따라 편성이 커짐 */
+  playPuccini(ev, pos, t0, a, iv, vol, bright, thick){
+    const S = Sound, st = Mission.stage, sec = pos && pos.sec && st.score ? pos.sec : null;
+    const tex = sec ? sec.texture : st.texture;
+    const barIdx = sec ? Math.floor(pos.beatIdx/4) : Math.max(0, ev.measure - 1);
+    const beat = sec ? pos.beatIdx % 4 : ev.beat - 1;
+    const seg = PUCCINI[tex] || PUCCINI.aria, bar = seg[barIdx % seg.length];
+    const ch = chordOf(PUCCINI.key, bar.ch[beat]), notes = bar.mel[beat] || [];
+    const play = (shift, fn) => notes.forEach(([m, at, d]) => fn(m + shift, t0 + at*iv, Math.max(.2, d*iv*.97)));
+    const tenor = (m, t, d, v) => { S.choir(m, t, d, v); S.note(m, t, d, v*.35, { type:'sawtooth', attack:.08, sus:.8, cutoff:900 + a*2600, detune:7 }); };
+    const harp = () => ch.concat(ch[0] + 12).forEach((m, i) => S.pluck(m, t0 + i*iv*.12, vol*.16, 2200 + a*2500));
+    const big = tex === 'vincero' || tex === 'coda';
+    S.bass(ch[0] - 24, t0, iv*(beat === 0 || beat === 2 ? 1.9 : .9), vol*(big ? .9 : .5));
+    if(beat === 0 || beat === 2) S.pad(thick || big ? ch.concat(ch[0] + 12) : ch, t0, iv*1.95, vol*(big ? .85 : .55), bright*(big ? .8 : .5));
+    if(tex === 'intro' || tex === 'dim'){
+      harp(); play(-12, (m, t, d) => tenor(m, t, d, vol*.5));
+      return;
+    }
+    if(tex === 'aria'){
+      harp(); play(-12, (m, t, d) => tenor(m, t, d, vol*.55));
+      play(0, (m, t, d) => S.lead(m, t, d, vol*.16, bright*.7));                 // 바이올린이 한 옥타브 위에서 노래를 감쌈
+      return;
+    }
+    // 빈체로 · 피날레: 테너 + 바이올린 유니즌 + 금관, 큰 지휘엔 팀파니·심벌
+    play(-12, (m, t, d) => tenor(m, t, d, vol*.6));
+    play(0, (m, t, d) => S.lead(m, t, d, vol*.32, bright));
+    if(thick >= 1) play(-24, (m, t, d) => S.note(m, t, d, vol*.25, { type:'sawtooth', attack:.05, sus:.8, cutoff:700 + a*1500, detune:5 }));
+    if(a >= .5 && (beat === 0 || beat === 2)) S.brass(ch.concat(ch[0] + 12), t0, iv*1.6, vol*(.4 + a*.6), 1500 + a*4500);
+    if(a >= .7 && beat === 0) S.timp(t0, vol*.9, 73, .7);
+    if(a >= .8 && beat === 0 && barIdx % 2 === 0) S.cymbal(t0, vol*.18, 1.6);
   },
   /* 「할렐루야」 연주: 바로크 축제 편성 — 통주저음(하프시코드·베이스) + 현악 + 합창 + 트럼펫·팀파니 */
   playHandel(ev, pos, t0, a, iv, vol, bright, thick){
@@ -1921,7 +2107,7 @@ const Director = {
   enter(i, t, first){
     this.idx = i; this.beatsIn = 0; this.still = 0; this.holdDone = false; this.previewFor = -1;
     const carry = this.cnt ? this.cnt.prevAmp : .5;                    // 직전 구간의 마지막 강약 (수비토 판정용)
-    this.cnt = { ok:0, soft:0, loud:0, fast:0, fastBest:0, slow:0, slowBest:0, ferm:0, cresc:0, cr:null, sfz:0, cue:0, ffRun:0, ffBest:0, marcRun:0, marcBest:0, subito:0, prevAmp:carry, prevIv:0 };
+    this.cnt = { ok:0, soft:0, loud:0, fast:0, fastBest:0, slow:0, slowBest:0, ferm:0, cresc:0, cr:null, sfz:0, cue:0, ffRun:0, ffBest:0, marcRun:0, marcBest:0, subito:0, legRun:0, legBest:0, ariaRun:0, ariaBest:0, dim:0, dr:null, prevAmp:carry, prevIv:0 };
     if(this.final && currentChapter.ensemble === 'choir'){            // 합창단 입장 구간을 지나면 합창단이 계속 노래
       const ci = this.sections.findIndex(x => x.demand === 'choirCue'); Orchestra.choirOn = ci >= 0 && i > ci;
     }
@@ -1949,6 +2135,9 @@ const Director = {
     if(ev.amp >= .7 && c.prevAmp <= .45) c.sfz++;
     if(c.prevAmp >= CONFIG.loudAmp && ev.amp <= CONFIG.softAmp + .05) c.subito++;
     c.marcRun = marcatoStep(c.marcRun, ev, c.prevIv); c.marcBest = Math.max(c.marcBest, c.marcRun);
+    c.legRun = legatoStep(c.legRun, ev, this.beatsIn ? c.prevAmp : null, c.prevIv); c.legBest = Math.max(c.legBest, c.legRun);
+    c.ariaRun = ariaStep(c.ariaRun, ev, c.prevIv, 56, 84); c.ariaBest = Math.max(c.ariaBest, c.ariaRun);
+    c.dr = dimStep(c.dr, ev.amp, () => c.dim++);
     c.cr = crescStep(c.cr, ev.amp, () => c.cresc++);
     const stable = ev.interval && c.prevIv && Math.abs(ev.interval - c.prevIv)/c.prevIv <= .15;
     c.ffRun = ev.amp >= CONFIG.loudAmp ? (stable ? c.ffRun + 1 : 1) : 0; c.ffBest = Math.max(c.ffBest, c.ffRun);
@@ -1968,7 +2157,7 @@ const Director = {
   value(k){
     const c = this.cnt;
     return ({ ok:c.ok, soft:c.soft, loud:c.loud, fast:c.fastBest, slow:c.slowBest, fermata:c.ferm,
-              cresc:c.cresc, sfz:c.sfz, cue:c.cue, ffStable:c.ffBest, marcato:c.marcBest, subito:c.subito })[k.type] || 0;
+              cresc:c.cresc, sfz:c.sfz, cue:c.cue, ffStable:c.ffBest, marcato:c.marcBest, subito:c.subito, legato:c.legBest, aria:c.ariaBest, dim:c.dim })[k.type] || 0;
   },
   passed(i){
     const s = this.sections[i], k = s.check; if(!k) return true;
@@ -1995,17 +2184,17 @@ const Director = {
     }
     if(s.demand === 'choirCue' && this.final && this.cueGateFor !== this.idx){ this.cueGateFor = this.idx; CueGate.reset(t, 'right'); }
     if(s.demand === 'choirCue' && this.final && this.cnt.cue < (s.check ? s.check.need : 1) && cueHit(t, 'right')){
-      this.cnt.cue++; this.cueFlash = t; Orchestra.choirOn = true; Orchestra.cue('right', 1); toast('합창단 입장! 큐 사인 성공');
+      this.cnt.cue++; this.cueFlash = t; Orchestra.choirOn = true; Orchestra.cue('right', 1); toast(`${(Mission.stage && Mission.stage.cueName) || '합창단'} 입장! 큐 사인 성공`);
     }
     if(!isFinite(s.beats) || s.untilFermata) return;
     const st = Physics.state(t); if(st !== 'playing') return;
     const nextIdx = this.final ? this.idx + 1 : (this.idx + 1) % this.sections.length;
     const next = this.sections[nextIdx]; if(!next || this.previewFor === nextIdx) return;
     if(this.final && !this.passed(this.idx)) return;                 // 아직 조건 미달이면 다음 구간 예고 안 함
-    const D = DEMANDS[next.demand]; if(!D.soon || (next.demand === s.demand)) return;
+    const D = DEMANDS[next.demand], soon = next.soon || D.soon; if(!soon || (next.demand === s.demand)) return;
     const iv = Physics.lastInterval || 700;
     const remain = (s.beats - this.beatsIn) * iv - (t - Physics.lastBeatT);
-    if(remain <= 2000 && remain > 0){ this.previewFor = nextIdx; this.preview(this.final ? `${D.soon}` : D.soon, t, Math.max(1200, remain)); }
+    if(remain <= 2000 && remain > 0){ this.previewFor = nextIdx; this.preview(soon, t, Math.max(1200, remain)); }
   },
   progressFinal(){
     if(!this.sections.length) return 0;
@@ -3511,10 +3700,10 @@ try { BGM.on = localStorage.getItem('bgmOn') !== '0'; } catch(e){}
     raf = requestAnimationFrame(frame);
     setTimeout(finish, 9500);                                          // 안전장치
   }
-  // 입장 화면: 한 번 누르면 시작(소리 허용), 시작 후 다시 누르면 건너뜀
-  box.addEventListener('pointerdown', e => { e.preventDefault(); begun ? finish() : begin(); });
-  addEventListener('keydown', function k(){ if(finished){ removeEventListener('keydown', k); return; } begun ? finish() : begin(); });
-  if(reduce){ box.classList.add('playing'); finish(); return; }
+  // 입장 화면: 한 번 누르면 시작(소리 허용). 오프닝은 건너뛸 수 없으며 끝까지 재생된 뒤에만 홈으로 넘어감
+  box.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if(!begun) begin(); });
+  addEventListener('keydown', function k(e){ if(finished){ removeEventListener('keydown', k, true); return; }
+    e.preventDefault(); e.stopImmediatePropagation(); if(!begun) begin(); }, true);   // 오프닝 중 모든 키 입력 차단
   // 입장 전 대기: 어둠 속에 아주 희미한 빛 한 점
   (function idle(now){ if(begun || finished) return; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#050608'; g.fillRect(0, 0, W, H);
     star(W/2, H*.42, 6 + 2*Math.sin(now/500), .35 + .15*Math.sin(now/700)); requestAnimationFrame(idle); })(performance.now());
