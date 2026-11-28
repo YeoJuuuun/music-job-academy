@@ -18,6 +18,7 @@
     font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
     overscroll-behavior:none}
   button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+  button:disabled{opacity:.45;cursor:not-allowed}
   .screen{display:none;min-height:100dvh}
   .screen.active{display:flex}
 
@@ -64,13 +65,16 @@
   .btn.on{background:rgba(245,196,81,.16);border-color:rgba(245,196,81,.6);color:var(--gold)}
   .btn.ghost{background:transparent}
   .btn.primary{background:var(--gold);color:#1b1530;border-color:var(--gold)}
+  .btn.small{min-height:32px;padding:5px 10px;font-size:12.5px}
   .stage-bar{flex:1 1 420px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding:2px 0 4px}
-  .stage-btn{flex:0 0 auto;min-width:44px;height:40px;padding:0 10px;border-radius:10px;background:var(--card);
+  .stage-btn{position:relative;flex:0 0 auto;min-width:44px;height:40px;padding:0 10px;border-radius:10px;background:var(--card);
     border:1px solid var(--line);font-weight:700;font-size:14px}
   .stage-btn.active{background:linear-gradient(135deg,var(--gold),#ff9e5e);color:#1b1530;border-color:transparent}
   .stage-btn small{font-weight:500;opacity:.8;margin-left:2px}
+  .stage-btn.cleared::after{content:"✓";position:absolute;top:-5px;right:-4px;width:16px;height:16px;border-radius:50%;
+    background:var(--green);color:#10231a;font-size:11px;line-height:16px;text-align:center;font-weight:900}
 
-  .main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:10px}
+  .main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:10px}
   .stage-wrap{position:relative;min-height:0;border-radius:var(--radius);overflow:hidden;background:#000;
     border:1px solid var(--line)}
   #canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
@@ -79,26 +83,40 @@
     padding:7px 12px;border-radius:99px;background:rgba(10,8,22,.72);border:1px solid var(--line);
     backdrop-filter:blur(6px);pointer-events:none;line-height:1.35}
   .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;
-    background:rgba(9,7,20,.86);backdrop-filter:blur(4px);overflow-y:auto}
+    background:rgba(9,7,20,.88);backdrop-filter:blur(4px);overflow-y:auto}
   .overlay.hidden{display:none}
-  .ov-box{width:100%;max-width:640px;text-align:center}
+  .ov-box{width:100%;max-width:700px;text-align:center;margin:auto}
   .ov-box h2{font-size:clamp(20px,3.6vw,26px);margin-bottom:6px}
   .ov-box p{color:var(--muted);font-size:14px;line-height:1.5;margin-bottom:14px}
   .seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px;gap:4px;flex-wrap:wrap;justify-content:center}
   .seg button{padding:8px 14px;border-radius:9px;font-size:14px;font-weight:600;color:var(--muted)}
   .seg button.on{background:var(--gold);color:#1b1530}
-  .ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;text-align:left}
-  .ov-stage{padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);transition:border-color .15s}
+  .ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;text-align:left}
+  .ov-stage{position:relative;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);transition:border-color .15s}
   .ov-stage:hover{border-color:var(--gold)}
   .ov-stage b{display:block;color:var(--gold);font-size:12px;margin-bottom:2px}
-  .ov-stage span{font-size:14px;font-weight:600;line-height:1.3}
+  .ov-stage span{display:block;font-size:14px;font-weight:700;line-height:1.3}
+  .ov-stage em{display:block;font-style:normal;font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.35}
+  .ov-stage.cleared b::after{content:" · CLEAR ✓";color:var(--green)}
 
   .panel{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:2px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
+  .si-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
   .si-no{font-size:12px;font-weight:800;color:var(--gold);letter-spacing:1px}
   .si-title{font-size:16px;font-weight:800;margin:2px 0 4px}
-  .si-focus{font-size:13px;color:#dcd7f5}
-  .si-note{font-size:11.5px;color:var(--muted);margin-top:6px}
+  .si-goal{font-size:13px;color:#dcd7f5;line-height:1.45}
+  .mission-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+  .mission-gauge{flex:1;height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+  .mission-gauge>i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--green),var(--gold));transition:width .2s}
+  .mission-pct{font-size:14px;font-weight:900;font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
+  .mission-items{list-style:none;margin-top:8px;display:flex;flex-direction:column;gap:4px}
+  .mission-items li{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:#d9d4f2}
+  .mission-items li b{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:700;white-space:nowrap}
+  .mission-items li.done{color:var(--green)}
+  .mission-items li.done b{color:var(--green)}
+  .mission-note{font-size:12px;color:var(--cyan);margin-top:6px;min-height:16px}
+  .clear-tag{display:none;font-size:11px;font-weight:900;color:#10231a;background:var(--green);border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+  .clear-tag.on{display:inline-block}
   .metrics{display:flex;flex-direction:column;gap:10px}
   .m-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
   .m-label{font-size:12.5px;color:var(--muted);font-weight:700}
@@ -129,6 +147,45 @@
   input[type=range]{width:100%;accent-color:var(--gold);height:28px}
   .track{font-size:12px;color:var(--muted)}
 
+  /* ---------- 결과 화면 ---------- */
+  .modal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+    padding:calc(14px + var(--safe-t)) 14px calc(14px + var(--safe-b));background:rgba(6,4,14,.82);backdrop-filter:blur(6px);overflow-y:auto}
+  .modal.hidden{display:none}
+  .res-box{width:100%;max-width:560px;margin:auto;border-radius:22px;padding:20px 20px 16px;
+    background:linear-gradient(170deg,#2a2254,#16132c 55%);border:1px solid rgba(245,196,81,.35);
+    box-shadow:0 30px 80px rgba(0,0,0,.55);animation:pop .35s ease}
+  @keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+  .res-hall{font-size:12px;color:var(--muted);text-align:center;margin-bottom:10px;letter-spacing:.3px}
+  .res-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .res-stage{font-size:12px;font-weight:800;color:var(--gold);letter-spacing:1px}
+  .res-head h2{font-size:clamp(19px,4.6vw,24px);line-height:1.25}
+  .res-badge{flex:0 0 auto;font-size:13px;font-weight:900;padding:6px 12px;border-radius:99px;letter-spacing:.5px}
+  .res-badge.clear{background:var(--green);color:#10231a}
+  .res-badge.end{background:rgba(255,255,255,.1);color:#e0dbf7;border:1px solid var(--line)}
+  .res-grade-row{display:flex;align-items:center;gap:16px;margin:14px 0 12px}
+  .res-grade{width:84px;height:84px;flex:0 0 84px;border-radius:22px;display:flex;align-items:center;justify-content:center;
+    font-size:52px;font-weight:900;background:radial-gradient(circle at 30% 25%,#fff3c4,var(--gold) 45%,#d9862f);color:#2a1a07;
+    box-shadow:0 10px 30px rgba(245,196,81,.35)}
+  .res-grade.g-B{background:radial-gradient(circle at 30% 25%,#e3f6ff,var(--cyan) 45%,#2f78d9);color:#06243a;box-shadow:0 10px 30px rgba(95,212,255,.3)}
+  .res-grade.g-C{background:radial-gradient(circle at 30% 25%,#f0ecff,#a49fc0 45%,#5d5888);color:#1b1530;box-shadow:none}
+  .res-score{font-size:32px;font-weight:900;font-variant-numeric:tabular-nums}
+  .res-score small{font-size:15px;color:var(--muted);font-weight:700;margin-left:3px}
+  .res-prog{font-size:13px;color:var(--muted)}
+  .res-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .res-stat{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:9px 8px;text-align:center}
+  .res-stat b{display:block;font-size:20px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.2}
+  .res-stat span{font-size:11.5px;color:var(--muted)}
+  .res-items{list-style:none;margin:12px 0 0;display:flex;flex-direction:column;gap:4px;font-size:13px}
+  .res-items li{display:flex;justify-content:space-between;gap:8px;color:#d9d4f2}
+  .res-items li.done{color:var(--green)}
+  .res-comment{margin:12px 0 14px;padding:11px 13px;border-radius:12px;background:rgba(245,196,81,.1);border:1px solid rgba(245,196,81,.3);
+    font-size:14px;line-height:1.5}
+  .res-comment::before{content:"💬 선생님 한마디 · ";font-weight:800;color:var(--gold)}
+  .res-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .res-btns .btn{width:100%}
+  .res-sponsor{margin-top:12px;text-align:center;font-size:11.5px;color:var(--muted)}
+  .res-sponsor:empty{display:none}
+
   #toast{position:fixed;left:50%;bottom:calc(24px + var(--safe-b));transform:translateX(-50%) translateY(20px);
     background:rgba(25,21,48,.96);border:1px solid rgba(245,196,81,.5);color:var(--text);padding:12px 18px;
     border-radius:14px;font-size:14.5px;font-weight:600;opacity:0;pointer-events:none;transition:all .25s;z-index:99;
@@ -138,30 +195,35 @@
   /* 태블릿·모바일 세로: 무대 위, 패널 아래 */
   @media (max-width:900px) and (orientation:portrait){
     .main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
-    .panel{max-height:40dvh;gap:8px}
-    .stage-info{padding:8px 12px}
+    .panel{max-height:42dvh;gap:8px}
+    .stage-info{padding:9px 12px}
     .si-title{font-size:15px;margin:0}
-    .si-focus{font-size:12px}
-    .fb,.stats{font-size:11px}
+    .si-goal{font-size:12px}
+    .mission-items li{font-size:11.5px}
     .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
     .metrics .card{padding:10px}
     .m-val{font-size:22px}
     .m-sub,.scale{display:none}
     .beat-dots{gap:3px}.bd b{font-size:14px}.bd span{display:none}
-    .stage-info .si-note{display:none}
+    .fb,.stats{font-size:11px}
   }
-  /* 휴대폰 가로(높이가 낮음): 좁은 오른쪽 패널, 촘촘하게 */
+  /* 휴대폰 가로(높이가 낮음) */
   @media (orientation:landscape) and (max-height:560px){
     #screen-conductor{gap:6px;padding-top:calc(6px + var(--safe-t))}
-    .main{grid-template-columns:minmax(0,1fr) 250px;gap:8px}
+    .main{grid-template-columns:minmax(0,1fr) 270px;gap:8px}
     .top-title{display:none}
     .btn,.stage-btn{min-height:34px;height:34px;padding:0 10px;font-size:13px}
+    .btn.small{height:auto;min-height:28px}
     .stage-bar{flex-basis:200px}
     .card{padding:8px 10px}
     .m-val{font-size:20px}
-    .si-note,.m-sub{display:none}
+    .m-sub{display:none}
     .panel{gap:6px}
     .ctrl-row .btn{height:auto;min-height:34px}
+  }
+  @media (max-width:420px){
+    .res-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .res-grade{width:70px;height:70px;flex-basis:70px;font-size:42px}
   }
 </style>
 </head>
@@ -177,8 +239,7 @@
     </header>
     <div id="job-grid" class="job-grid"></div>
     <footer class="lobby-foot">
-      1차 프로토타입 · 로그인·서버 저장 없음<br>
-      카메라 영상은 이 기기 안에서만 처리되며 외부로 전송되지 않습니다.
+      로그인·서버 저장 없음 · 카메라 영상은 이 기기 안에서만 처리되며 외부로 전송되지 않습니다.
     </footer>
   </section>
 
@@ -199,7 +260,7 @@
         <div id="start-overlay" class="overlay">
           <div class="ov-box">
             <h2>🎼 지휘자 스테이지 선택</h2>
-            <p>단계를 누르면 바로 지휘가 시작됩니다. 카메라가 없거나 인식이 어려우면 <b>터치·마우스</b>로 지휘할 수 있어요.</p>
+            <p>단계를 누르면 바로 미션이 시작됩니다. 카메라가 없거나 인식이 어려우면 <b>터치·마우스</b>로 지휘할 수 있어요.</p>
             <div class="seg" id="method-seg">
               <button data-method="camera" class="on">📷 카메라(손 인식)</button>
               <button data-method="touch">✋ 터치·마우스</button>
@@ -211,10 +272,20 @@
 
       <aside class="panel">
         <div class="card stage-info">
-          <div class="si-no" id="si-no">STAGE -</div>
-          <div class="si-title" id="si-title">단계를 선택해 주세요</div>
-          <div class="si-focus" id="si-focus"></div>
-          <div class="si-note">※ 1차 프로토타입: 모든 단계에서 4/4박자 공통 지휘 엔진이 실행됩니다.</div>
+          <div class="si-top">
+            <div>
+              <div class="si-no" id="si-no">STAGE -</div>
+              <div class="si-title"><span id="si-title">단계를 선택해 주세요</span><span class="clear-tag" id="clear-tag">CLEAR</span></div>
+            </div>
+            <button class="btn small" id="btn-result" disabled>결과 보기 / 종료</button>
+          </div>
+          <div class="si-goal" id="si-goal"></div>
+          <div class="mission-row">
+            <div class="mission-gauge"><i id="mission-bar"></i></div>
+            <div class="mission-pct" id="mission-pct">0%</div>
+          </div>
+          <ul class="mission-items" id="mission-items"></ul>
+          <div class="mission-note" id="mission-note"></div>
         </div>
 
         <div class="metrics">
@@ -234,12 +305,7 @@
           </div>
           <div class="card">
             <div class="m-head"><span class="m-label">타점 판정 · Beat</span><span class="m-sub" id="measure-no">마디 -</span></div>
-            <div class="beat-dots" id="beat-dots">
-              <div class="bd"><b>1</b><span>아래</span></div>
-              <div class="bd"><b>2</b><span>안</span></div>
-              <div class="bd"><b>3</b><span>바깥</span></div>
-              <div class="bd"><b>4</b><span>위</span></div>
-            </div>
+            <div class="beat-dots" id="beat-dots"></div>
             <div class="fb" id="beat-fb">아래로 내려찍었다가 튕겨 올리면 타점!</div>
             <div class="stats" id="beat-stats">타점 0회</div>
           </div>
@@ -256,7 +322,7 @@
           </div>
           <div class="ctrl-row">
             <button class="btn on" id="btn-sound">🔊 소리 켜짐</button>
-            <button class="btn" id="btn-reset">↺ 박자 초기화</button>
+            <button class="btn" id="btn-reset">↺ 미션 다시 시작</button>
           </div>
           <button class="btn" id="btn-flip">↔ 가이드 좌우 바꾸기</button>
           <div class="track" id="track-status">입력 대기 중</div>
@@ -265,15 +331,61 @@
     </div>
   </section>
 
+  <!-- ===================== 결과 화면 ===================== -->
+  <div id="result" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="res-title">
+    <div class="res-box">
+      <div class="res-hall" id="res-hall"></div>
+      <div class="res-head">
+        <div>
+          <div class="res-stage" id="res-stage">STAGE -</div>
+          <h2 id="res-title">-</h2>
+        </div>
+        <span class="res-badge" id="res-badge">-</span>
+      </div>
+      <div class="res-grade-row">
+        <div class="res-grade" id="res-grade">-</div>
+        <div>
+          <div class="res-score" id="res-score">0<small>점</small></div>
+          <div class="res-prog" id="res-prog">미션 달성률 0%</div>
+        </div>
+      </div>
+      <div class="res-stats">
+        <div class="res-stat"><b id="res-bpm">-</b><span>평균 BPM</span></div>
+        <div class="res-stat"><b id="res-amp">-</b><span>최대 강약</span></div>
+        <div class="res-stat"><b id="res-beats">-</b><span>총 타점</span></div>
+        <div class="res-stat"><b id="res-acc">-</b><span>정확도</span></div>
+      </div>
+      <ul class="res-items" id="res-items"></ul>
+      <p class="res-comment" id="res-comment"></p>
+      <div class="res-btns">
+        <button class="btn primary" id="res-retry">↺ 다시 하기</button>
+        <button class="btn" id="res-next">다음 단계로 →</button>
+        <button class="btn" id="res-select">🎼 스테이지 선택</button>
+        <button class="btn" id="res-lobby">🏠 메인 로비로</button>
+      </div>
+      <div class="res-sponsor" id="res-sponsor"></div>
+    </div>
+  </div>
+
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
 
 <script>
 'use strict';
 /* =====================================================================
+   [설정 0] 무대 설정 — 홀 이름·오케스트라 이름·브랜드(스폰서) 요소는 여기만 바꾸면 됩니다.
+   ===================================================================== */
+const STAGE_CONFIG = {
+  hallName:'뮤직 잡 아카데미 콘서트홀',
+  hallNameEn:'Music Job Academy Concert Hall',
+  orchestraName:'아카데미 청소년 오케스트라',
+  sections:{ left:'현악 파트', right:'관악 파트' },        // 8단계 큐 사인 구역 이름
+  sponsor:{ enabled:false, label:'Sponsored by', name:'', showOnStage:true }, // 스폰서십 표기
+  showHallOnStage:true,                                      // 무대 우측 상단에 홀 이름 표시
+};
+
+/* =====================================================================
    [데이터 1] 직업 테마 목록 — 새 직업은 이 배열에 객체만 추가하면 로비에 카드가 생깁니다.
-   status: 'active'(체험 가능) | 'soon'(준비 중)
-   screen: 활성 직업이 열 화면 이름 (SCREENS 객체의 키)
    ===================================================================== */
 const JOBS = [
   { id:'conductor', emoji:'🎼', title:'오케스트라 지휘자',
@@ -288,32 +400,58 @@ const JOBS = [
 ];
 
 /* =====================================================================
-   [데이터 2] 지휘자 1~10단계 메타데이터 — 추후 goal/rules를 채워 단계별 규칙·목표를 붙이세요.
-   meter: 단계의 박자표(추후 확장용). 1차 프로토타입 엔진은 모두 4/4로 동작합니다.
+   [데이터 2] 지휘자 1~10단계 — 학습 목표·박자(meter)·미션 종류·클리어 조건
+   mission: MISSIONS 객체의 키 / target 등 숫자를 바꾸면 난이도가 조절됩니다.
    ===================================================================== */
-const CONDUCTOR_STAGES = [
-  { no:1,  title:'지휘자의 기본 자세',      focus:'예비 동작, 손 높이와 시선 유지',          meter:4, goal:null, rules:null },
-  { no:2,  title:'타점 만들기',             focus:'내려찍고 튕겨 올리는 정확한 타점(Ictus)', meter:4, goal:null, rules:null },
-  { no:3,  title:'2박자 지휘',              focus:'아래-위 2박 도형',                        meter:2, goal:null, rules:null },
-  { no:4,  title:'3박자 지휘',              focus:'아래-바깥-위 3박 도형',                   meter:3, goal:null, rules:null },
-  { no:5,  title:'4박자 지휘',              focus:'아래-안-바깥-위 4박 도형',                meter:4, goal:null, rules:null },
-  { no:6,  title:'일정한 템포 유지',        focus:'BPM 흔들림 없이 지휘하기',                meter:4, goal:null, rules:null },
-  { no:7,  title:'빠르기 변화',             focus:'아첼레란도·리타르단도 표현',              meter:4, goal:null, rules:null },
-  { no:8,  title:'셈여림 표현',             focus:'pp ~ ff 대비, 크레셴도·디크레셴도',       meter:4, goal:null, rules:null },
-  { no:9,  title:'왼손의 표현',             focus:'왼손으로 셈여림·큐 신호 주기',            meter:4, goal:null, rules:null },
-  { no:10, title:'나만의 지휘 무대',        focus:'빠르기·셈여림·박자 종합 연주',            meter:4, goal:null, rules:null },
+const STAGES = [
+  { no:1,  title:'첫 번째 호흡',          meter:1, mission:'steady',   target:8,
+    learn:'예비 동작과 안정적인 첫 타점', goal:'1박(아래) 타점을 같은 간격으로 8번 만들기' },
+  { no:2,  title:'2/4박자 행진곡',        meter:2, mission:'pattern',  target:12,
+    learn:'2박자 지휘 도형', goal:'1(아래) - 2(위) 도형으로 정확한 타점 12번' },
+  { no:3,  title:'3/4박자 왈츠',          meter:3, mission:'pattern',  target:12,
+    learn:'3박자 지휘 도형', goal:'1(아래) - 2(바깥) - 3(위) 도형으로 정확한 타점 12번' },
+  { no:4,  title:'4/4박자 기본',          meter:4, mission:'pattern',  target:16,
+    learn:'4박자 지휘 도형', goal:'1(아래) - 2(안) - 3(바깥) - 4(위) 도형으로 정확한 타점 16번' },
+  { no:5,  title:'셈여림 pp ~ ff',        meter:4, mission:'dynamics', target:2,
+    learn:'움직임 크기로 셈여림 표현', goal:'작은 움직임(pp~p) 타점 2번 + 큰 움직임(f~ff) 타점 2번' },
+  { no:6,  title:'템포 변화',             meter:4, mission:'tempo',    target:4, slowBpm:80, fastBpm:120,
+    learn:'타점 간격으로 빠르기 조절', goal:'80 BPM 이하로 4박 연속 + 120 BPM 이상으로 4박 연속' },
+  { no:7,  title:'양손 분리 기초',        meter:4, mission:'leftHand', target:3,
+    learn:'오른손은 박자, 왼손은 표현', goal:'오른손으로 박자를 젓는 중 왼손을 신호 라인 위로 3번 들어 올리기' },
+  { no:8,  title:'파트별 큐 사인',        meter:4, mission:'cue',      target:4,
+    learn:'파트에 들어오라는 신호 주기', goal:'큐 사인이 뜬 쪽(현악/관악) 구역으로 손을 보내 4번 성공' },
+  { no:9,  title:'변칙 리듬 · 페르마타',  meter:4, mission:'fermata',  target:3, fermataTarget:2, fermataMs:1500,
+    learn:'강조 타점과 늘임표(𝄐)', goal:'강조 타점(f 이상) 3번 + 1.5초 이상 멈췄다가 다시 시작하기 2번' },
+  { no:10, title:'나만의 지휘 무대 · 파이널', meter:4, mission:'final',
+    learn:'박자·셈여림·빠르기 종합', goal:'기본 박자 → 셈여림 → 템포 변화 → 페르마타, 4개 구간을 차례로 완주' },
 ];
+
+/* =====================================================================
+   [데이터 3] 박자별 지휘 도형 — 화면 좌표: m=1이면 2박 '안'이 왼쪽
+   check(beat, dx, dy): 이전 타점 → 현재 타점 이동 방향 판정 (dx는 가이드 방향 보정됨, dy는 아래가 +)
+   ===================================================================== */
+const METER_GUIDES = {
+  1:{ labels:{1:'아래'}, flow:'아래 → 튕겨 올리기',
+      pts:(cx,cy,r)=>({1:{x:cx,y:cy+r*.95}}), check:null },
+  2:{ labels:{1:'아래',2:'위'}, flow:'아래 → 위',
+      pts:(cx,cy,r,m)=>({1:{x:cx,y:cy+r*.95},2:{x:cx+m*r*.35,y:cy-r*.55}}),
+      check:(b,dx,dy)=> b===1 ? dy>.04 : dy<-.04 },
+  3:{ labels:{1:'아래',2:'바깥',3:'위'}, flow:'아래 → 바깥 → 위',
+      pts:(cx,cy,r,m)=>({1:{x:cx,y:cy+r*.95},2:{x:cx+m*r*.9,y:cy+r*.25},3:{x:cx+m*r*.1,y:cy-r*.85}}),
+      check:(b,dx,dy)=> b===1 ? dy>.04 : b===2 ? dx>.04 : dy<-.02 },
+  4:{ labels:{1:'아래',2:'안',3:'바깥',4:'위'}, flow:'아래 → 안 → 바깥 → 위',
+      pts:(cx,cy,r,m)=>({1:{x:cx,y:cy+r*.95},2:{x:cx-m*r*.9,y:cy+r*.3},3:{x:cx+m*r*.95,y:cy+r*.25},4:{x:cx+m*r*.1,y:cy-r*.9}}),
+      check:(b,dx,dy)=> b===1 ? dy>.04 : b===2 ? dx<-.04 : b===3 ? dx>.04 : dy<-.02 },
+};
 
 /* =====================================================================
    [설정] 카메라·엔진·외부 라이브러리 경로
    ===================================================================== */
 const CONFIG = {
-  camera:{ width:640, height:480, fps:30, detectIntervalMs:33 },   // 모바일 발열 고려: 640x480 / 30fps
+  camera:{ width:640, height:480, fps:30, detectIntervalMs:33 },
   bpm:{ gaugeMin:60, gaugeMax:160, hardMin:30, hardMax:220 },
-  trailMs:750,          // 궤적 잔상 유지 시간
-  ampWindowMs:1600,     // 강약 계산용 최근 움직임 구간
-  phraseResetMs:2200,   // 이 시간 이상 타점이 없으면 1박부터 다시
-  noHandHintMs:8000,    // 손 미인식 안내 시간
+  trailMs:750, ampWindowMs:1600, phraseResetMs:2200, noHandHintMs:8000,
+  softAmp:.30, loudAmp:.60,          // pp~p / f~ff 판정 기준
   mediapipe:{
     module:'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs',
     wasm:'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm',
@@ -321,7 +459,6 @@ const CONFIG = {
   }
 };
 
-const BEAT_GUIDE = { 1:'아래', 2:'안', 3:'바깥', 4:'위' };
 const DYNAMICS = [
   { max:.15, mark:'pp', ko:'아주 여리게' }, { max:.30, mark:'p',  ko:'여리게' },
   { max:.45, mark:'mp', ko:'조금 여리게' }, { max:.60, mark:'mf', ko:'조금 세게' },
@@ -329,11 +466,13 @@ const DYNAMICS = [
 ];
 const HAND_COLORS = { R:'#f5c451', L:'#5fd4ff', T1:'#f5c451', T2:'#5fd4ff', T3:'#ff6fa8', T4:'#6ee7a8' };
 
-/* ---------- 지휘 가이드 방향 ----------
-   m =  1(기본): 표준 4/4 도형 — 2박 '안' 왼쪽, 3박 '바깥' 오른쪽 (PC·모바일·카메라·터치 공통)
-   m = -1      : 좌우 반전. '가이드 좌우 바꾸기' 버튼으로 전환, 기기에 기억 */
+/* ---------- 지휘 가이드 좌우 (m=1 표준: 2박 '안' 왼쪽) ---------- */
 const Guide = { m:1 };
 try { const v = localStorage.getItem('conductorGuideM2'); if(v === '1' || v === '-1') Guide.m = +v; } catch(e){}
+/* ---------- 클리어 기록 (이 기기에만 저장) ---------- */
+let clearedStages = {};
+try { clearedStages = JSON.parse(localStorage.getItem('conductorCleared') || '{}') || {}; } catch(e){}
+function saveCleared(){ try { localStorage.setItem('conductorCleared', JSON.stringify(clearedStages)); } catch(e){} }
 
 /* ---------- 유틸 ---------- */
 const $ = s => document.querySelector(s);
@@ -356,8 +495,6 @@ function toast(msg, ms=2200){
 
 /* =====================================================================
    사운드 엔진 (Web Audio API)
-   - 마디마다 화음 진행(C-Am-F-G), 박마다 멜로디 음높이 상승
-   - 강약(진폭) → 볼륨 + 음색 밝기(로우패스 필터)
    ===================================================================== */
 const PROGRESSION = [
   { name:'C',  root:48, tones:[60,64,67,72] },
@@ -382,6 +519,7 @@ const Sound = {
     }
     if(this.ctx.state === 'suspended') this.ctx.resume();
   },
+  ready(){ return this.ctx && !this.muted; },
   mtof(m){ return 440 * Math.pow(2, (m-69)/12); },
   voice(midi, t0, dur, vol, type, cutoff){
     const c = this.ctx, o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
@@ -407,10 +545,11 @@ const Sound = {
     g.gain.setValueAtTime(Math.max(vol,.0003), t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + .06);
     s.connect(f); f.connect(g); g.connect(this.master); s.start(t0); s.stop(t0 + .08);
   },
-  playBeat({ beat, measure, amp, bpm }){
-    if(!this.ctx || this.muted) return;
+  playBeat({ beat, measure, amp, bpm, meter }){
+    if(!this.ready()) return;
     const t0 = this.ctx.currentTime + .01;
-    const ch = PROGRESSION[(Math.max(1,measure)-1) % PROGRESSION.length];
+    const bar = meter === 1 ? Math.ceil(measure/4) : measure;     // 1박자 단계는 4타점마다 화음 변경
+    const ch = PROGRESSION[(Math.max(1,bar)-1) % PROGRESSION.length];
     const a = clamp(amp, .03, 1);
     const vol = (.05 + .5*Math.pow(a, 1.2)) * (beat === 1 ? 1.15 : .85);
     const cutoff = 700 + a*5200;
@@ -425,44 +564,40 @@ const Sound = {
       [ch.tones[1], ch.tones[2]].forEach(m => this.voice(m, t0, dur, vol*.16, 'sawtooth', cutoff));
       this.tick(t0, vol*.5);
     }
-    // 박마다 올라가는 멜로디(1→4박 아르페지오)
-    const mel = ch.tones[beat-1] + 12;
+    const idx = meter === 1 ? ((measure-1) % 4) : (beat-1);
+    const mel = ch.tones[idx % 4] + 12;
     this.voice(mel, t0, dur*.85, vol*.42, 'sine', 9000);
     this.voice(mel+12, t0, dur*.4, vol*.08, 'triangle', 9000);
-  }
+  },
+  cue(){ if(!this.ready()) return; const t0 = this.ctx.currentTime + .01;
+    this.voice(79, t0, .25, .22, 'triangle', 8000); this.voice(84, t0+.09, .35, .22, 'triangle', 8000); },
+  fanfare(){ if(!this.ready()) return; const t0 = this.ctx.currentTime + .02;
+    [60,64,67,72].forEach((m,i) => this.voice(m, t0 + i*.11, .5, .25, 'triangle', 6000));
+    [48,60,64,67,72,76].forEach(m => this.voice(m, t0 + .48, 1.6, .16, 'sawtooth', 3500));
+    this.kick(t0 + .48, .5); },
 };
 
 /* =====================================================================
    지휘 물리 엔진 — 카메라·터치 입력이 같은 엔진을 사용
-   좌표: 캔버스 CSS 픽셀, 속도 단위: (화면 짧은 변 길이)/초
    ===================================================================== */
 const Physics = {
-  hands:new Map(), primaryId:null, unit:400, sens:.5,
+  hands:new Map(), primaryId:null, unit:400, sens:.5, meter:4,
   lastBeatT:0, beatInBar:0, measure:0, intervals:[], bpm:0, amp:0, ampShown:0,
-  speed:0, prevIctus:null, beatsTotal:0, okCount:0, feedback:'', lastHit:null,
+  speed:0, prevIctus:null, beatsTotal:0, okCount:0, judged:0, feedback:'', lastHit:null,
   onBeat:null,
 
-  reset(){
-    this.hands.clear(); this.primaryId = null; this.lastBeatT = 0; this.beatInBar = 0; this.measure = 0;
-    this.intervals = []; this.bpm = 0; this.amp = 0; this.ampShown = 0; this.speed = 0;
-    this.prevIctus = null; this.beatsTotal = 0; this.okCount = 0; this.feedback = ''; this.lastHit = null;
-  },
+  reset(){ this.hands.clear(); this.primaryId = null; this.amp = 0; this.ampShown = 0; this.speed = 0; this.resetBeats(); },
   resetBeats(){
     this.lastBeatT = 0; this.beatInBar = 0; this.measure = 0; this.intervals = []; this.bpm = 0;
-    this.prevIctus = null; this.beatsTotal = 0; this.okCount = 0; this.feedback = ''; this.lastHit = null;
+    this.prevIctus = null; this.beatsTotal = 0; this.okCount = 0; this.judged = 0; this.feedback = ''; this.lastHit = null;
   },
   getHand(id){
     let h = this.hands.get(id);
-    if(!h){
-      h = { id, sx:null, sy:null, vx:0, vy:0, lastT:0, lastSeen:0, armed:false, peak:0, trail:[], hist:[] };
-      this.hands.set(id, h);
-    }
+    if(!h){ h = { id, sx:null, sy:null, vx:0, vy:0, lastT:0, lastSeen:0, armed:false, peak:0, trail:[], hist:[], touch:false }; this.hands.set(id, h); }
     return h;
   },
-  release(id){
-    const h = this.hands.get(id); if(!h) return;
-    h.sx = null; h.armed = false; h.peak = 0;
-  },
+  release(id){ const h = this.hands.get(id); if(!h) return; h.sx = null; h.armed = false; h.peak = 0; },
+  refractory(){ return lerp(330, 190, this.sens); },
   addSample(id, x, y, t, isTouch){
     const h = this.getHand(id);
     h.touch = !!isTouch;
@@ -473,10 +608,10 @@ const Physics = {
     }
     const dt = (t - h.lastT) / 1000;
     if(dt < .004) return;
-    const alpha = isTouch ? .7 : .55;               // 위치 스무딩
+    const alpha = isTouch ? .7 : .55;
     const nx = h.sx + (x - h.sx)*alpha, ny = h.sy + (y - h.sy)*alpha;
     const rvx = (nx - h.sx)/dt/this.unit, rvy = (ny - h.sy)/dt/this.unit;
-    const k = isTouch ? .45 : .55;                  // 속도 스무딩
+    const k = isTouch ? .45 : .55;
     h.vx = h.vx*(1-k) + rvx*k; h.vy = h.vy*(1-k) + rvy*k;
     h.sx = nx; h.sy = ny; h.lastT = t; h.lastSeen = t;
     h.trail.push({ x:nx, y:ny, t });
@@ -485,61 +620,62 @@ const Physics = {
   },
   /* 타점 판정: 아래로 충분히 빠르게 내려가던 손이 멈추거나 위로 방향을 바꾸는 변곡점 */
   detect(h, t){
-    // 민감도 높을수록 작은 동작도 인정 (터치·마우스는 동작 폭이 작아 기준을 낮춤)
     const minDown = lerp(1.25, .22, this.sens) * (h.touch ? .6 : 1);
-    const refractory = lerp(330, 190, this.sens);   // 연속 오검출 방지
     if(h.vy > minDown){ h.armed = true; h.peak = Math.max(h.peak, h.vy); }
     else if(h.armed && h.vy < minDown*.18){
       const pk = h.peak; h.armed = false; h.peak = 0;
-      if(t - this.lastBeatT >= refractory) this.triggerBeat(h.sx, h.sy, t, pk);
+      if(t - this.lastBeatT >= this.refractory()) this.triggerBeat(h.sx, h.sy, t, pk);
     }
   },
-  /* 터치 스냅(빠르게 내리다 손을 뗌) 처리 */
   snapRelease(id, t){
     const h = this.hands.get(id);
-    if(h && h.armed && id === this.primaryId && t - this.lastBeatT >= lerp(330,190,this.sens)){
-      this.triggerBeat(h.sx, h.sy, t, h.peak);
-    }
+    if(h && h.armed && id === this.primaryId && t - this.lastBeatT >= this.refractory()) this.triggerBeat(h.sx, h.sy, t, h.peak);
     this.release(id);
   },
   manualBeat(x, y, t){
-    if(t - this.lastBeatT < lerp(330,190,this.sens)) return;
+    if(t - this.lastBeatT < this.refractory()) return;
     this.amp = Math.max(this.amp, .35);
     this.triggerBeat(x, y, t, 1.2);
   },
   triggerBeat(x, y, t, peak){
     const interval = t - this.lastBeatT;
+    const meter = this.meter, G = METER_GUIDES[meter];
     if(!this.lastBeatT || interval > CONFIG.phraseResetMs){
       this.beatInBar = 1; this.measure = 1; this.intervals = []; this.prevIctus = null;
     } else {
       this.intervals.push(interval); if(this.intervals.length > 4) this.intervals.shift();
-      this.beatInBar = this.beatInBar % 4 + 1;
+      this.beatInBar = this.beatInBar % meter + 1;
       if(this.beatInBar === 1) this.measure++;
     }
     this.lastBeatT = t;
     if(this.intervals.length){
-      // 최근 간격에 가중치
       let sw = 0, s = 0; this.intervals.forEach((v,i) => { const w = i+1; s += v*w; sw += w; });
       this.bpm = clamp(60000/(s/sw), CONFIG.bpm.hardMin, CONFIG.bpm.hardMax);
     }
-    // 강약: 최근 움직임 폭(75%) + 내려찍는 속도(25%)
     const beatAmp = clamp(this.amp*.75 + clamp(peak/3.2, 0, 1)*.25, .03, 1);
 
-    // 4/4 도형 방향 판정 (참고용)
-    const beat = this.beatInBar, m = Guide.m;
+    const beat = this.beatInBar;
     let ok = null;
-    if(this.prevIctus){
-      const dx = (x - this.prevIctus.x)/this.unit*m, dy = (y - this.prevIctus.y)/this.unit;
-      ok = beat === 1 ? dy > .04 : beat === 2 ? dx < -.04 : beat === 3 ? dx > .04 : dy < -.02;
-      this.feedback = ok ? `✔ ${beat}박 '${BEAT_GUIDE[beat]}' 방향 정확!` : `↺ ${beat}박은 '${BEAT_GUIDE[beat]}' 방향으로 그려 보세요`;
-      if(ok) this.okCount++;
+    if(meter === 1){
+      const iv = this.intervals;
+      if(iv.length >= 2){
+        const a = iv[iv.length-1], b = iv[iv.length-2];
+        ok = Math.abs(a-b)/b < .3 && a > 350 && a < 2000;
+        this.feedback = ok ? '✔ 일정한 간격의 1박!' : '↺ 같은 간격을 유지해 보세요';
+      } else this.feedback = '♩ 좋아요! 같은 간격으로 계속 내려찍어요';
+    } else if(this.prevIctus){
+      const dx = (x - this.prevIctus.x)/this.unit*Guide.m, dy = (y - this.prevIctus.y)/this.unit;
+      ok = G.check(beat, dx, dy);
+      this.feedback = ok ? `✔ ${beat}박 '${G.labels[beat]}' 방향 정확!` : `↺ ${beat}박은 '${G.labels[beat]}' 방향으로 그려 보세요`;
     } else {
-      this.feedback = '♩ 1박 시작! 이어서 안 → 바깥 → 위';
+      this.feedback = `♩ 1박 시작! 이어서 ${G.flow.split(' → ').slice(1).join(' → ')}`;
     }
+    if(ok !== null){ this.judged++; if(ok) this.okCount++; }
     this.prevIctus = { x, y };
     this.beatsTotal++;
     this.lastHit = { beat, t, x, y, amp:beatAmp, ok };
-    if(this.onBeat) this.onBeat({ beat, measure:this.measure, amp:beatAmp, bpm:this.bpm, x, y, ok, t });
+    if(this.onBeat) this.onBeat({ beat, measure:this.measure, amp:beatAmp, bpm:this.bpm, bpmReady:this.intervals.length > 0,
+                                   x, y, ok, t, interval, meter });
   },
   tick(t){
     for(const h of this.hands.values()){
@@ -558,18 +694,291 @@ const Physics = {
     this.ampShown += (this.amp - this.ampShown) * .25;
     this.speed += (sp - this.speed) * .2;
   },
-  /* 화면 표시용 BPM: 타점 간격 기준, 타점이 없으면 손 속도 기반 추정 */
   displayBpm(t){
     const live = this.lastBeatT && t - this.lastBeatT < 3000 && this.intervals.length;
     if(live) return { bpm:this.bpm, src:'타점 간격 기준' };
     if(this.speed > .15) return { bpm:clamp(50 + this.speed*70, CONFIG.bpm.gaugeMin, CONFIG.bpm.gaugeMax), src:'손 속도 추정' };
     return { bpm:0, src:'대기' };
   },
-  isVisible(id, t){ const h = this.hands.get(id); return !!(h && h.sx !== null && t - h.lastSeen < 400); }
+  isVisible(id, t){ const h = this.hands.get(id); return !!(h && h.sx !== null && t - h.lastSeen < 400); },
+  primarySpeed(t){
+    const h = this.primaryId ? this.hands.get(this.primaryId) : null;
+    if(!h || h.sx === null || t - h.lastSeen > 400) return 0;
+    return Math.hypot(h.vx, h.vy);
+  }
 };
 
 /* =====================================================================
-   카메라 + MediaPipe Hand Landmarker (필요할 때만 불러옴)
+   미션 판정 — 카메라·터치 모두 Physics의 타점 이벤트와 손 위치를 사용
+   ===================================================================== */
+const Keys = { space:false };
+/* 왼손 신호: 카메라=왼손 검지가 신호 라인 위 / 터치=두 번째 손가락이 라인 위 / PC 마우스=스페이스바 */
+function leftRaised(){
+  const line = Stage.H * .4;
+  if(Cam.active){
+    const h = Physics.hands.get('L');
+    return Physics.primaryId === 'R' && Physics.isVisible('L', performance.now()) && h.sy < line;
+  }
+  if(Touch.enabled){
+    if(Keys.space) return true;
+    for(const p of Touch.pointers.values()) if(p.id !== 'T1' && p.ly < line) return true;
+  }
+  return false;
+}
+/* 페르마타 공통: 손이 멈춘 시간 누적 → 다음 타점에서 성공 판정 */
+function stillAccumulate(s, t, dt){
+  if(!Physics.lastBeatT || s.run < 3) { s.still = 0; return; }
+  if(Physics.primarySpeed(t) < .18) s.still += dt; else if(s.still < 400) s.still = 0;
+}
+function fermataOnBeat(s, ev, minMs){
+  let hit = false;
+  if(s.run >= 3 && s.still >= minMs){ hit = true; s.run = 0; s.flash = ev.t; toast('𝄐 페르마타 성공! 오케스트라가 숨을 함께 쉬었어요', 1800); }
+  s.run++; s.still = 0;
+  return hit;
+}
+function tempoOnBeat(s, ev, slow, fast){
+  if(!ev.bpmReady) return;
+  s.slow = ev.bpm <= slow ? s.slow + 1 : 0;
+  s.fast = ev.bpm >= fast ? s.fast + 1 : 0;
+  s.slowBest = Math.max(s.slowBest || 0, s.slow); s.fastBest = Math.max(s.fastBest || 0, s.fast);
+}
+
+const MISSIONS = {
+  steady:{
+    init:()=>({ n:0 }),
+    onBeat(s, ev){ if(ev.ok === true) s.n++; },
+    items:(s, st)=>[{ label:'같은 간격의 1박 타점', cur:s.n, max:st.target }],
+    note:()=>'아래로 내려찍고 튕겨 올리기를 일정한 간격으로 반복해요',
+  },
+  pattern:{
+    init:()=>({ n:0, streak:0, best:0 }),
+    onBeat(s, ev){ if(ev.ok === true){ s.n++; s.streak++; s.best = Math.max(s.best, s.streak); } else if(ev.ok === false) s.streak = 0; },
+    items:(s, st)=>[{ label:`${st.meter}박 도형대로 정확한 타점`, cur:s.n, max:st.target }],
+    note:(s, st)=>`도형: ${METER_GUIDES[st.meter].flow} · 연속 정확 ${s.streak}회 (최고 ${s.best})`,
+  },
+  dynamics:{
+    init:()=>({ soft:0, loud:0 }),
+    onBeat(s, ev){
+      if(ev.amp <= CONFIG.softAmp){ s.soft++; if(s.soft === 1) toast('🤫 pp~p 여린 타점 성공!', 1400); }
+      if(ev.amp >= CONFIG.loudAmp){ s.loud++; if(s.loud === 1) toast('💥 f~ff 센 타점 성공!', 1400); }
+    },
+    items:(s, st)=>[{ label:'여리게 (pp~p) · 작은 움직임 타점', cur:s.soft, max:st.target },
+                    { label:'세게 (f~ff) · 큰 움직임 타점', cur:s.loud, max:st.target }],
+    note:()=>'작게 지휘하면 여리게, 팔을 크게 쓰면 세게! 강약 게이지를 확인하세요',
+  },
+  tempo:{
+    init:()=>({ slow:0, fast:0, slowDone:false, fastDone:false }),
+    onBeat(s, ev, st){
+      tempoOnBeat(s, ev, st.slowBpm, st.fastBpm);
+      if(!s.slowDone && s.slow >= st.target){ s.slowDone = true; toast('🐢 느린 템포 구간 성공!', 1500); }
+      if(!s.fastDone && s.fast >= st.target){ s.fastDone = true; toast('🐇 빠른 템포 구간 성공!', 1500); }
+    },
+    items:(s, st)=>[{ label:`느리게 (${st.slowBpm} BPM 이하) 연속 타점`, cur:s.slowDone ? st.target : s.slow, max:st.target },
+                    { label:`빠르게 (${st.fastBpm} BPM 이상) 연속 타점`, cur:s.fastDone ? st.target : s.fast, max:st.target }],
+    note:(s, st)=>!s.slowDone ? 'Adagio처럼 천천히, 타점 간격을 넉넉하게!' : !s.fastDone ? 'Allegro처럼 빠르게, 타점 간격을 짧게!' : '두 구간 모두 성공!',
+  },
+  leftHand:{
+    init:()=>({ n:0, raised:false, flash:0, miss:0 }),
+    onTick(s, t){
+      const up = leftRaised();
+      if(up && !s.raised){
+        if(Physics.lastBeatT && t - Physics.lastBeatT < 2000){ s.n++; s.flash = t; Sound.cue(); toast('🙌 왼손 강조 신호 성공!', 1300); }
+        else s.miss = t;
+      }
+      s.raised = up;
+    },
+    items:(s, st)=>[{ label:'오른손 박자 중 왼손 들어 올리기', cur:s.n, max:st.target }],
+    note:(s, st, t)=> (t - s.miss < 1800) ? '먼저 오른손으로 박자를 젓는 중이어야 해요!'
+      : Cam.active ? '오른손은 박자, 왼손은 점선 위로 쭉 들어 올리기'
+      : '터치: 한 손가락은 박자, 두 번째 손가락을 점선 위에 · PC: 스페이스바',
+    drawFront(s, t){
+      const { W, H } = Stage, y = H*.4, glow = t - s.flash < 700;
+      ctx.save(); ctx.setLineDash([10, 8]); ctx.lineWidth = glow ? 4 : 2;
+      ctx.strokeStyle = glow ? 'rgba(95,212,255,.95)' : 'rgba(95,212,255,.45)';
+      ctx.beginPath(); ctx.moveTo(14, y); ctx.lineTo(W-14, y); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(95,212,255,.85)'; ctx.font = `700 ${clamp(W*.026,11,15)}px system-ui`; ctx.textAlign = 'left';
+      ctx.fillText('↑ 왼손 신호 라인', 16, y - 8);
+      if(glow){ ctx.globalAlpha = 1 - (t - s.flash)/700; ctx.font = `900 ${clamp(W*.06,20,40)}px system-ui`; ctx.textAlign = 'center';
+        ctx.fillText('왼손 강조!', W/2, y - 20); }
+      ctx.restore();
+    }
+  },
+  cue:{
+    init:()=>({ n:0, side:null, since:0, wait:performance.now() + 800, last:null, flash:null }),
+    onTick(s, t, dt, st){
+      if(!s.side && t >= s.wait){
+        s.side = !s.last ? (Math.random() < .5 ? 'left' : 'right') : (Math.random() < .7 ? (s.last === 'left' ? 'right' : 'left') : s.last);
+        s.since = t; Sound.cue();
+      }
+      if(!s.side || t - s.since < 250) return;
+      for(const h of Physics.hands.values()){
+        if(!(h.sx !== null && t - h.lastSeen < 400)) continue;
+        const zone = h.sx < Stage.W*.22 ? 'left' : h.sx > Stage.W*.78 ? 'right' : null;
+        if(zone === s.side){
+          s.n++; s.flash = { t, side:s.side }; s.last = s.side; s.side = null; s.wait = t + 1300;
+          toast(`🎯 ${STAGE_CONFIG.sections[zone]} 큐 사인 성공!`, 1300); Sound.playBeat({ beat:1, measure:s.n, amp:.7, bpm:90, meter:4 });
+          break;
+        }
+      }
+    },
+    items:(s, st)=>[{ label:'큐 사인 성공', cur:s.n, max:st.target }],
+    note:(s)=> s.side ? `지금! ${s.side === 'left' ? '← ' + STAGE_CONFIG.sections.left + '(왼쪽)' : STAGE_CONFIG.sections.right + '(오른쪽) →'} 구역으로 손을 보내세요` : '다음 큐 사인을 기다리세요…',
+    drawBack(s, t){
+      const { W, H } = Stage, zw = W*.22;
+      const drawZone = (side, strong, label, col) => {
+        const x = side === 'left' ? 0 : W - zw;
+        const g = ctx.createLinearGradient(side === 'left' ? 0 : W, 0, side === 'left' ? zw : W - zw, 0);
+        const a = strong ? .28 + .14*Math.sin(t/160) : .06;
+        g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`);
+        ctx.fillStyle = g; ctx.fillRect(x, 0, zw, H);
+        ctx.save(); ctx.fillStyle = `rgba(${col},${strong ? .95 : .35})`; ctx.textAlign = 'center';
+        ctx.font = `800 ${clamp(W*.03,12,18)}px system-ui`;
+        ctx.fillText(label, side === 'left' ? zw/2 : W - zw/2, H*.3);
+        if(strong){ ctx.font = `900 ${clamp(W*.05,18,34)}px system-ui`; ctx.fillText('CUE!', side === 'left' ? zw/2 : W - zw/2, H*.3 + clamp(W*.055,22,40)); }
+        ctx.restore();
+      };
+      drawZone('left',  s.side === 'left',  STAGE_CONFIG.sections.left,  '95,212,255');
+      drawZone('right', s.side === 'right', STAGE_CONFIG.sections.right, '255,111,168');
+      if(s.flash && t - s.flash.t < 600){
+        ctx.fillStyle = `rgba(110,231,168,${.35*(1-(t-s.flash.t)/600)})`;
+        ctx.fillRect(s.flash.side === 'left' ? 0 : W - zw, 0, zw, H);
+      }
+    }
+  },
+  fermata:{
+    init:()=>({ accent:0, ferm:0, still:0, run:0, flash:0 }),
+    onBeat(s, ev, st){
+      if(ev.amp >= CONFIG.loudAmp){ s.accent++; }
+      if(fermataOnBeat(s, ev, st.fermataMs)) s.ferm++;
+    },
+    onTick(s, t, dt){ stillAccumulate(s, t, dt); },
+    items:(s, st)=>[{ label:'강조 타점 (f 이상)', cur:s.accent, max:st.target },
+                    { label:`페르마타 (${st.fermataMs/1000}초 멈춤 후 다시 시작)`, cur:s.ferm, max:st.fermataTarget }],
+    note:(s, st)=> s.run >= 3 && s.still > 300 ? (s.still >= st.fermataMs ? '𝄐 충분해요! 이제 다시 내려찍어 시작!' : `𝄐 멈춤 유지 ${(s.still/1000).toFixed(1)}초 / ${st.fermataMs/1000}초`)
+      : s.run < 3 ? `페르마타 전에 박자를 ${3 - s.run}번 더 저어 주세요` : '크게 강조하거나, 손을 멈춰 페르마타!',
+    drawFront(s, t, st){ drawFermata(s, t, st.fermataMs); }
+  },
+  final:{
+    phases:[
+      { name:'① 4/4 기본 박자', items:s=>[{ label:'4박 도형대로 정확한 타점', cur:s.ok, max:8 }] },
+      { name:'② 셈여림 대비', items:s=>[{ label:'여리게 (pp~p)', cur:s.soft, max:2 }, { label:'세게 (f~ff)', cur:s.loud, max:2 }] },
+      { name:'③ 템포 변화', items:s=>[{ label:'느리게 (80 BPM 이하) 연속', cur:s.slowDone ? 3 : s.slow, max:3 }, { label:'빠르게 (120 BPM 이상) 연속', cur:s.fastDone ? 3 : s.fast, max:3 }] },
+      { name:'④ 페르마타와 마무리', items:s=>[{ label:'1.5초 멈춘 뒤 다시 시작', cur:s.ferm, max:1 }] },
+    ],
+    init:()=>({ phase:0, ok:0, soft:0, loud:0, slow:0, fast:0, slowDone:false, fastDone:false, ferm:0, still:0, run:0, flash:0 }),
+    onBeat(s, ev){
+      if(s.phase === 0 && ev.ok === true) s.ok++;
+      if(s.phase === 1){ if(ev.amp <= CONFIG.softAmp) s.soft++; if(ev.amp >= CONFIG.loudAmp) s.loud++; }
+      if(s.phase === 2){ tempoOnBeat(s, ev, 80, 120); if(s.slow >= 3) s.slowDone = true; if(s.fast >= 3) s.fastDone = true; }
+      const f = fermataOnBeat(s, ev, 1500);
+      if(s.phase === 3 && f) s.ferm++;
+      this.advance(s);
+    },
+    onTick(s, t, dt){ stillAccumulate(s, t, dt); },
+    advance(s){
+      const done = it => it.every(i => i.cur >= i.max);
+      while(s.phase < 4 && done(this.phases[s.phase].items(s))){
+        s.phase++;
+        if(s.phase < 4){ toast(`✨ 구간 통과! 다음: ${this.phases[s.phase].name}`, 2000); Sound.cue(); }
+      }
+    },
+    progress(s){
+      if(s.phase >= 4) return 1;
+      const it = this.phases[s.phase].items(s);
+      const frac = it.reduce((a, i) => a + Math.min(i.cur/i.max, 1), 0) / it.length;
+      return (s.phase + frac) / 4;
+    },
+    items(s){ return this.phases.map((p, i) => {
+      if(i < s.phase) return { label:p.name, cur:1, max:1, text:'통과' };
+      if(i > s.phase) return { label:p.name, cur:0, max:1, text:'대기' };
+      const it = p.items(s);
+      return { label:p.name + ' — ' + it.map(x => `${x.label} ${Math.min(x.cur,x.max)}/${x.max}`).join(', '), cur:0, max:1, text:'진행 중' };
+    }); },
+    note:(s)=> s.phase === 0 ? '4박 도형(아래→안→바깥→위)을 정확하게!' : s.phase === 1 ? '작게 2번, 크게 2번 표현해 보세요'
+      : s.phase === 2 ? '느리게 → 빠르게, 템포를 확 바꿔 보세요'
+      : s.phase === 3 ? (s.run < 3 ? '박자를 조금 더 저은 뒤 손을 멈춰 페르마타!' : s.still > 300 ? `𝄐 멈춤 ${(s.still/1000).toFixed(1)}초 / 1.5초` : '마지막! 손을 멈춰 1.5초 늘인 뒤 다시 타점') : '완주!',
+    drawFront(s, t){ if(s.phase === 3 || t - s.flash < 900) drawFermata(s, t, 1500); }
+  },
+};
+function drawFermata(s, t, minMs){
+  const { W, H } = Stage;
+  const show = (s.run >= 3 && s.still > 300) || t - s.flash < 900;
+  if(!show) return;
+  const k = t - s.flash < 900 ? 1 : clamp(s.still/minMs, 0, 1);
+  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const size = clamp(Math.min(W,H)*.14, 36, 90);
+  ctx.globalAlpha = .25 + .75*k; ctx.fillStyle = k >= 1 ? '#6ee7a8' : '#fff';
+  ctx.font = `${size}px serif`; ctx.fillText('𝄐', W - size*.8, size*.9);
+  ctx.beginPath(); ctx.arc(W - size*.8, size*.9, size*.62, -Math.PI/2, -Math.PI/2 + Math.PI*2*k);
+  ctx.strokeStyle = k >= 1 ? '#6ee7a8' : '#f5c451'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.restore();
+}
+
+/* 세션 기록 (결과 화면용) */
+const Session = {
+  reset(t){ this.startT = t; this.beats = 0; this.judged = 0; this.ok = 0; this.bpmSum = 0; this.bpmN = 0; this.maxAmp = 0; },
+  onBeat(ev){
+    this.beats++;
+    if(ev.ok !== null){ this.judged++; if(ev.ok) this.ok++; }
+    if(ev.bpmReady){ this.bpmSum += ev.bpm; this.bpmN++; }
+    this.maxAmp = Math.max(this.maxAmp, ev.amp);
+  },
+  avgBpm(){ return this.bpmN ? this.bpmSum/this.bpmN : 0; },
+  accuracy(){ return this.judged ? this.ok/this.judged : 0; },
+};
+
+const Mission = {
+  stage:null, def:null, s:null, cleared:false, clearT:0, paused:false, lastT:0, resultTimer:null,
+  start(stage){
+    this.stage = stage; this.def = MISSIONS[stage.mission]; this.s = this.def.init(stage);
+    this.cleared = false; this.clearT = 0; this.paused = false; this.lastT = performance.now();
+    clearTimeout(this.resultTimer);
+    Session.reset(performance.now());
+  },
+  onBeat(ev){
+    if(!this.def || this.paused) return;
+    Session.onBeat(ev);
+    if(this.def.onBeat) this.def.onBeat(this.s, ev, this.stage);
+    this.check(ev.t);
+  },
+  tick(t){
+    const dt = t - this.lastT; this.lastT = t;
+    if(!this.def || this.paused) return;
+    if(this.def.onTick) this.def.onTick(this.s, t, dt, this.stage);
+    this.check(t);
+  },
+  items(){ return this.def ? this.def.items(this.s, this.stage) : []; },
+  progress(){
+    if(!this.def) return 0;
+    if(this.def.progress) return clamp(this.def.progress(this.s, this.stage), 0, 1);
+    const it = this.items();
+    return it.length ? it.reduce((a, i) => a + Math.min(i.cur/i.max, 1), 0) / it.length : 0;
+  },
+  note(t){ return this.def && this.def.note ? this.def.note(this.s, this.stage, t) : ''; },
+  check(t){
+    if(this.cleared || this.progress() < 1) return;
+    this.cleared = true; this.clearT = t; this.paused = true;
+    clearedStages[this.stage.no] = true; saveCleared(); markCleared();
+    Sound.fanfare(); toast(`🎉 MISSION CLEAR! STAGE ${this.stage.no}`, 1800);
+    this.resultTimer = setTimeout(() => showResult(), 1700);
+  },
+  drawBack(t){ if(this.def && this.def.drawBack && !this.cleared) this.def.drawBack(this.s, t, this.stage); },
+  drawFront(t){
+    if(this.def && this.def.drawFront && !this.cleared) this.def.drawFront(this.s, t, this.stage);
+    if(this.cleared && t - this.clearT < 1800){
+      const { W, H } = Stage, k = (t - this.clearT)/1800;
+      ctx.save(); ctx.fillStyle = `rgba(10,8,22,${.45*(1-k)})`; ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = 1 - Math.max(0, k - .6)/.4; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = `900 ${clamp(W*.09,28,72)}px system-ui`; ctx.fillStyle = '#f5c451';
+      ctx.shadowColor = 'rgba(245,196,81,.9)'; ctx.shadowBlur = 30;
+      ctx.fillText('MISSION CLEAR!', W/2, H*.45 - (1-Math.min(1,k*4))*20);
+      ctx.restore();
+    }
+  }
+};
+
+/* =====================================================================
+   카메라 + MediaPipe Hand Landmarker
    ===================================================================== */
 const video = $('#video');
 const Cam = {
@@ -629,11 +1038,10 @@ const Cam = {
     const found = [];
     res.landmarks.forEach((lms, i) => {
       const label = res.handedness && res.handedness[i] && res.handedness[i][0] ? res.handedness[i][0].categoryName : 'Right';
-      // 실제 기기 테스트 결과: Tasks Vision 라벨이 사용자 기준 손과 그대로 일치 (Right = 오른손)
       let id = label === 'Left' ? 'L' : 'R';
       if(found.some(f => f.id === id)) id = id === 'R' ? 'L' : 'R';
       const tip = lms[8];
-      found.push({ id, x: W - (tip.x*dw + ox), y: tip.y*dh + oy });   // 거울 모드 좌표
+      found.push({ id, x: W - (tip.x*dw + ox), y: tip.y*dh + oy });
     });
     this.lastHandT = now;
     const ids = found.map(f => f.id);
@@ -659,7 +1067,7 @@ canvas.addEventListener('pointerdown', e => {
   try { canvas.setPointerCapture(e.pointerId); } catch(_){}
   const p = Touch.pos(e), now = performance.now(), id = Touch.slotFor();
   Touch.pointers.set(e.pointerId, { id, x0:p.x, y0:p.y, t0:now, moved:0, lx:p.x, ly:p.y });
-  if(id === 'T1' || !Physics.primaryId || !Physics.primaryId.startsWith('T')) Physics.primaryId = id === 'T1' ? 'T1' : (Physics.primaryId || id);
+  Physics.primaryId = 'T1';
   Physics.addSample(id, p.x, p.y, now, true);
 });
 canvas.addEventListener('pointermove', e => {
@@ -678,9 +1086,9 @@ function endPointer(e){
   if(!ptr) return;
   const now = performance.now();
   if(now - ptr.t0 < 250 && ptr.moved < 14 && ptr.id === Physics.primaryId){
-    Physics.release(ptr.id); Physics.manualBeat(ptr.lx, ptr.ly, now);   // 톡 치기 = 타점
+    Physics.release(ptr.id); Physics.manualBeat(ptr.lx, ptr.ly, now);
   } else {
-    Physics.snapRelease(ptr.id, now);                                   // 내려찍고 떼기(스냅)
+    Physics.snapRelease(ptr.id, now);
   }
   Touch.pointers.delete(e.pointerId);
 }
@@ -701,14 +1109,9 @@ function resizeStage(){
 new ResizeObserver(resizeStage).observe($('#stage-wrap'));
 
 function guideGeometry(){
-  const { W, H } = Stage, r = Math.min(W, H)*.27, cx = W/2, cy = H*.5;
-  const m = Guide.m;   // 1: 2박 왼쪽·3박 오른쪽 / -1: 2박 오른쪽·3박 왼쪽
-  return { r, cx, cy, m, pts:{
-    1:{ x:cx,          y:cy + r*.95 },
-    2:{ x:cx - m*r*.9, y:cy + r*.3 },
-    3:{ x:cx + m*r*.95,y:cy + r*.25 },
-    4:{ x:cx + m*r*.1, y:cy - r*.9 },
-  }};
+  const { W, H } = Stage, r = Math.min(W, H)*.27, cx = W/2, cy = H*.46, m = Guide.m;
+  const G = METER_GUIDES[Physics.meter];
+  return { r, cx, cy, m, G, pts:G.pts(cx, cy, r, m) };
 }
 function drawBackground(t){
   const { W, H } = Stage;
@@ -716,33 +1119,50 @@ function drawBackground(t){
     const vw = video.videoWidth, vh = video.videoHeight, sc = Math.max(W/vw, H/vh);
     const dw = vw*sc, dh = vh*sc, ox = (W-dw)/2, oy = (H-dh)/2;
     Cam.map = { ox, oy, dw, dh };
-    ctx.save(); ctx.translate(W, 0); ctx.scale(-1, 1);       // 거울 모드
+    ctx.save(); ctx.translate(W, 0); ctx.scale(-1, 1);
     ctx.drawImage(video, ox, oy, dw, dh); ctx.restore();
     ctx.fillStyle = 'rgba(12,9,28,.38)'; ctx.fillRect(0, 0, W, H);
   } else {
     const g = ctx.createRadialGradient(W/2, H*1.1, 10, W/2, H*.6, Math.max(W,H));
     g.addColorStop(0, '#3b2a6b'); g.addColorStop(.55, '#17122f'); g.addColorStop(1, '#0a0816');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = 'rgba(255,255,255,.05)'; ctx.lineWidth = 1;   // 오선 장식
+    ctx.strokeStyle = 'rgba(255,255,255,.05)'; ctx.lineWidth = 1;
     for(let i=0;i<5;i++){ const y = H*.18 + i*12; ctx.beginPath(); ctx.moveTo(20,y); ctx.lineTo(W-20,y); ctx.stroke(); }
   }
+  // 홀 이름·스폰서 (무대 설정)
+  ctx.save(); ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillStyle = 'rgba(255,255,255,.38)';
+  ctx.font = `600 ${clamp(W*.022,10,13)}px system-ui`;
+  let ty = 10;
+  if(STAGE_CONFIG.showHallOnStage){ ctx.fillText(STAGE_CONFIG.hallName, W - 12, ty); ty += 16; }
+  if(STAGE_CONFIG.sponsor.enabled && STAGE_CONFIG.sponsor.showOnStage && STAGE_CONFIG.sponsor.name)
+    ctx.fillText(`${STAGE_CONFIG.sponsor.label} ${STAGE_CONFIG.sponsor.name}`, W - 12, ty);
+  ctx.restore();
 }
 function drawGuide(t){
-  const G = guideGeometry(), { r, cx, cy, m, pts } = G;
+  const { r, cx, cy, G, pts } = guideGeometry(), n = Physics.meter;
   ctx.save();
   ctx.setLineDash([8, 8]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.28)';
   ctx.beginPath();
-  ctx.moveTo(pts[4].x, pts[4].y);
-  ctx.quadraticCurveTo(cx + m*r*.05, cy, pts[1].x, pts[1].y);
-  ctx.quadraticCurveTo(cx - m*r*.25, cy + r*.25, pts[2].x, pts[2].y);
-  ctx.quadraticCurveTo(cx, cy + r*.7, pts[3].x, pts[3].y);
-  ctx.quadraticCurveTo(cx + m*r*.75, cy - r*.55, pts[4].x, pts[4].y);
+  if(n === 1){
+    ctx.moveTo(cx, cy - r*.8); ctx.lineTo(pts[1].x, pts[1].y);
+  } else {
+    ctx.moveTo(pts[n].x, pts[n].y);
+    for(let b=1;b<=n;b++){
+      const a = b === 1 ? pts[n] : pts[b-1], p = pts[b];
+      const ctrl = b === 1 ? { x:(a.x+p.x)/2, y:(a.y+p.y)/2 } : { x:(a.x+p.x)/2, y:Math.max(a.y, p.y) + r*.28 };
+      ctx.quadraticCurveTo(ctrl.x, ctrl.y, p.x, p.y);
+    }
+  }
   ctx.stroke(); ctx.setLineDash([]);
+  if(n === 1){ // 아래 방향 화살표
+    ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.beginPath();
+    const ay = cy + r*.35; ctx.moveTo(cx - 10, ay - 12); ctx.lineTo(cx + 10, ay - 12); ctx.lineTo(cx, ay + 4); ctx.fill();
+  }
   const live = Physics.lastBeatT && t - Physics.lastBeatT < CONFIG.phraseResetMs;
-  const next = live ? Physics.beatInBar % 4 + 1 : 1;
+  const next = live ? Physics.beatInBar % n + 1 : 1;
   const hit = Physics.lastHit && t - Physics.lastHit.t < 450 ? Physics.lastHit.beat : 0;
   const rad = clamp(r*.12, 14, 26);
-  for(let b=1;b<=4;b++){
+  for(let b=1;b<=n;b++){
     const p = pts[b];
     if(b === next){
       const pulse = (Math.sin(t/180)+1)/2;
@@ -756,8 +1176,8 @@ function drawGuide(t){
     ctx.font = `800 ${rad*.95}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(b, p.x, p.y + 1);
     ctx.font = `600 ${clamp(rad*.6,11,14)}px system-ui`; ctx.fillStyle = 'rgba(255,255,255,.75)';
-    const ly = b === 4 ? p.y - rad - 10 : p.y + rad + 12;
-    ctx.fillText(BEAT_GUIDE[b], p.x, ly);
+    const top = G.labels[b] === '위';
+    ctx.fillText(G.labels[b], p.x, top ? p.y - rad - 10 : p.y + rad + 12);
   }
   ctx.restore();
 }
@@ -793,7 +1213,7 @@ function drawTrails(t){
 function drawRipples(t){
   Stage.ripples = Stage.ripples.filter(rp => t - rp.t0 < 800);
   for(const rp of Stage.ripples){
-    const k = (t - rp.t0)/800, ease = 1 - Math.pow(1-k, 3);
+    const k = clamp((t - rp.t0)/800, 0, 1), ease = 1 - Math.pow(1-k, 3);
     for(let j=0;j<2;j++){
       const rr = (20 + ease*(70 + rp.amp*110)) * (1 - j*.35);
       ctx.beginPath(); ctx.arc(rp.x, rp.y, rr, 0, Math.PI*2);
@@ -815,30 +1235,45 @@ function drawRipples(t){
   }
 }
 function draw(t){
-  const { dpr } = Stage;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.setTransform(Stage.dpr, 0, 0, Stage.dpr, 0, 0);
   drawBackground(t);
+  Mission.drawBack(t);
   drawGuide(t);
   drawTrails(t);
   drawRipples(t);
+  Mission.drawFront(t);
 }
 
 Physics.onBeat = ev => {
   Sound.playBeat(ev);
   Stage.ripples.push({ x:ev.x, y:ev.y, t0:ev.t, amp:ev.amp, color: ev.beat === 1 ? '#f5c451' : '#5fd4ff' });
   Stage.flash = { beat:ev.beat, t:ev.t, dyn:dynOf(ev.amp).mark };
+  Mission.onBeat(ev);
 };
 
 /* =====================================================================
-   패널 UI 갱신 (10Hz — 모바일 성능 고려)
+   패널 UI 갱신 (10Hz)
    ===================================================================== */
 const ui = {
   bpmVal:$('#bpm-val'), bpmTerm:$('#bpm-term'), bpmBar:$('#bpm-bar'), bpmSrc:$('#bpm-src'),
   ampVal:$('#amp-val'), ampTerm:$('#amp-term'), ampBar:$('#amp-bar'), dynScale:[...document.querySelectorAll('#dyn-scale b')],
-  dots:[...document.querySelectorAll('#beat-dots .bd')], fb:$('#beat-fb'), stats:$('#beat-stats'), measure:$('#measure-no'),
-  track:$('#track-status')
+  dots:[], fb:$('#beat-fb'), stats:$('#beat-stats'), measure:$('#measure-no'), track:$('#track-status'),
+  mBar:$('#mission-bar'), mPct:$('#mission-pct'), mItems:$('#mission-items'), mNote:$('#mission-note'), lastItemsHTML:''
 };
 function setStatus(msg){ $('#status-chip').textContent = msg; }
+function renderBeatDots(meter){
+  const box = $('#beat-dots'), G = METER_GUIDES[meter];
+  box.style.gridTemplateColumns = `repeat(${meter},1fr)`;
+  box.innerHTML = Object.keys(G.labels).map(b => `<div class="bd"><b>${b}</b><span>${G.labels[b]}</span></div>`).join('');
+  ui.dots = [...box.querySelectorAll('.bd')];
+}
+function itemsHTML(items){
+  return items.map(i => {
+    const done = i.cur >= i.max;
+    const txt = i.text || `${Math.min(i.cur, i.max)} / ${i.max}`;
+    return `<li class="${done ? 'done' : ''}"><span>${done ? '✅' : '▫️'} ${i.label}</span><b>${txt}</b></li>`;
+  }).join('');
+}
 function updateUI(t){
   const { bpm, src } = Physics.displayBpm(t);
   if(bpm){
@@ -856,14 +1291,24 @@ function updateUI(t){
   ui.ampBar.style.width = (a*100) + '%';
   ui.dynScale.forEach(b => b.classList.toggle('on', b.textContent === d.mark));
 
+  const n = Physics.meter;
   const live = Physics.lastBeatT && t - Physics.lastBeatT < CONFIG.phraseResetMs;
-  const next = live ? Physics.beatInBar % 4 + 1 : 1;
+  const next = live ? Physics.beatInBar % n + 1 : 1;
   const hit = Physics.lastHit && t - Physics.lastHit.t < 300 ? Physics.lastHit.beat : 0;
   ui.dots.forEach((el, i) => { el.classList.toggle('hit', hit === i+1); el.classList.toggle('next', next === i+1 && !hit); });
-  ui.measure.textContent = Physics.measure ? `${Physics.measure}마디` : '마디 -';
+  ui.measure.textContent = Physics.measure ? `${Physics.measure}${n === 1 ? '번째' : '마디'}` : '마디 -';
   if(Physics.feedback) ui.fb.textContent = Physics.feedback;
-  const judged = Math.max(0, Physics.beatsTotal - 1);
-  ui.stats.textContent = `타점 ${Physics.beatsTotal}회` + (judged ? ` · 도형 정확도 ${Math.round(Physics.okCount/judged*100)}%` : '');
+  ui.stats.textContent = `타점 ${Physics.beatsTotal}회` + (Physics.judged ? ` · 정확도 ${Math.round(Physics.okCount/Physics.judged*100)}%` : '');
+
+  // 미션 진행
+  if(Mission.def){
+    const p = Mission.progress();
+    ui.mBar.style.width = (p*100) + '%';
+    ui.mPct.textContent = Math.round(p*100) + '%';
+    const html = itemsHTML(Mission.items());
+    if(html !== ui.lastItemsHTML){ ui.mItems.innerHTML = html; ui.lastItemsHTML = html; }
+    ui.mNote.textContent = Mission.cleared ? '🎉 미션 클리어! 결과를 확인해 보세요' : Mission.note(t);
+  }
 
   // 입력 상태
   if(Cam.active){
@@ -877,12 +1322,59 @@ function updateUI(t){
     }
   } else if(Touch.enabled){
     ui.track.textContent = `터치/마우스 모드 · 손가락 ${Touch.pointers.size}개`;
-    setStatus('✋ 터치/마우스 지휘 모드 · 드래그로 궤적, 아래로 튕기거나 톡 치면 타점');
+    setStatus('✋ 터치/마우스 지휘 · 드래그로 궤적, 아래로 튕기거나 톡 치면 타점');
   } else {
     ui.track.textContent = '입력 꺼짐';
     if(currentStage) setStatus('카메라를 켜거나 터치/마우스 모드를 켜 주세요');
   }
 }
+
+/* =====================================================================
+   결과 화면
+   ===================================================================== */
+function gradeOf(score){ return score >= 90 ? 'S' : score >= 75 ? 'A' : score >= 55 ? 'B' : 'C'; }
+function makeComment(st, cleared, acc, avgBpm, maxAmp, beats){
+  if(beats < 4) return '타점이 거의 없었어요. 손을 아래로 힘 있게 내려찍었다가 튕겨 올려 보세요.';
+  if(cleared && acc >= .8) return '박자 도형이 정확하고 안정적이에요! 오케스트라가 믿고 따라올 수 있는 지휘였어요.';
+  if(st.mission === 'dynamics' && maxAmp < CONFIG.loudAmp) return '움직임이 작아요. f(세게)를 표현할 땐 어깨부터 팔을 크게 써 보세요.';
+  if(st.mission === 'cue' && !cleared) return '큐 사인이 뜨면 해당 파트 쪽으로 손을 확실하게 뻗어 신호를 주세요.';
+  if(st.mission === 'leftHand' && !cleared) return '오른손 박자를 멈추지 말고, 왼손만 따로 들어 올리는 연습을 해 보세요.';
+  if(st.mission === 'fermata' && !cleared) return '페르마타는 손을 완전히 멈춰 소리를 늘인 뒤, 다시 내려찍어 시작해요.';
+  if(avgBpm > 140) return '템포가 꽤 빨라요. 숨을 고르고 조금 더 여유 있게 지휘해 보세요.';
+  if(avgBpm && avgBpm < 62 && st.mission !== 'tempo') return '템포가 느려 음악이 늘어질 수 있어요. 타점 간격을 조금 줄여 보세요.';
+  if(st.meter > 1 && acc < .5) return `도형 방향이 자주 어긋났어요. 가이드 숫자 순서(${METER_GUIDES[st.meter].flow})를 천천히 따라 그려 보세요.`;
+  if(cleared) return '미션 클리어! 다음엔 도형을 더 또렷하게 그려 정확도를 높여 보세요.';
+  return '좋은 시작이에요! 조금만 더 연습하면 클리어할 수 있어요.';
+}
+function showResult(){
+  const st = Mission.stage; if(!st) return;
+  clearTimeout(Mission.resultTimer);
+  Mission.paused = true;
+  const cleared = Mission.cleared, prog = Mission.progress();
+  const acc = Session.accuracy(), avgBpm = Session.avgBpm();
+  const accPart = Session.judged ? acc : 0;
+  const score = Math.round(prog*55 + accPart*30 + (cleared ? 15 : 0));
+  const grade = gradeOf(score);
+  $('#res-hall').textContent = `${STAGE_CONFIG.hallName} · ${STAGE_CONFIG.orchestraName}`;
+  $('#res-stage').textContent = `STAGE ${st.no} · ${st.meter === 1 ? '1박' : st.meter + '/4박자'}`;
+  $('#res-title').textContent = st.title;
+  const badge = $('#res-badge'); badge.textContent = cleared ? 'CLEAR' : '도전 중 종료'; badge.className = 'res-badge ' + (cleared ? 'clear' : 'end');
+  const g = $('#res-grade'); g.textContent = grade; g.className = 'res-grade g-' + grade;
+  $('#res-score').innerHTML = `${score}<small>점</small>`;
+  const sec = Math.round((performance.now() - Session.startT)/1000);
+  $('#res-prog').textContent = `미션 달성률 ${Math.round(prog*100)}% · 연주 시간 ${Math.floor(sec/60)}분 ${sec%60}초`;
+  $('#res-bpm').textContent = avgBpm ? Math.round(avgBpm) : '-';
+  $('#res-amp').textContent = Session.beats ? `${Math.round(Session.maxAmp*100)}% ${dynOf(Session.maxAmp).mark}` : '-';
+  $('#res-beats').textContent = Session.beats;
+  $('#res-acc').textContent = Session.judged ? Math.round(acc*100) + '%' : '-';
+  $('#res-items').innerHTML = itemsHTML(Mission.items());
+  $('#res-comment').textContent = makeComment(st, cleared, acc, avgBpm, Session.maxAmp, Session.beats);
+  $('#res-next').disabled = st.no >= STAGES.length;
+  const sp = STAGE_CONFIG.sponsor;
+  $('#res-sponsor').textContent = sp.enabled && sp.name ? `${sp.label} ${sp.name}` : '';
+  $('#result').classList.remove('hidden');
+}
+function hideResult(){ $('#result').classList.add('hidden'); }
 
 /* =====================================================================
    지휘자 화면 제어
@@ -892,34 +1384,47 @@ let currentStage = null, startMethod = 'camera', rafId = 0, lastUI = 0;
 function renderStages(){
   const bar = $('#stage-bar'), grid = $('#ov-grid');
   bar.innerHTML = ''; grid.innerHTML = '';
-  CONDUCTOR_STAGES.forEach(s => {
+  STAGES.forEach(s => {
     const b = document.createElement('button');
     b.className = 'stage-btn'; b.dataset.no = s.no; b.title = `${s.no}단계 · ${s.title}`;
     b.innerHTML = `${s.no}<small>단계</small>`;
     b.addEventListener('click', () => selectStage(s.no));
     bar.appendChild(b);
     const c = document.createElement('button');
-    c.className = 'ov-stage';
-    c.innerHTML = `<b>STAGE ${s.no}</b><span>${s.title}</span>`;
+    c.className = 'ov-stage'; c.dataset.no = s.no;
+    c.innerHTML = `<b>STAGE ${s.no}</b><span>${s.title}</span><em>${s.goal}</em>`;
     c.addEventListener('click', () => selectStage(s.no));
     grid.appendChild(c);
   });
+  markCleared();
+}
+function markCleared(){
+  document.querySelectorAll('.stage-btn, .ov-stage').forEach(el => el.classList.toggle('cleared', !!clearedStages[el.dataset.no]));
 }
 function selectStage(no){
   Sound.unlock();
-  const s = CONDUCTOR_STAGES.find(x => x.no === no); if(!s) return;
+  const s = STAGES.find(x => x.no === no); if(!s) return;
   currentStage = s;
+  hideResult();
   document.querySelectorAll('.stage-btn').forEach(b => b.classList.toggle('active', +b.dataset.no === no));
-  $('#si-no').textContent = `STAGE ${s.no}`;
+  const active = document.querySelector('.stage-btn.active'); if(active) active.scrollIntoView({ block:'nearest', inline:'center', behavior:'smooth' });
+  $('#si-no').textContent = `STAGE ${s.no} · ${s.meter === 1 ? '1박 타점' : s.meter + '/4박자'} · ${s.learn}`;
   $('#si-title').textContent = s.title;
-  $('#si-focus').textContent = `핵심 지휘 요소: ${s.focus}`;
+  $('#si-goal').textContent = `🎯 미션: ${s.goal}`;
+  $('#btn-result').disabled = false;
   $('#start-overlay').classList.add('hidden');
+  Physics.meter = s.meter;
   Physics.resetBeats();
+  renderBeatDots(s.meter);
+  Mission.start(s);
+  ui.lastItemsHTML = '';
+  updateClearTag();
   toast(`STAGE ${s.no} · ${s.title} 시작!`, 1600);
   if(!Cam.active && !Touch.enabled){
     if(startMethod === 'camera') startCamera(); else setTouch(true);
   }
 }
+function updateClearTag(){ $('#clear-tag').classList.toggle('on', !!(currentStage && clearedStages[currentStage.no])); }
 async function startCamera(){
   setTouch(false, true);
   $('#btn-cam').disabled = true;
@@ -955,26 +1460,35 @@ function syncButtons(){
   bt.textContent = Touch.enabled ? '✋ 터치 모드 켜짐' : '✋ 터치/마우스 모드'; bt.classList.toggle('on', Touch.enabled);
 }
 function loop(){
+  rafId = requestAnimationFrame(loop);      // 오류가 나도 다음 프레임은 계속
   const now = performance.now();
   Cam.process(now);
   Physics.tick(now);
+  Mission.tick(now);
   draw(now);
   if(now - lastUI > 100){ updateUI(now); lastUI = now; }
-  rafId = requestAnimationFrame(loop);
+}
+function openStageSelect(){
+  hideResult();
+  Mission.paused = true;
+  $('#start-overlay').classList.remove('hidden');
 }
 
 const SCREENS = {
   lobby:{ enter(){}, leave(){} },
   conductor:{
     enter(){
-      resizeStage(); Physics.reset(); currentStage = null;
+      resizeStage(); Physics.reset(); currentStage = null; Mission.def = null; Mission.stage = null;
       document.querySelectorAll('.stage-btn').forEach(b => b.classList.remove('active'));
-      $('#si-no').textContent = 'STAGE -'; $('#si-title').textContent = '단계를 선택해 주세요'; $('#si-focus').textContent = '';
+      $('#si-no').textContent = 'STAGE -'; $('#si-title').textContent = '단계를 선택해 주세요';
+      $('#si-goal').textContent = ''; ui.mItems.innerHTML = ''; ui.mNote.textContent = ''; ui.mBar.style.width = '0%'; ui.mPct.textContent = '0%';
+      $('#btn-result').disabled = true; updateClearTag();
+      Physics.meter = 4; renderBeatDots(4);
       $('#start-overlay').classList.remove('hidden');
       setStatus('단계를 선택하면 시작합니다');
       cancelAnimationFrame(rafId); rafId = requestAnimationFrame(loop);
     },
-    leave(){ cancelAnimationFrame(rafId); stopCamera(); setTouch(false, true); }
+    leave(){ cancelAnimationFrame(rafId); stopCamera(); setTouch(false, true); hideResult(); clearTimeout(Mission.resultTimer); }
   }
 };
 let activeScreen = 'lobby';
@@ -1024,13 +1538,14 @@ $('#btn-sound').addEventListener('click', e => {
   e.currentTarget.textContent = Sound.muted ? '🔇 소리 꺼짐' : '🔊 소리 켜짐';
   e.currentTarget.classList.toggle('on', !Sound.muted);
 });
+$('#btn-reset').addEventListener('click', () => { if(currentStage) selectStage(currentStage.no); });
+$('#btn-result').addEventListener('click', () => { if(Mission.stage) showResult(); });
 $('#btn-flip').addEventListener('click', () => {
   Guide.m *= -1;
   try { localStorage.setItem('conductorGuideM2', String(Guide.m)); } catch(e){}
   Physics.resetBeats();
   toast(Guide.m === 1 ? '가이드: 표준 (2박 왼쪽 · 3박 오른쪽)' : '가이드: 좌우 반전 (2박 오른쪽 · 3박 왼쪽)', 1800);
 });
-$('#btn-reset').addEventListener('click', () => { Physics.resetBeats(); ui.fb.textContent = '박자를 초기화했어요. 1박부터 다시!'; });
 $('#sens').addEventListener('input', e => {
   const v = +e.target.value; Physics.sens = v/100;
   $('#sens-val').textContent = `${v < 34 ? '낮음' : v < 67 ? '보통' : '높음'} (${v})`;
@@ -1039,11 +1554,18 @@ document.querySelectorAll('#method-seg button').forEach(b => b.addEventListener(
   startMethod = b.dataset.method;
   document.querySelectorAll('#method-seg button').forEach(x => x.classList.toggle('on', x === b));
 }));
+// 결과 화면 버튼
+$('#res-retry').addEventListener('click', () => { if(currentStage) selectStage(currentStage.no); });
+$('#res-next').addEventListener('click', () => { if(currentStage && currentStage.no < STAGES.length) selectStage(currentStage.no + 1); });
+$('#res-select').addEventListener('click', openStageSelect);
+$('#res-lobby').addEventListener('click', () => openScreen('lobby'));
+// PC: 스페이스바 = 왼손 신호(7단계)
+window.addEventListener('keydown', e => { if(e.code === 'Space' && activeScreen === 'conductor' && e.target.type !== 'range'){ Keys.space = true; e.preventDefault(); } });
+window.addEventListener('keyup', e => { if(e.code === 'Space'){ Keys.space = false; if(activeScreen === 'conductor' && e.target.type !== 'range') e.preventDefault(); } });
 document.addEventListener('visibilitychange', () => {
   if(document.hidden && Cam.active){ stopCamera(); toast('화면을 벗어나 카메라를 껐어요. 다시 켜 주세요.', 2600); }
 });
 
-// 카메라 미지원 환경이면 시작 방식 기본값을 터치로
 if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
   startMethod = 'touch';
   document.querySelectorAll('#method-seg button').forEach(x => x.classList.toggle('on', x.dataset.method === 'touch'));
@@ -1051,6 +1573,7 @@ if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
 
 renderLobby();
 renderStages();
+renderBeatDots(4);
 syncButtons();
 </script>
 </body>
