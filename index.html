@@ -39,7 +39,16 @@
   .intro{position:fixed;inset:0;z-index:300;background:#050608;transition:opacity .9s ease;cursor:pointer}
   .intro canvas{display:block}
   .intro.done{opacity:0;pointer-events:none}
-  .intro-skip{position:absolute;left:50%;bottom:calc(24px + var(--safe-b));transform:translateX(-50%);font-size:11px;letter-spacing:.2em;color:rgba(235,229,214,.32);white-space:nowrap}
+  .intro-skip{position:absolute;left:50%;bottom:calc(24px + var(--safe-b));transform:translateX(-50%);font-size:11px;letter-spacing:.2em;color:rgba(235,229,214,.32);white-space:nowrap;opacity:0;transition:opacity .6s}
+  .intro.playing .intro-skip{opacity:1}
+  .intro-gate{position:absolute;left:0;right:0;top:58%;display:flex;flex-direction:column;align-items:center;gap:10px;transition:opacity .6s;animation:igBreath 2.4s ease-in-out infinite alternate}
+  .intro.playing .intro-gate{opacity:0;animation:none}
+  .ig-en{font-size:11px;letter-spacing:.5em;color:rgba(214,189,134,.85);padding-left:.5em}
+  .ig-ko{font-family:var(--serif);font-size:12.5px;letter-spacing:.08em;color:rgba(235,229,214,.5)}
+  @keyframes igBreath{from{opacity:.55}to{opacity:1}}
+  .bgm-btn{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));top:calc(14px + var(--safe-t));z-index:20;font-size:10.5px;letter-spacing:.26em;
+    color:var(--brass2);padding:6px 0;border-bottom:1px solid var(--rule)}
+  .bgm-btn.off{color:var(--faint)}
   .home-inner{opacity:0;transform:translateY(10px)}
   body.intro-done .home-inner{opacity:1;transform:none;transition:opacity 1.1s ease .15s,transform 1.1s ease .15s}
   /* ---------- 홈: 지휘 교육도구 ---------- */
@@ -316,11 +325,14 @@
 </style>
 </head>
 <body>
-<div id="intro" class="intro" aria-hidden="true"><canvas id="intro-cv"></canvas><span class="intro-skip">화면을 누르면 건너뜁니다</span></div>
+<div id="intro" class="intro" aria-hidden="true"><canvas id="intro-cv"></canvas>
+  <div class="intro-gate"><span class="ig-en">TOUCH TO ENTER</span><span class="ig-ko">화면을 눌러 입장하세요 · 소리가 함께 재생됩니다</span></div>
+  <span class="intro-skip">화면을 누르면 건너뜁니다</span></div>
 <div id="app">
 
   <!-- ===================== 홈: 지휘 교육도구 ===================== -->
   <section id="screen-home" class="screen active">
+    <button class="bgm-btn" id="btn-bgm" title="배경음악 켜기/끄기">BGM ON</button>
     <div class="home-inner">
       <header class="home-head">
         <div class="eyebrow">Conducting Studio</div>
@@ -486,124 +498,6 @@
 
 <script>
 'use strict';
-/* =====================================================================
-   오프닝 연출 — 어두운 무대 위로 작은 빛이 내려오고, 지휘봉이 떨어진 뒤 첫 화면이 열림
-   (탭·클릭·아무 키나 누르면 건너뜀 / '동작 줄이기' 설정이면 바로 열림)
-   ===================================================================== */
-(() => {
-  const box = document.getElementById('intro'), cv = document.getElementById('intro-cv');
-  if(!box || !cv){ document.body.classList.add('intro-done'); return; }
-  const g = cv.getContext('2d');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W = 0, H = 0, dpr = 1, start = 0, raf = 0, finished = false;
-  const size = () => { dpr = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
-    cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px'; };
-  size(); addEventListener('resize', size);
-  const ease = { out:x => 1 - Math.pow(1 - x, 3), in:x => x*x, inOut:x => x < .5 ? 2*x*x : 1 - Math.pow(-2*x + 2, 2)/2 };
-  const seg = (t, a, b) => Math.max(0, Math.min(1, (t - a)/(b - a)));
-  const dust = Array.from({ length:26 }, () => ({ x:(Math.random() - .5), y:Math.random(), s:.6 + Math.random()*1.6, v:.02 + Math.random()*.05, p:Math.random()*6.3 }));
-  const sparks = [];
-  const T_LIGHT = 300, T_ORB = 1450, T_DROP = 1250, T_LAND = 2050, T_SETTLE = 2500, T_CREDIT = 2950, T_END = 4050;
-
-  function finish(){
-    if(finished) return; finished = true;
-    box.classList.add('done'); document.body.classList.add('intro-done');
-    setTimeout(() => { cancelAnimationFrame(raf); box.remove(); }, 900);
-  }
-  function drawBaton(cx, cy, ang, L, alpha){
-    g.save(); g.translate(cx, cy); g.rotate(ang); g.globalAlpha = alpha;
-    // 손잡이(코르크): 서양배 모양
-    const hx = -L*.5, hr = L*.045;
-    const hg = g.createLinearGradient(hx, -hr, hx, hr); hg.addColorStop(0, '#d9c29a'); hg.addColorStop(.5, '#b0895a'); hg.addColorStop(1, '#6e5233');
-    g.fillStyle = hg; g.beginPath();
-    g.moveTo(hx - hr*1.2, 0); g.bezierCurveTo(hx - hr*1.2, -hr*1.25, hx + hr*1.6, -hr*1.05, hx + hr*2.6, -hr*.32);
-    g.lineTo(hx + hr*2.6, hr*.32); g.bezierCurveTo(hx + hr*1.6, hr*1.05, hx - hr*1.2, hr*1.25, hx - hr*1.2, 0); g.fill();
-    g.fillStyle = 'rgba(214,189,134,.9)'; g.fillRect(hx + hr*2.5, -hr*.36, hr*.5, hr*.72);          // 금속 띠
-    // 막대(샤프트): 끝으로 갈수록 가늘게
-    const sx = hx + hr*3, w0 = hr*.3, w1 = hr*.09;
-    const sg = g.createLinearGradient(0, -w0, 0, w0); sg.addColorStop(0, '#ffffff'); sg.addColorStop(.55, '#ebe5d6'); sg.addColorStop(1, '#9c968a');
-    g.fillStyle = sg; g.beginPath(); g.moveTo(sx, -w0); g.lineTo(L*.5, -w1); g.lineTo(L*.5, w1); g.lineTo(sx, w0); g.closePath(); g.fill();
-    g.restore();
-  }
-  function star(x, y, r, a){
-    g.save(); g.globalAlpha = a; g.globalCompositeOperation = 'lighter'; g.translate(x, y);
-    const rg = g.createRadialGradient(0, 0, 0, 0, 0, r); rg.addColorStop(0, 'rgba(255,250,235,1)'); rg.addColorStop(.25, 'rgba(235,222,190,.5)'); rg.addColorStop(1, 'rgba(235,222,190,0)');
-    g.fillStyle = rg; g.beginPath(); g.arc(0, 0, r, 0, Math.PI*2); g.fill();
-    g.fillStyle = 'rgba(255,250,235,.95)';
-    for(let i=0;i<4;i++){ g.rotate(Math.PI/2); g.beginPath(); g.moveTo(0, -r*1.6); g.lineTo(r*.08, 0); g.lineTo(-r*.08, 0); g.closePath(); g.fill(); }
-    g.restore();
-  }
-  function frame(now){
-    if(!start) start = now;
-    const t = now - start;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.fillStyle = '#050608'; g.fillRect(0, 0, W, H);
-    const cx = W/2, floorY = H*.6, L = Math.min(W*.62, H*.42, 420);
-    // 1) 위에서 작은 빛이 내려옴 + 빛줄기
-    const lp = ease.out(seg(t, T_LIGHT, T_ORB)), orbY = -20 + (floorY - H*.08 + 20)*lp;
-    const beamA = seg(t, T_LIGHT, T_LIGHT + 700)*(1 - .35*seg(t, T_SETTLE, T_END));
-    if(beamA > 0){
-      const bw = Math.min(W, H)*.22, bg = g.createLinearGradient(0, 0, 0, floorY + 40);
-      bg.addColorStop(0, `rgba(235,222,190,${.16*beamA})`); bg.addColorStop(.75, `rgba(235,222,190,${.07*beamA})`); bg.addColorStop(1, 'rgba(235,222,190,0)');
-      g.fillStyle = bg; g.beginPath(); g.moveTo(cx - 6, 0); g.lineTo(cx + 6, 0); g.lineTo(cx + bw*lp + 6, floorY + 40); g.lineTo(cx - bw*lp - 6, floorY + 40); g.closePath(); g.fill();
-      g.save(); g.globalCompositeOperation = 'lighter';
-      for(const d of dust){ d.y += d.v/60; d.p += .02; if(d.y > 1) d.y = 0;
-        const yy = d.y*(floorY + 20), half = bw*lp*(yy/(floorY + 40)) + 4, xx = cx + d.x*2*half + Math.sin(d.p)*3;
-        g.fillStyle = `rgba(235,222,190,${.35*beamA})`; g.beginPath(); g.arc(xx, yy, d.s, 0, Math.PI*2); g.fill(); }
-      g.restore();
-      const orbA = seg(t, T_LIGHT, T_LIGHT + 300)*(1 - .6*seg(t, T_LAND, T_END));
-      star(cx, orbY, 10 + 6*Math.sin(t/180), orbA*.9);
-    }
-    // 무대 바닥의 빛 웅덩이
-    const pool = seg(t, T_ORB - 300, T_SETTLE);
-    if(pool > 0){
-      const pg = g.createRadialGradient(cx, floorY, 4, cx, floorY, L*.9);
-      pg.addColorStop(0, `rgba(235,222,190,${.22*pool})`); pg.addColorStop(1, 'rgba(235,222,190,0)');
-      g.save(); g.translate(cx, floorY); g.scale(1, .22); g.translate(-cx, -floorY); g.fillStyle = pg; g.beginPath(); g.arc(cx, floorY, L*.9, 0, Math.PI*2); g.fill(); g.restore();
-    }
-    // 2) 지휘봉이 회전하며 떨어져 바닥에 튕긴 뒤 멈춤
-    if(t >= T_DROP){
-      const restY = floorY - L*.03, restA = -.2;
-      let y, a;
-      if(t < T_LAND){ const k = ease.in(seg(t, T_DROP, T_LAND)); y = -L*.6 + (restY + L*.6)*k; a = -2.6 + (restA + 2.6)*ease.out(seg(t, T_DROP, T_LAND)); }
-      else { const k = seg(t, T_LAND, T_SETTLE); const b = Math.sin(Math.PI*k)*Math.pow(1 - k, 1.3);
-             y = restY - b*L*.07; a = restA + b*.12; }
-      // 낙하 중 잔상
-      if(t < T_LAND) for(let i=3;i>=1;i--){ const tt = t - i*28; if(tt < T_DROP) continue;
-        const k = ease.in(seg(tt, T_DROP, T_LAND)); drawBaton(cx + 12, -L*.6 + (restY + L*.6)*k, -2.6 + (restA + 2.6)*ease.out(seg(tt, T_DROP, T_LAND)), L, .08*(4 - i)); }
-      // 그림자
-      const sh = seg(t, T_DROP + 300, T_LAND);
-      g.fillStyle = `rgba(0,0,0,${.55*sh})`; g.beginPath(); g.ellipse(cx + 12, floorY + 6, L*.42*sh, 5, 0, 0, Math.PI*2); g.fill();
-      drawBaton(cx + 12, y, a, L, 1);
-      // 착지 순간: 끝에서 반짝 + 먼지
-      if(t >= T_LAND && !frame.landed){ frame.landed = true;
-        for(let i=0;i<18;i++) sparks.push({ x:cx + 12 + (Math.random() - .5)*L*.7, y:floorY, vx:(Math.random() - .5)*90, vy:-30 - Math.random()*70, life:0 }); }
-      const tipX = cx + 12 + Math.cos(restA)*L*.5, tipY = restY + Math.sin(restA)*L*.5;
-      const gl = seg(t, T_LAND + 80, T_LAND + 300)*(1 - seg(t, T_LAND + 300, T_SETTLE + 300));
-      if(gl > 0) star(tipX, tipY, 16*gl + 4, gl);
-    }
-    g.save(); g.globalCompositeOperation = 'lighter';
-    for(const p of sparks){ p.life += 1/60; p.x += p.vx/60; p.y += p.vy/60; p.vy += 120/60;
-      const a = Math.max(0, 1 - p.life/1.1); g.fillStyle = `rgba(235,222,190,${.5*a})`; g.beginPath(); g.arc(p.x, p.y, 1.4, 0, Math.PI*2); g.fill(); }
-    g.restore();
-    // 3) 짧은 문구 후 첫 화면으로
-    const tx = seg(t, T_SETTLE - 200, T_SETTLE + 400);
-    if(tx > 0){ g.textAlign = 'center'; g.fillStyle = `rgba(214,189,134,${.85*tx})`;
-      g.font = `500 ${Math.max(10, Math.min(13, W*.03))}px "Noto Sans KR",system-ui,sans-serif`;
-      g.fillText('C  O  N  D  U  C  T  I  N  G     S  T  U  D  I  O', cx, floorY + L*.22 + 10); }
-    const cr = seg(t, T_CREDIT, T_CREDIT + 600);                     // 다음 장면: 제작 크레딧
-    if(cr > 0){ g.textAlign = 'center'; g.fillStyle = `rgba(160,154,142,${.75*cr})`;
-      g.font = `italic 400 ${Math.max(10.5, Math.min(13, W*.032))}px "Noto Serif KR",serif`;
-      g.fillText('Produced by Y. Yeojun · Music Education', cx, floorY + L*.22 + 34 + (1 - cr)*4); }
-    if(t >= T_END) finish();
-    if(!finished || t < T_END + 900) raf = requestAnimationFrame(frame);
-  }
-  const skip = e => { if(e) e.preventDefault(); finish(); };
-  box.addEventListener('pointerdown', skip); addEventListener('keydown', function k(){ removeEventListener('keydown', k); finish(); });
-  setTimeout(finish, 6000);                                         // 안전장치: 어떤 경우에도 6초 안에 첫 화면 표시
-  if(reduce){ finish(); return; }
-  raf = requestAnimationFrame(frame);
-})();
 
 /* =====================================================================
    [설정 0] 무대 설정 — 홀 이름·오케스트라 이름·브랜드(스폰서) 요소는 여기만 바꾸면 됩니다.
@@ -2804,7 +2698,7 @@ function openStageSelect(){
 }
 
 const SCREENS = {
-  home:{ enter(){ renderHome(); }, leave(){} },
+  home:{ enter(){ renderHome(); if(BGM.bus){ BGM.duck(true); if(!BGM.homeOn) BGM.scheduleHome(800); } }, leave(){ BGM.stopHome(); BGM.duck(false); } },
   conductor:{
     enter(){
       resizeStage(); Physics.reset(); currentStage = null; Mission.def = null; Mission.stage = null;
@@ -2989,6 +2883,7 @@ window.addEventListener('keydown', e => {
   if(!$('#note').classList.contains('hidden')) closeNote();
   else if(!$('#result').classList.contains('hidden')) openStageSelect();
 });
+$('#btn-bgm').addEventListener('click', () => { BGM.init(); BGM.setOn(!BGM.on); if(BGM.on && !BGM.homeOn) BGM.scheduleHome(300); });
 $('#btn-reset-records').addEventListener('click', () => {
   if(!window.confirm('모든 단계의 클리어 표시와 최고 기록을 지울까요?')) return;
   clearedStages = {}; bestRecords = {}; saveCleared(); saveBest(); renderHome(); toast('연습 기록을 초기화했어요');
@@ -3001,6 +2896,226 @@ if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
 
 renderHome();
 renderStages();
+/* =====================================================================
+   오프닝 연출 (2장면) + 배경음악(BGM)
+   0) 입장 화면: 브라우저는 사용자가 한 번 눌러야 소리를 낼 수 있으므로 '눌러서 입장'으로 시작
+   1) 장면 1: 어둠 → 위에서 작은 빛이 내려옴 → 지휘봉이 회전하며 떨어져 착지
+   2) 장면 2: 화면 중앙에 제작 크레딧 → 첫 화면으로 전환
+   BGM: 외부 음원 없이 Web Audio로 현악 패드·하프·첼레스타·호른을 합성, 긴 잔향으로 콘서트홀 느낌
+   ===================================================================== */
+const BGM = {
+  bus:null, wet:null, on:true, loopTimer:null, loopStep:0, homeOn:false,
+  init(){
+    Sound.unlock(); if(!Sound.ctx) return false; Sound.setupFx();
+    const c = Sound.ctx;
+    if(!this.bus){
+      const len = Math.round(c.sampleRate*3.6), ir = c.createBuffer(2, len, c.sampleRate);
+      for(let ch=0; ch<2; ch++){ const d = ir.getChannelData(ch); for(let i=0;i<len;i++) d[i] = (Math.random()*2 - 1)*Math.pow(1 - i/len, 2.6); }
+      const conv = c.createConvolver(); conv.buffer = ir;
+      this.bus = c.createGain(); this.bus.gain.value = this.on ? 1 : 0;
+      const dry = c.createGain(); dry.gain.value = .55; const wet = c.createGain(); wet.gain.value = .6;
+      this.bus.connect(dry); dry.connect(Sound.master); this.bus.connect(conv); conv.connect(wet); wet.connect(Sound.master);
+    }
+    return true;
+  },
+  v(m, t0, dur, vol, o = {}){                                   // 한 음 (BGM 버스로)
+    const c = Sound.ctx, f = c.createBiquadFilter(), g = c.createGain();
+    f.type = 'lowpass'; f.frequency.value = o.cutoff || 3000; f.connect(g); g.connect(this.bus);
+    const parts = o.parts || [[1, 1]], dets = o.detune ? [-o.detune, o.detune] : [0];
+    parts.forEach(([mul, amp]) => dets.forEach(dt => { const osc = c.createOscillator(); osc.type = o.type || 'sine';
+      osc.frequency.value = Sound.mtof(m)*mul; osc.detune.value = dt;
+      if(amp !== 1){ const pg = c.createGain(); pg.gain.value = amp; osc.connect(pg); pg.connect(f); } else osc.connect(f);
+      osc.start(t0); osc.stop(t0 + dur + .2); }));
+    const atk = o.attack || .01, peak = Math.max(vol, .0002);
+    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(peak, t0 + atk);
+    if(o.sustain){ g.gain.setValueAtTime(peak, t0 + Math.max(atk, dur - (o.release || 1))); }
+    g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  },
+  strings(notes, t0, dur, vol){ notes.forEach(m => this.v(m, t0, dur, vol, { type:'sawtooth', detune:9, attack:Math.min(1.6, dur*.35), sustain:true, release:dur*.4, cutoff:1300 })); },
+  celesta(m, t0, vol){ this.v(m, t0, 2.2, vol, { parts:[[1, 1], [4, .18], [2.01, .3]], attack:.004, cutoff:9000 }); },
+  harp(m, t0, vol){ this.v(m, t0, 1.6, vol, { type:'triangle', parts:[[1, 1], [2, .25]], attack:.004, cutoff:3600 }); },
+  horn(m, t0, dur, vol){ this.v(m, t0, dur, vol, { type:'sawtooth', attack:.35, sustain:true, release:dur*.45, cutoff:900 }); },
+  timp(m, t0, vol){ const c = Sound.ctx, o = c.createOscillator(), g = c.createGain(); o.type = 'sine';
+    o.frequency.setValueAtTime(Sound.mtof(m)*1.25, t0); o.frequency.exponentialRampToValueAtTime(Sound.mtof(m), t0 + .1);
+    g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + 2.2); o.connect(g); g.connect(this.bus); o.start(t0); o.stop(t0 + 2.3); },
+  /* 오프닝 음악: 빛(현악 패드·첼레스타) → 낙하(하프 하행 글리산도) → 착지(팀파니·화음 개화·종) → 크레딧(호른 선율 + 플라갈 종지) */
+  playIntro(){
+    if(!this.init()) return; const T = Sound.ctx.currentTime + .05;
+    this.strings([38, 45], T, 3.6, .05); this.v(26, T, 3.8, .09, { attack:1.2, sustain:true, release:1.4, cutoff:300 });
+    [93, 90, 86, 81].forEach((m, i) => this.celesta(m, T + .35 + i*.28, .05));
+    const gl = [98, 95, 93, 90, 88, 86, 83, 81, 78, 76, 74, 71, 69, 66, 64, 62];
+    gl.forEach((m, i) => this.harp(m, T + 1.25 + i*.05, .045 + i*.002));
+    this.timp(38, T + 2.05, .22);
+    this.strings([50, 54, 57, 61, 64], T + 2.05, 3.2, .045); this.v(38, T + 2.05, 3.2, .08, { attack:.3, sustain:true, release:1.4, cutoff:400 });
+    this.celesta(93, T + 2.15, .07); this.celesta(100, T + 2.3, .035);
+    this.strings([43, 50, 55, 59, 62, 66], T + 3.9, 2.2, .045);       // G maj9 (IV) — 크레딧 등장
+    this.strings([38, 50, 54, 57, 62, 66], T + 5.9, 3.6, .05);         // D major (I) — 플라갈 종지
+    this.v(26, T + 5.9, 3.6, .08, { attack:.6, sustain:true, release:1.6, cutoff:300 });
+    [[69, 0, 1.1], [66, 1.05, .9], [64, 1.9, .6], [62, 2.45, 2.6]].forEach(([m, at, d]) => this.horn(m, T + 3.9 + at, d, .05));
+    [74, 78, 81, 86].forEach((m, i) => this.celesta(m, T + 6.0 + i*.16, .04));
+    this.scheduleHome(9500);
+  },
+  /* 첫 화면 배경: 아주 작은 볼륨의 느린 화음 순환 (Dmaj9 → Bm11 → Gmaj9 → Asus4) */
+  scheduleHome(ms){ clearTimeout(this.loopTimer); this.homeOn = true; this.loopTimer = setTimeout(() => this.homeStep(), ms); },
+  homeStep(){
+    if(!this.homeOn || !this.init()) return;
+    const T = Sound.ctx.currentTime + .05, P = [[38, [50, 54, 57, 61, 64]], [35, [47, 50, 54, 57, 64]], [31, [43, 50, 54, 57, 62]], [33, [45, 50, 52, 57, 64]]];
+    const [bass, ch] = P[this.loopStep++ % P.length];
+    this.strings(ch, T, 8.2, .022); this.v(bass, T, 8, .05, { attack:1.5, sustain:true, release:2, cutoff:260 });
+    for(let i=0;i<3;i++){ const m = ch[(Math.random()*ch.length) | 0] + 24; (i % 2 ? this.harp : this.celesta).call(this, m, T + 1 + i*2.1 + Math.random()*.6, .02); }
+    this.loopTimer = setTimeout(() => this.homeStep(), 7600);
+  },
+  stopHome(){ this.homeOn = false; clearTimeout(this.loopTimer); },
+  setOn(on){
+    this.on = on; try { localStorage.setItem('bgmOn', on ? '1' : '0'); } catch(e){}
+    if(this.bus && Sound.ctx){ const g = this.bus.gain, t = Sound.ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(on ? 1 : 0, t + .6); }
+    const b = document.getElementById('btn-bgm'); if(b){ b.textContent = on ? 'BGM ON' : 'BGM OFF'; b.classList.toggle('off', !on); }
+  },
+  duck(on){ if(!this.bus || !Sound.ctx) return; const g = this.bus.gain, t = Sound.ctx.currentTime;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(on && this.on ? 1 : 0, t + 1.2); }
+};
+try { BGM.on = localStorage.getItem('bgmOn') !== '0'; } catch(e){}
+{ const b = document.getElementById('btn-bgm'); if(b){ b.textContent = BGM.on ? 'BGM ON' : 'BGM OFF'; b.classList.toggle('off', !BGM.on); } }
+
+(() => {
+  const box = document.getElementById('intro'), cv = document.getElementById('intro-cv');
+  if(!box || !cv){ document.body.classList.add('intro-done'); return; }
+  const g = cv.getContext('2d');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, dpr = 1, start = 0, raf = 0, finished = false, begun = false;
+  const size = () => { dpr = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+    cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px'; };
+  size(); addEventListener('resize', size);
+  const ease = { out:x => 1 - Math.pow(1 - x, 3), in:x => x*x };
+  const seg = (t, a, b) => Math.max(0, Math.min(1, (t - a)/(b - a)));
+  const dust = Array.from({ length:26 }, () => ({ x:(Math.random() - .5), y:Math.random(), s:.6 + Math.random()*1.6, v:.02 + Math.random()*.05, p:Math.random()*6.3 }));
+  const sparks = [];
+  const T_LIGHT = 300, T_ORB = 1450, T_DROP = 1250, T_LAND = 2050, T_SETTLE = 2500;
+  const T_SCENE2 = 3200, T_CREDIT = 3950, T_HOLD = 6400, T_END = 6900;       // 장면 2: 중앙 크레딧
+
+  function finish(){
+    if(finished) return; finished = true;
+    box.classList.add('done'); document.body.classList.add('intro-done');
+    if(BGM.bus && !BGM.homeOn) BGM.scheduleHome(1800);
+    setTimeout(() => { cancelAnimationFrame(raf); box.remove(); }, 1100);
+  }
+  function drawBaton(cx, cy, ang, L, alpha){
+    g.save(); g.translate(cx, cy); g.rotate(ang); g.globalAlpha = alpha;
+    const hx = -L*.5, hr = L*.045;
+    const hg = g.createLinearGradient(hx, -hr, hx, hr); hg.addColorStop(0, '#d9c29a'); hg.addColorStop(.5, '#b0895a'); hg.addColorStop(1, '#6e5233');
+    g.fillStyle = hg; g.beginPath();
+    g.moveTo(hx - hr*1.2, 0); g.bezierCurveTo(hx - hr*1.2, -hr*1.25, hx + hr*1.6, -hr*1.05, hx + hr*2.6, -hr*.32);
+    g.lineTo(hx + hr*2.6, hr*.32); g.bezierCurveTo(hx + hr*1.6, hr*1.05, hx - hr*1.2, hr*1.25, hx - hr*1.2, 0); g.fill();
+    g.fillStyle = 'rgba(214,189,134,.9)'; g.fillRect(hx + hr*2.5, -hr*.36, hr*.5, hr*.72);
+    const sx = hx + hr*3, w0 = hr*.3, w1 = hr*.09;
+    const sg = g.createLinearGradient(0, -w0, 0, w0); sg.addColorStop(0, '#ffffff'); sg.addColorStop(.55, '#ebe5d6'); sg.addColorStop(1, '#9c968a');
+    g.fillStyle = sg; g.beginPath(); g.moveTo(sx, -w0); g.lineTo(L*.5, -w1); g.lineTo(L*.5, w1); g.lineTo(sx, w0); g.closePath(); g.fill();
+    g.restore();
+  }
+  function star(x, y, r, a){
+    g.save(); g.globalAlpha = a; g.globalCompositeOperation = 'lighter'; g.translate(x, y);
+    const rg = g.createRadialGradient(0, 0, 0, 0, 0, r); rg.addColorStop(0, 'rgba(255,250,235,1)'); rg.addColorStop(.25, 'rgba(235,222,190,.5)'); rg.addColorStop(1, 'rgba(235,222,190,0)');
+    g.fillStyle = rg; g.beginPath(); g.arc(0, 0, r, 0, Math.PI*2); g.fill();
+    g.fillStyle = 'rgba(255,250,235,.95)';
+    for(let i=0;i<4;i++){ g.rotate(Math.PI/2); g.beginPath(); g.moveTo(0, -r*1.6); g.lineTo(r*.08, 0); g.lineTo(-r*.08, 0); g.closePath(); g.fill(); }
+    g.restore();
+  }
+  function scene1(t, fade){
+    const cx = W/2, floorY = H*.6, L = Math.min(W*.62, H*.42, 420);
+    g.save(); g.globalAlpha = fade;
+    const lp = ease.out(seg(t, T_LIGHT, T_ORB)), orbY = -20 + (floorY - H*.08 + 20)*lp;
+    const beamA = seg(t, T_LIGHT, T_LIGHT + 700);
+    if(beamA > 0){
+      const bw = Math.min(W, H)*.22, bg = g.createLinearGradient(0, 0, 0, floorY + 40);
+      bg.addColorStop(0, `rgba(235,222,190,${.16*beamA})`); bg.addColorStop(.75, `rgba(235,222,190,${.07*beamA})`); bg.addColorStop(1, 'rgba(235,222,190,0)');
+      g.fillStyle = bg; g.beginPath(); g.moveTo(cx - 6, 0); g.lineTo(cx + 6, 0); g.lineTo(cx + bw*lp + 6, floorY + 40); g.lineTo(cx - bw*lp - 6, floorY + 40); g.closePath(); g.fill();
+      g.globalCompositeOperation = 'lighter';
+      for(const d of dust){ d.y += d.v/60; d.p += .02; if(d.y > 1) d.y = 0;
+        const yy = d.y*(floorY + 20), half = bw*lp*(yy/(floorY + 40)) + 4, xx = cx + d.x*2*half + Math.sin(d.p)*3;
+        g.fillStyle = `rgba(235,222,190,${.35*beamA})`; g.beginPath(); g.arc(xx, yy, d.s, 0, Math.PI*2); g.fill(); }
+      g.globalCompositeOperation = 'source-over';
+      const orbA = seg(t, T_LIGHT, T_LIGHT + 300)*(1 - .6*seg(t, T_LAND, T_SCENE2));
+      g.restore(); star(cx, orbY, 10 + 6*Math.sin(t/180), orbA*.9*fade); g.save(); g.globalAlpha = fade;
+    }
+    const pool = seg(t, T_ORB - 300, T_SETTLE);
+    if(pool > 0){
+      const pg = g.createRadialGradient(cx, floorY, 4, cx, floorY, L*.9);
+      pg.addColorStop(0, `rgba(235,222,190,${.22*pool})`); pg.addColorStop(1, 'rgba(235,222,190,0)');
+      g.save(); g.translate(cx, floorY); g.scale(1, .22); g.translate(-cx, -floorY); g.fillStyle = pg; g.beginPath(); g.arc(cx, floorY, L*.9, 0, Math.PI*2); g.fill(); g.restore();
+    }
+    if(t >= T_DROP){
+      const restY = floorY - L*.03, restA = -.2; let y, a;
+      if(t < T_LAND){ const k = ease.in(seg(t, T_DROP, T_LAND)); y = -L*.6 + (restY + L*.6)*k; a = -2.6 + (restA + 2.6)*ease.out(seg(t, T_DROP, T_LAND)); }
+      else { const k = seg(t, T_LAND, T_SETTLE); const b = Math.sin(Math.PI*k)*Math.pow(1 - k, 1.3); y = restY - b*L*.07; a = restA + b*.12; }
+      if(t < T_LAND) for(let i=3;i>=1;i--){ const tt = t - i*28; if(tt < T_DROP) continue;
+        const k = ease.in(seg(tt, T_DROP, T_LAND)); drawBaton(cx + 12, -L*.6 + (restY + L*.6)*k, -2.6 + (restA + 2.6)*ease.out(seg(tt, T_DROP, T_LAND)), L, .08*(4 - i)*fade); }
+      const sh = seg(t, T_DROP + 300, T_LAND);
+      g.fillStyle = `rgba(0,0,0,${.55*sh})`; g.beginPath(); g.ellipse(cx + 12, floorY + 6, L*.42*sh, 5, 0, 0, Math.PI*2); g.fill();
+      drawBaton(cx + 12, y, a, L, fade);
+      if(t >= T_LAND && !scene1.landed){ scene1.landed = true;
+        for(let i=0;i<18;i++) sparks.push({ x:cx + 12 + (Math.random() - .5)*L*.7, y:floorY, vx:(Math.random() - .5)*90, vy:-30 - Math.random()*70, life:0 }); }
+      const tipX = cx + 12 + Math.cos(restA)*L*.5, tipY = restY + Math.sin(restA)*L*.5;
+      const gl = seg(t, T_LAND + 80, T_LAND + 300)*(1 - seg(t, T_LAND + 300, T_SETTLE + 300));
+      if(gl > 0){ g.restore(); star(tipX, tipY, 16*gl + 4, gl*fade); g.save(); g.globalAlpha = fade; }
+    }
+    g.globalCompositeOperation = 'lighter';
+    for(const p of sparks){ p.life += 1/60; p.x += p.vx/60; p.y += p.vy/60; p.vy += 2;
+      const a = Math.max(0, 1 - p.life/1.1); g.fillStyle = `rgba(235,222,190,${.5*a})`; g.beginPath(); g.arc(p.x, p.y, 1.4, 0, Math.PI*2); g.fill(); }
+    g.globalCompositeOperation = 'source-over';
+    const tx = seg(t, T_SETTLE - 200, T_SETTLE + 400);
+    if(tx > 0){ g.textAlign = 'center'; g.fillStyle = `rgba(214,189,134,${.85*tx})`;
+      g.font = `500 ${Math.max(10, Math.min(13, W*.03))}px "Noto Sans KR",system-ui,sans-serif`;
+      g.fillText('C  O  N  D  U  C  T  I  N  G     S  T  U  D  I  O', cx, floorY + L*.22 + 10); }
+    g.restore();
+  }
+  /* 장면 2: 화면 중앙 크레딧 — 위아래 가는 금빛 선이 펼쳐지고 문구가 천천히 떠오름 */
+  function scene2(t){
+    const a = seg(t, T_CREDIT, T_CREDIT + 900)*(1 - seg(t, T_HOLD, T_END)), cx = W/2, cy = H*.48;
+    if(a <= 0) return;
+    const glow = g.createRadialGradient(cx, cy, 4, cx, cy, Math.max(W, H)*.45);
+    glow.addColorStop(0, `rgba(235,222,190,${.06*a})`); glow.addColorStop(1, 'rgba(235,222,190,0)');
+    g.fillStyle = glow; g.fillRect(0, 0, W, H);
+    const fs = Math.max(19, Math.min(34, W*.06)), rule = Math.min(W*.32, 220)*ease.out(seg(t, T_CREDIT, T_CREDIT + 1200));
+    g.strokeStyle = `rgba(214,189,134,${.6*a})`; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(cx - rule, cy - fs*1.55); g.lineTo(cx + rule, cy - fs*1.55); g.stroke();
+    g.beginPath(); g.moveTo(cx - rule, cy + fs*1.75); g.lineTo(cx + rule, cy + fs*1.75); g.stroke();
+    const rise = (1 - ease.out(seg(t, T_CREDIT, T_CREDIT + 1200)))*8;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = `rgba(214,189,134,${.85*a})`; g.font = `500 ${fs*.36}px "Noto Sans KR",system-ui,sans-serif`;
+    g.fillText('P  R  O  D  U  C  E  D     B  Y', cx, cy - fs*.85 + rise);
+    g.fillStyle = `rgba(235,229,214,${a})`; g.font = `italic 400 ${fs}px "Noto Serif KR",serif`;
+    g.fillText('Y. Yeojun', cx, cy + rise*.6);
+    const b = seg(t, T_CREDIT + 500, T_CREDIT + 1300)*(1 - seg(t, T_HOLD, T_END));
+    g.fillStyle = `rgba(160,154,142,${b})`; g.font = `400 ${fs*.42}px "Noto Serif KR",serif`;
+    g.fillText('Music Education', cx, cy + fs*1.0);
+  }
+  function frame(now){
+    if(!start) start = now;
+    const t = now - start;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = '#050608'; g.fillRect(0, 0, W, H);
+    const f1 = 1 - seg(t, T_SCENE2, T_SCENE2 + 700);
+    if(f1 > 0) scene1(t, f1);
+    scene2(t);
+    if(t >= T_END) finish();
+    if(!finished || t < T_END + 1100) raf = requestAnimationFrame(frame);
+  }
+  function begin(){
+    if(begun) return; begun = true;
+    box.classList.add('playing');
+    if(BGM.on) BGM.playIntro(); else BGM.init();
+    raf = requestAnimationFrame(frame);
+    setTimeout(finish, 9500);                                          // 안전장치
+  }
+  // 입장 화면: 한 번 누르면 시작(소리 허용), 시작 후 다시 누르면 건너뜀
+  box.addEventListener('pointerdown', e => { e.preventDefault(); begun ? finish() : begin(); });
+  addEventListener('keydown', function k(){ if(finished){ removeEventListener('keydown', k); return; } begun ? finish() : begin(); });
+  if(reduce){ box.classList.add('playing'); finish(); return; }
+  // 입장 전 대기: 어둠 속에 아주 희미한 빛 한 점
+  (function idle(now){ if(begun || finished) return; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#050608'; g.fillRect(0, 0, W, H);
+    star(W/2, H*.42, 6 + 2*Math.sin(now/500), .35 + .15*Math.sin(now/700)); requestAnimationFrame(idle); })(performance.now());
+})();
+
 renderBeatDots(4);
 syncButtons();
 </script>
