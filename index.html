@@ -195,6 +195,7 @@
     .main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
     .panel{max-height:none;overflow:visible;min-width:0}
     .si-goal{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .status-chip{top:auto;bottom:22px;max-width:calc(100% - 20px)}
     .mission-items{flex-direction:row;flex-wrap:wrap;gap:2px 10px}
     .mission-items li{font-size:10.5px}
     .fb{display:none}
@@ -426,10 +427,11 @@ const METER_GUIDES = {
    ===================================================================== */
 const CONFIG = {
   camera:{ width:640, height:480, fps:30, detectIntervalMs:33 },
-  bpm:{ gaugeMin:60, gaugeMax:160, hardMin:30, hardMax:220 },
-  trailMs:750, ampWindowMs:1600, phraseResetMs:2200, noHandHintMs:8000,
-  strokeMs:320,                      // 타점 직전 하강 구간(약 0.3초)으로 강약·타점 판정
-  amp:{ pathFull:.6, speedFull:3.2, curve:1.25 },  // 이동량 0.6(화면 짧은 변 기준) + 속도 3.2/s → ff, 곡선으로 f 쏠림 방지
+  bpm:{ min:50, max:180, gaugeMin:50, gaugeMax:180 },   // 타점 간격 BPM 허용 범위
+  stopMs:2500,                       // 이 시간 이상 다음 타점이 없으면 연주 멈춤·대기 → 다음 타점은 새 기준 타점
+  trailMs:750, ampWindowMs:1600, noHandHintMs:8000,
+  strokeMs:300,                      // 타점 직전 하강 구간(약 0.3초) — 타점 확정·강약 계산 공통
+  amp:{ pathFull:.6, descFull:.4, speedFull:3.2, curve:1.25 },  // 이동량·하강 깊이·속도가 이 값이면 ff (화면 짧은 변 = 1)
   softAmp:.30, loudAmp:.60,          // pp~p / f~ff 판정 기준
   orchestra:{ enabled:true },        // 무대 뒤 오케스트라 연주자 레이어 (false면 끔)
   mediapipe:{
@@ -558,52 +560,66 @@ const Sound = {
 };
 
 /* =====================================================================
-   지휘 물리 엔진 — 카메라·터치 입력이 같은 엔진을 사용
+   지휘 물리 엔진 v3 — 모든 판정·빠르기는 '확정된 타점(Beat Hit)' 기준
+   입력(카메라 MediaPipe / 터치·마우스) → addSample() → detect() → confirmBeat() 한 경로로 통일
+   타점 확정 조건 (모두 만족):
+     ① 하강: 직전 약 0.3초 동안 아래로 내려온 깊이 ≥ minDrop, 하강 속도 ≥ minDownSpeed
+     ② 변곡점: 하강하던 손이 멈추거나 위로 방향을 바꿈 (터치는 손을 떼는 순간 = 타점 도달)
+     ③ 쿨다운: 직전 유효 타점 이후 cooldown(약 240ms, 민감도에 따라 300~190ms) 경과
+   빠르기: BPM = 60 / (이번 타점 시각 − 직전 타점 시각) → 50~180 제한 → 직전 BPM과 보간
    ===================================================================== */
 const Physics = {
   hands:new Map(), primaryId:null, unit:400, sens:.5, meter:4,
-  lastBeatT:0, beatInBar:0, measure:0, intervals:[], bpm:0, amp:0, ampShown:0,
-  speed:0, prevIctus:null, beatsTotal:0, okCount:0, judged:0, feedback:'', lastHit:null,
+  lastBeatT:0, firstBeatT:0, phraseBeats:0, beatInBar:0, measure:0, intervals:[],
+  bpm:0, rawBpm:0, lastInterval:0, amp:0, ampShown:0, speed:0,
+  prevIctus:null, beatsTotal:0, okCount:0, judged:0, rejected:0, feedback:'', lastHit:null,
   onBeat:null,
 
   reset(){ this.hands.clear(); this.primaryId = null; this.amp = 0; this.ampShown = 0; this.speed = 0; this.resetBeats(); },
   resetBeats(){
-    this.lastBeatT = 0; this.beatInBar = 0; this.measure = 0; this.intervals = []; this.bpm = 0;
-    this.prevIctus = null; this.beatsTotal = 0; this.okCount = 0; this.judged = 0; this.feedback = ''; this.lastHit = null;
+    this.lastBeatT = 0; this.firstBeatT = 0; this.phraseBeats = 0; this.beatInBar = 0; this.measure = 0; this.intervals = [];
+    this.bpm = 0; this.rawBpm = 0; this.lastInterval = 0;
+    this.prevIctus = null; this.beatsTotal = 0; this.okCount = 0; this.judged = 0; this.rejected = 0; this.feedback = ''; this.lastHit = null;
   },
   getHand(id){
     let h = this.hands.get(id);
-    if(!h){ h = { id, sx:null, sy:null, vx:0, vy:0, lastT:0, lastSeen:0, armed:false, peak:0, trail:[], hist:[], touch:false }; this.hands.set(id, h); }
+    if(!h){ h = { id, sx:null, sy:null, vx:0, vy:0, lastT:0, lastSeen:0, armed:false, armedT:0, trail:[], hist:[], touch:false }; this.hands.set(id, h); }
     return h;
   },
-  release(id){ const h = this.hands.get(id); if(!h) return; h.sx = null; h.armed = false; h.peak = 0; },
-  /* 최근 ms 구간의 이동 경로 길이·하강량·최고 속도 (화면 짧은 변 기준 비율) */
+  release(id){ const h = this.hands.get(id); if(!h) return; h.sx = null; h.armed = false; },
+  /* 민감도(0~1)에 따른 타점 기준값 — 카메라·터치 공통 (화면 짧은 변 = 1 기준) */
+  beatParams(){
+    const s = this.sens;
+    return { minDrop:lerp(.06, .022, s), minDownSpeed:lerp(.42, .12, s), cooldown:lerp(300, 190, s) };
+  },
+  /* 최근 ms 구간의 이동 경로 길이·하강 깊이·최고 속도·최고 하강 속도 */
   stroke(h, t, ms){
     let path = 0, minY = h.sy, peak = 0, peakDown = 0, prev = null;
     for(let i = h.hist.length - 1; i >= 0; i--){
       const p = h.hist[i]; if(t - p.t > ms) break;
       if(prev) path += Math.hypot(prev.x - p.x, prev.y - p.y);
-      minY = Math.min(minY, p.y); peak = Math.max(peak, p.s); peakDown = Math.max(peakDown, p.vy || 0); prev = p;
+      minY = Math.min(minY, p.y); peak = Math.max(peak, p.s); peakDown = Math.max(peakDown, p.vy); prev = p;
     }
-    return { path:path/this.unit, desc:(h.sy - minY)/this.unit, peak, peakDown };
+    return { path:path/this.unit, desc:Math.max(0, h.sy - minY)/this.unit, peak, peakDown };
   },
+  /* 타점 순간의 강약: 0.3초 이동량 + 하강 깊이 + 최고 속도 → 곡선 보정 (작게 p·mp, 크게 f·ff) */
   ampFrom(st){
     const A = CONFIG.amp;
-    const raw = .55*Math.min(st.path/A.pathFull, 1) + .45*Math.min(st.peak/A.speedFull, 1);
+    const raw = .4*Math.min(st.path/A.pathFull, 1) + .35*Math.min(st.desc/A.descFull, 1) + .25*Math.min(st.peak/A.speedFull, 1);
     return clamp(Math.pow(clamp(raw, 0, 1), A.curve), 0, 1);
   },
-  refractory(){ return lerp(330, 190, this.sens); },
   addSample(id, x, y, t, isTouch){
     const h = this.getHand(id);
     h.touch = !!isTouch;
     if(h.sx === null || t - h.lastT > (isTouch ? 250 : 400)){
-      h.sx = x; h.sy = y; h.vx = 0; h.vy = 0; h.lastT = t; h.lastSeen = t; h.armed = false; h.peak = 0;
+      h.sx = x; h.sy = y; h.vx = 0; h.vy = 0; h.lastT = t; h.lastSeen = t; h.armed = false;
       h.trail.push({ x, y, t, brk:true });
+      h.hist.push({ x, y, t, s:0, vy:0 });
       return;
     }
     const dt = (t - h.lastT) / 1000;
     if(dt < .004) return;
-    const alpha = isTouch ? .7 : .65;
+    const alpha = isTouch ? .7 : .65;                 // 위치 스무딩 (카메라 미세 떨림 완화)
     const nx = h.sx + (x - h.sx)*alpha, ny = h.sy + (y - h.sy)*alpha;
     const rvx = (nx - h.sx)/dt/this.unit, rvy = (ny - h.sy)/dt/this.unit;
     const k = isTouch ? .5 : .6;
@@ -613,55 +629,69 @@ const Physics = {
     h.hist.push({ x:nx, y:ny, t, s:Math.hypot(h.vx, h.vy), vy:h.vy });
     if(id === this.primaryId) this.detect(h, t);
   },
-  /* 타점 판정: 아래로 충분히 빠르게 내려가던 손이 멈추거나 위로 방향을 바꾸는 변곡점 */
+  /* ①하강 감지(무장) → ②변곡점에서 confirmBeat */
   detect(h, t){
-    const minDown = lerp(1.25, .22, this.sens) * (h.touch ? .6 : 1);
-    const minDrop = lerp(.06, .018, this.sens);                // 0.3초 안에 이만큼 내려오면 하강으로 인정
-    if(h.vy > minDown){ h.armed = true; h.peak = Math.max(h.peak, h.vy); }
-    else if(!h.armed && h.vy > minDown*.35){
-      // 첫 박처럼 정지 상태에서 짧고 빠르게 내려찍는 동작: 스무딩 속도가 덜 올라와도 하강량으로 인정
-      const st = this.stroke(h, t, CONFIG.strokeMs);
-      if(st.desc > minDrop){ h.armed = true; h.peak = Math.max(h.peak, h.vy, st.peakDown); }
+    const P = this.beatParams();
+    if(!h.armed){
+      if(h.vy > 0){
+        const st = this.stroke(h, t, CONFIG.strokeMs);
+        if(st.desc >= P.minDrop && st.peakDown >= P.minDownSpeed){ h.armed = true; h.armedT = t; }
+      }
+      return;
     }
-    if(h.armed && h.vy < minDown*.18){
-      const pk = h.peak; h.armed = false; h.peak = 0;
-      if(t - this.lastBeatT >= this.refractory()) this.triggerBeat(h.sx, h.sy, t, pk);
-    }
+    if(t - h.armedT > 1200){ h.armed = false; return; }   // 아주 느린 흘러내림은 타점 아님
+    if(h.vy <= P.minDownSpeed*.15){ h.armed = false; this.confirmBeat(h, t, 'turn'); }
   },
+  /* 터치/마우스: 내려찍다가 손을 떼면 그 지점을 타점 도달로 처리 (같은 확정 함수 사용) */
   snapRelease(id, t){
     const h = this.hands.get(id);
-    if(h && h.armed && id === this.primaryId && t - this.lastBeatT >= this.refractory()) this.triggerBeat(h.sx, h.sy, t, h.peak);
+    if(h && id === this.primaryId && h.sx !== null){
+      if(!h.armed){ const P = this.beatParams(), st = this.stroke(h, t, CONFIG.strokeMs);
+        if(h.vy > 0 && st.desc >= P.minDrop && st.peakDown >= P.minDownSpeed) h.armed = true; }
+      if(h.armed) this.confirmBeat(h, t, 'release');
+    }
     this.release(id);
   },
-  manualBeat(x, y, t){
-    if(t - this.lastBeatT < this.refractory()) return;
-    this.triggerBeat(x, y, t, 2.0);
+  /* 유효 타점 확정 — 카메라·터치 공통 단일 관문 */
+  confirmBeat(h, t, how){
+    h.armed = false;
+    const P = this.beatParams();
+    if(this.lastBeatT && t - this.lastBeatT < P.cooldown){ this.rejected++; return false; }   // ③ 쿨다운
+    const st = this.stroke(h, t, CONFIG.strokeMs);
+    if(st.desc < P.minDrop*.8){ this.rejected++; return false; }                              // ① 재확인
+    // 하강 깊이는 느린 템포에서도 한 번의 내려찍기 전체가 잡히도록 (타점 간격의 60%, 0.3~0.7초)
+    const winMs = clamp((this.lastInterval || 600)*.6, CONFIG.strokeMs, 700);
+    if(winMs > CONFIG.strokeMs) st.desc = Math.max(st.desc, this.stroke(h, t, winMs).desc);
+    this.triggerBeat(h.sx, h.sy, t, st, how);
+    return true;
   },
-  triggerBeat(x, y, t, peak){
-    const interval = t - this.lastBeatT;
+  triggerBeat(x, y, t, st, how){
     const meter = this.meter, G = METER_GUIDES[meter];
-    if(!this.lastBeatT || interval > CONFIG.phraseResetMs){
+    const dtMs = this.lastBeatT ? t - this.lastBeatT : 0;
+    let interval = 0;
+    if(!this.lastBeatT || dtMs > CONFIG.stopMs){
+      // 새 프레이즈: 기준 타점(1타점) — BPM은 다음 타점부터
       this.beatInBar = 1; this.measure = 1; this.intervals = []; this.prevIctus = null;
+      this.phraseBeats = 1; this.firstBeatT = t; this.bpm = 0; this.rawBpm = 0; this.lastInterval = 0;
     } else {
-      this.intervals.push(interval); if(this.intervals.length > 4) this.intervals.shift();
+      interval = dtMs; this.lastInterval = dtMs; this.phraseBeats++;
+      this.intervals.push(dtMs); if(this.intervals.length > 4) this.intervals.shift();
       this.beatInBar = this.beatInBar % meter + 1;
       if(this.beatInBar === 1) this.measure++;
+      // BPM = 60 / dt(초) → 50~180 제한 → 보간 (큰 변화엔 빠르게, 작은 흔들림엔 부드럽게)
+      const raw = clamp(60/(dtMs/1000), CONFIG.bpm.min, CONFIG.bpm.max);
+      this.rawBpm = raw;
+      if(!this.bpm) this.bpm = raw;
+      else {
+        const change = Math.abs(raw - this.bpm)/this.bpm;
+        const a = change > .25 ? .65 : change > .1 ? .45 : .3;
+        this.bpm += (raw - this.bpm)*a;
+      }
     }
     this.lastBeatT = t;
-    if(this.intervals.length){
-      let sw = 0, s = 0; this.intervals.forEach((v,i) => { const w = i+1; s += v*w; sw += w; });
-      this.bpm = clamp(60000/(s/sw), CONFIG.bpm.hardMin, CONFIG.bpm.hardMax);
-    }
-    // 강약: 타점 직전 0.3초의 이동량·속도로 즉시 계산 (1박이 정지 후 시작돼도 크기가 바로 반영)
-    const ph = this.primaryId ? this.hands.get(this.primaryId) : null;
-    let beatAmp = this.amp;
-    if(ph && ph.hist.length > 1){
-      const st = this.stroke(ph, t, CONFIG.strokeMs);
-      st.peak = Math.max(st.peak, peak || 0);
-      beatAmp = this.ampFrom(st);
-    } else if(peak) beatAmp = Math.max(this.amp, this.ampFrom({ path:.25, peak }));
-    beatAmp = clamp(beatAmp, .04, 1);
-    this.amp = beatAmp; this.ampShown += (beatAmp - this.ampShown)*.7;   // 게이지·도형도 즉시 반응
+    // 강약: 타점 확정 순간 직전 0.3초 기준으로 확정
+    const beatAmp = clamp(this.ampFrom(st), .04, 1);
+    this.amp = beatAmp; this.ampShown += (beatAmp - this.ampShown)*.75;
 
     const beat = this.beatInBar;
     let ok = null;
@@ -669,22 +699,22 @@ const Physics = {
       const iv = this.intervals;
       if(iv.length >= 2){
         const a = iv[iv.length-1], b = iv[iv.length-2];
-        ok = Math.abs(a-b)/b < .3 && a > 350 && a < 2000;
+        ok = Math.abs(a-b)/b < .3 && a > 330 && a < 2000;
         this.feedback = ok ? '✔ 일정한 간격의 1박!' : '↺ 같은 간격을 유지해 보세요';
-      } else this.feedback = '♩ 좋아요! 같은 간격으로 계속 내려찍어요';
+      } else this.feedback = iv.length ? '♩ 좋아요! 같은 간격으로 계속 내려찍어요' : '♩ 기준 타점! 같은 간격으로 다시 내려찍어요';
     } else if(this.prevIctus){
       const dx = (x - this.prevIctus.x)/this.unit*Guide.m, dy = (y - this.prevIctus.y)/this.unit;
       ok = G.check(beat, dx, dy);
       this.feedback = ok ? `✔ ${beat}박 '${G.labels[beat]}' 방향 정확!` : `↺ ${beat}박은 '${G.labels[beat]}' 방향으로 그려 보세요`;
     } else {
-      this.feedback = `♩ 1박 시작! 이어서 ${G.flow.split(' → ').slice(1).join(' → ')}`;
+      this.feedback = `♩ 기준 타점(1박)! 이어서 ${G.flow.split(' → ').slice(1).join(' → ') || '같은 간격으로'}`;
     }
     if(ok !== null){ this.judged++; if(ok) this.okCount++; }
     this.prevIctus = { x, y };
     this.beatsTotal++;
-    this.lastHit = { beat, t, x, y, amp:beatAmp, ok };
-    if(this.onBeat) this.onBeat({ beat, measure:this.measure, amp:beatAmp, bpm:this.bpm, bpmReady:this.intervals.length > 0,
-                                   x, y, ok, t, interval, meter });
+    this.lastHit = { beat, t, x, y, amp:beatAmp, ok, interval, how };
+    if(this.onBeat) this.onBeat({ beat, measure:this.measure, amp:beatAmp, bpm:this.bpm, rawBpm:this.rawBpm,
+                                   bpmReady:this.bpm > 0, x, y, ok, t, interval, meter });
   },
   tick(t){
     for(const h of this.hands.values()){
@@ -692,24 +722,18 @@ const Physics = {
       while(h.hist.length && t - h.hist[0].t > CONFIG.ampWindowMs) h.hist.shift();
     }
     const p = this.primaryId ? this.hands.get(this.primaryId) : null;
-    let target = 0, sp = 0;
-    if(p && p.hist.length > 2){
-      for(const s of p.hist) sp += s.s;
-      sp /= p.hist.length;
-      if(p.sx !== null && t - p.lastSeen < 400){
-        const st = this.stroke(p, t, 600);
-        target = this.ampFrom({ path:st.path*.6, peak:st.peak });   // 0.6초 구간 → 0.3초 기준으로 환산
-      }
-    }
-    this.amp += (target - this.amp) * (target > this.amp ? .3 : .04);   // 빠르게 오르고 천천히 내려옴
-    this.ampShown += (this.amp - this.ampShown) * .3;
+    let sp = 0;
+    if(p && p.hist.length > 2){ for(const s of p.hist) sp += s.s; sp /= p.hist.length; }
     this.speed += (sp - this.speed) * .2;
+    // 강약은 타점에서만 확정, 타점 사이엔 유지 · 멈춤 상태에선 천천히 사라짐
+    if(this.state(t) === 'stopped' || this.state(t) === 'idle') this.amp *= .97;
+    this.ampShown += (this.amp - this.ampShown) * .3;
   },
-  displayBpm(t){
-    const live = this.lastBeatT && t - this.lastBeatT < 3000 && this.intervals.length;
-    if(live) return { bpm:this.bpm, src:'타점 간격 기준' };
-    if(this.speed > .15) return { bpm:clamp(50 + this.speed*70, CONFIG.bpm.gaugeMin, CONFIG.bpm.gaugeMax), src:'손 속도 추정' };
-    return { bpm:0, src:'대기' };
+  /* 상태: idle(타점 없음) · first(기준 1타점) · playing(연주) · stopped(2.5초 이상 타점 없음) */
+  state(t){
+    if(!this.lastBeatT) return 'idle';
+    if(t - this.lastBeatT > CONFIG.stopMs) return 'stopped';
+    return this.phraseBeats >= 2 ? 'playing' : 'first';
   },
   isVisible(id, t){ const h = this.hands.get(id); return !!(h && h.sx !== null && t - h.lastSeen < 400); },
   primarySpeed(t){
@@ -927,8 +951,8 @@ function drawFermata(s, t, minMs){
   ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const size = clamp(Math.min(W,H)*.14, 36, 90);
   ctx.globalAlpha = .25 + .75*k; ctx.fillStyle = k >= 1 ? '#6ee7a8' : '#fff';
-  ctx.font = `${size}px serif`; ctx.fillText('𝄐', W - size*.8, size*.9);
-  ctx.beginPath(); ctx.arc(W - size*.8, size*.9, size*.62, -Math.PI/2, -Math.PI/2 + Math.PI*2*k);
+  ctx.font = `${size}px serif`; ctx.fillText('𝄐', W - size*.8, size*.9 + 64);
+  ctx.beginPath(); ctx.arc(W - size*.8, size*.9 + 64, size*.62, -Math.PI/2, -Math.PI/2 + Math.PI*2*k);
   ctx.strokeStyle = k >= 1 ? '#6ee7a8' : '#f5c451'; ctx.lineWidth = 4; ctx.stroke();
   ctx.restore();
 }
@@ -1104,11 +1128,7 @@ function endPointer(e){
   const ptr = Touch.pointers.get(e.pointerId);
   if(!ptr) return;
   const now = performance.now();
-  if(now - ptr.t0 < 250 && ptr.moved < 14 && ptr.id === Physics.primaryId){
-    Physics.release(ptr.id); Physics.manualBeat(ptr.lx, ptr.ly, now);
-  } else {
-    Physics.snapRelease(ptr.id, now);
-  }
+  Physics.snapRelease(ptr.id, now);   // 톡 치기만으로는 타점 아님 — 내려찍는 하강이 있어야 확정
   Touch.pointers.delete(e.pointerId);
 }
 canvas.addEventListener('pointerup', endPointer);
@@ -1339,7 +1359,7 @@ function drawGuide(t){
     ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.beginPath();
     const ay = cy + r*.35; ctx.moveTo(cx - 10, ay - 12); ctx.lineTo(cx + 10, ay - 12); ctx.lineTo(cx, ay + 4); ctx.fill();
   }
-  const live = Physics.lastBeatT && t - Physics.lastBeatT < CONFIG.phraseResetMs;
+  const live = Physics.lastBeatT && t - Physics.lastBeatT < CONFIG.stopMs;
   const next = live ? Physics.beatInBar % n + 1 : 1;
   const hit = Physics.lastHit && t - Physics.lastHit.t < 450 ? Physics.lastHit.beat : 0;
   const dynK = .6 + .95*clamp(Physics.ampShown, 0, 1);            // pp 0.6배 ~ ff 1.55배
@@ -1419,6 +1439,26 @@ function drawRipples(t){
     ctx.restore();
   }
 }
+/* 타점 확정 HUD — 확정 시각·간격(ms)·BPM (무대 우측 상단) */
+function drawBeatHUD(t){
+  const { W } = Stage, st = Physics.state(t), lh = Physics.lastHit;
+  const fs = clamp(W*.024, 11, 14), x = W - 10, y0 = 10;
+  let l1, l2, col = 'rgba(255,255,255,.85)';
+  if(st === 'idle'){ l1 = '♩ 타점 대기'; l2 = '내려찍으면 타점 확정'; col = 'rgba(255,255,255,.6)'; }
+  else if(st === 'stopped'){ l1 = '⏸ 연주 멈춤'; l2 = `마지막 타점 ${((t - Physics.lastBeatT)/1000).toFixed(1)}초 전`; col = 'rgba(255,255,255,.6)'; }
+  else if(st === 'first'){ l1 = `♩ 기준 타점 (1타점)`; l2 = '다음 타점부터 BPM 계산'; }
+  else { l1 = `♩ ${Math.round(Physics.bpm)} BPM`; l2 = `간격 ${Math.round(Physics.lastInterval)}ms → ${Math.round(Physics.rawBpm)}`; }
+  const since = lh ? `#${Physics.beatsTotal} 확정 +${((lh.t - (Session.startT || lh.t))/1000).toFixed(2)}s` : '';
+  ctx.save(); ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+  ctx.font = `800 ${fs*1.25}px system-ui`; let w = ctx.measureText(l1).width;
+  ctx.font = `600 ${fs}px system-ui`; w = Math.max(w, ctx.measureText(l2).width, since ? ctx.measureText(since).width : 0);
+  ctx.fillStyle = 'rgba(10,8,22,.55)'; ctx.fillRect(x - w - 8, y0 - 4, w + 14, (since ? fs*3.9 : fs*2.7) + 6);
+  const fresh = lh && t - lh.t < 250;
+  ctx.font = `800 ${fs*1.25}px system-ui`; ctx.fillStyle = fresh ? '#f5c451' : col; ctx.fillText(l1, x, y0);
+  ctx.font = `600 ${fs}px system-ui`; ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillText(l2, x, y0 + fs*1.5);
+  if(since){ ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillText(since, x, y0 + fs*2.7); }
+  ctx.restore();
+}
 function draw(t){
   ctx.setTransform(Stage.dpr, 0, 0, Stage.dpr, 0, 0);
   drawBackground(t);
@@ -1427,6 +1467,7 @@ function draw(t){
   drawGuide(t);
   drawTrails(t);
   drawRipples(t);
+  drawBeatHUD(t);
   Mission.drawFront(t);
 }
 
@@ -1461,12 +1502,15 @@ function itemsHTML(items){
   }).join('');
 }
 function updateUI(t){
-  const { bpm } = Physics.displayBpm(t);
-  if(bpm){
+  const pst = Physics.state(t);
+  if(pst === 'playing'){
+    const bpm = Physics.bpm;
     ui.bpmVal.textContent = Math.round(bpm);
-    ui.bpmTerm.textContent = tempoName(bpm).split(' · ')[0];
+    ui.bpmTerm.textContent = `${Math.round(Physics.lastInterval)}ms · ${tempoName(bpm).split(' · ')[0]}`;
     ui.bpmBar.style.width = clamp((bpm - CONFIG.bpm.gaugeMin)/(CONFIG.bpm.gaugeMax - CONFIG.bpm.gaugeMin), 0, 1)*100 + '%';
-  } else { ui.bpmVal.textContent = '--'; ui.bpmTerm.textContent = '대기'; ui.bpmBar.style.width = '0%'; }
+  } else if(pst === 'first'){ ui.bpmVal.textContent = '1타점'; ui.bpmTerm.textContent = '기준 대기 · 한 번 더!'; ui.bpmBar.style.width = '0%'; }
+  else if(pst === 'stopped'){ ui.bpmVal.textContent = '--'; ui.bpmTerm.textContent = '멈춤 · 대기'; ui.bpmBar.style.width = '0%'; }
+  else { ui.bpmVal.textContent = '--'; ui.bpmTerm.textContent = '타점 대기'; ui.bpmBar.style.width = '0%'; }
 
   const a = Physics.ampShown, d = dynOf(a);
   ui.ampVal.textContent = d.mark;
@@ -1474,7 +1518,7 @@ function updateUI(t){
   ui.ampBar.style.width = (a*100) + '%';
 
   const n = Physics.meter;
-  const live = Physics.lastBeatT && t - Physics.lastBeatT < CONFIG.phraseResetMs;
+  const live = Physics.lastBeatT && t - Physics.lastBeatT < CONFIG.stopMs;
   const next = live ? Physics.beatInBar % n + 1 : 1;
   const hit = Physics.lastHit && t - Physics.lastHit.t < 300 ? Physics.lastHit.beat : 0;
   ui.dots.forEach((el, i) => { el.classList.toggle('hit', hit === i+1); el.classList.toggle('next', next === i+1 && !hit); });
