@@ -82,6 +82,17 @@
   .status-chip{position:absolute;left:50%;top:8px;transform:translateX(-50%);max-width:calc(100% - 150px);font-size:12.5px;text-align:center;
     padding:7px 12px;border-radius:99px;background:rgba(10,8,22,.72);border:1px solid var(--line);
     backdrop-filter:blur(6px);pointer-events:none;line-height:1.35}
+  .cue-banner{position:absolute;left:50%;top:46px;transform:translateX(-50%);max-width:min(560px,calc(100% - 160px));
+    padding:8px 16px 10px;border-radius:14px;text-align:center;font-weight:800;font-size:15.5px;line-height:1.3;pointer-events:none;
+    background:rgba(18,12,38,.7);border:1.5px solid rgba(255,255,255,.18);backdrop-filter:blur(4px);overflow:hidden;
+    transition:opacity .3s,font-size .3s,padding .3s;z-index:2}
+  .cue-banner.hidden{opacity:0}
+  .cue-banner.soon{border-color:rgba(245,196,81,.9);color:#ffe2a0;animation:cbPulse .55s ease-in-out infinite alternate}
+  .cue-banner.now{border-color:rgba(110,231,168,.85);color:#d8ffe9}
+  .cue-banner.calm{font-size:12.5px;padding:5px 12px 6px;opacity:.82}
+  .cue-banner #cb-bar{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--gold)}
+  .cue-banner.now #cb-bar{display:none}
+  @keyframes cbPulse{from{box-shadow:0 0 0 rgba(245,196,81,0)}to{box-shadow:0 0 20px rgba(245,196,81,.6)}}
   .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;
     background:rgba(9,7,20,.88);backdrop-filter:blur(4px);overflow-y:auto}
   .overlay.hidden{display:none}
@@ -196,6 +207,8 @@
     .panel{max-height:none;overflow:visible;min-width:0}
     .si-goal{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .status-chip{top:auto;bottom:22px;max-width:calc(100% - 20px)}
+    .cue-banner{top:64px;max-width:calc(100% - 24px);font-size:13.5px;padding:6px 12px 8px}
+    .cue-banner.calm{font-size:11.5px}
     .mission-items{flex-direction:row;flex-wrap:wrap;gap:2px 10px}
     .mission-items li{font-size:10.5px}
     .fb{display:none}
@@ -260,6 +273,7 @@
         <video id="video" playsinline muted autoplay></video>
         <canvas id="canvas"></canvas>
         <div id="status-chip" class="status-chip">단계를 선택하면 시작합니다</div>
+        <div id="cue-banner" class="cue-banner hidden" aria-live="polite"><span id="cb-text"></span><i id="cb-bar"></i></div>
 
         <div id="start-overlay" class="overlay">
           <div class="ov-box">
@@ -401,7 +415,7 @@ const STAGES = [
   { no:9,  title:'변칙 리듬 · 페르마타',  meter:4, mission:'fermata',  target:3, fermataTarget:2, fermataMs:1500,
     learn:'강조 타점과 늘임표(𝄐)', goal:'강조 타점(f 이상) 3번 + 1.5초 이상 멈췄다가 다시 시작하기 2번' },
   { no:10, title:'나만의 지휘 무대 · 파이널', meter:4, mission:'final',
-    learn:'박자·셈여림·빠르기 종합', goal:'기본 박자 → 셈여림 → 템포 변화 → 페르마타, 4개 구간을 차례로 완주' },
+    learn:'박자·셈여림·빠르기 종합', goal:'도입 → 전개 → 클라이맥스 → 종결 → 페르마타 피날레까지 실제 곡을 지휘해 완주' },
 ];
 
 /* =====================================================================
@@ -858,18 +872,22 @@ const MISSIONS = {
     }
   },
   cue:{
-    init:()=>({ n:0, side:null, since:0, wait:performance.now() + 800, last:null, flash:null }),
+    init:()=>({ n:0, side:null, since:0, wait:performance.now() + 2600, last:null, flash:null, nextSide:null }),
     onTick(s, t, dt, st){
-      if(!s.side && t >= s.wait){
-        s.side = !s.last ? (Math.random() < .5 ? 'left' : 'right') : (Math.random() < .7 ? (s.last === 'left' ? 'right' : 'left') : s.last);
-        s.since = t; Sound.cue();
+      if(!s.side && !s.nextSide && t >= s.wait - 1800){            // 1.8초 전 예고
+        s.nextSide = !s.last ? (Math.random() < .5 ? 'left' : 'right') : (Math.random() < .7 ? (s.last === 'left' ? 'right' : 'left') : s.last);
+        Director.preview(`잠시 후 ${s.nextSide === 'left' ? '← ' + STAGE_CONFIG.sections.left : STAGE_CONFIG.sections.right + ' →'} 큐 사인을 준비하세요!`, t, 1800);
+      }
+      if(!s.side && s.nextSide && t >= s.wait){
+        s.side = s.nextSide; s.nextSide = null; s.since = t; Sound.cue();
+        Director.showNow(`🎯 지금! ${s.side === 'left' ? '← ' + STAGE_CONFIG.sections.left : STAGE_CONFIG.sections.right + ' →'} 쪽으로 큐!`, t);
       }
       if(!s.side || t - s.since < 250) return;
       for(const h of Physics.hands.values()){
         if(!(h.sx !== null && t - h.lastSeen < 400)) continue;
         const zone = h.sx < Stage.W*.22 ? 'left' : h.sx > Stage.W*.78 ? 'right' : null;
         if(zone === s.side){
-          s.n++; s.flash = { t, side:s.side }; s.last = s.side; s.side = null; s.wait = t + 1300;
+          s.n++; s.flash = { t, side:s.side }; s.last = s.side; s.side = null; s.wait = t + 3000;
           toast(`🎯 ${STAGE_CONFIG.sections[zone]} 큐 사인 성공!`, 1300); Orchestra.cue(zone, 1); Sound.playBeat({ beat:1, measure:s.n, amp:.7, bpm:90, meter:4 });
           break;
         }
@@ -913,46 +931,14 @@ const MISSIONS = {
     drawFront(s, t, st){ drawFermata(s, t, st.fermataMs); }
   },
   final:{
-    phases:[
-      { name:'① 4/4 기본 박자', items:s=>[{ label:'4박 도형대로 정확한 타점', cur:s.ok, max:8 }] },
-      { name:'② 셈여림 대비', items:s=>[{ label:'여리게 (pp~p)', cur:s.soft, max:2 }, { label:'세게 (f~ff)', cur:s.loud, max:2 }] },
-      { name:'③ 템포 변화', items:s=>[{ label:'느리게 (80 BPM 이하) 연속', cur:s.slowDone ? 3 : s.slow, max:3 }, { label:'빠르게 (100 BPM 이상) 연속', cur:s.fastDone ? 3 : s.fast, max:3 }] },
-      { name:'④ 페르마타와 마무리', items:s=>[{ label:'1.5초 멈춘 뒤 다시 시작', cur:s.ferm, max:1 }] },
-    ],
-    init:()=>({ phase:0, ok:0, soft:0, loud:0, slow:0, fast:0, slowDone:false, fastDone:false, ferm:0, still:0, run:0, flash:0 }),
-    onBeat(s, ev){
-      if(s.phase === 0 && ev.ok === true) s.ok++;
-      if(s.phase === 1){ if(ev.amp <= CONFIG.softAmp) s.soft++; if(ev.amp >= CONFIG.loudAmp) s.loud++; }
-      if(s.phase === 2){ tempoOnBeat(s, ev, 80, 100); if(s.slow >= 3) s.slowDone = true; if(s.fast >= 3) s.fastDone = true; }
-      const f = fermataOnBeat(s, ev, 1500);
-      if(s.phase === 3 && f) s.ferm++;
-      this.advance(s);
-    },
-    onTick(s, t, dt){ stillAccumulate(s, t, dt); },
-    advance(s){
-      const done = it => it.every(i => i.cur >= i.max);
-      while(s.phase < 4 && done(this.phases[s.phase].items(s))){
-        s.phase++;
-        if(s.phase < 4){ toast(`✨ 구간 통과! 다음: ${this.phases[s.phase].name}`, 2000); Sound.cue(); }
-        Orchestra.cue('left', .9); Orchestra.cue('right', .9);
-      }
-    },
-    progress(s){
-      if(s.phase >= 4) return 1;
-      const it = this.phases[s.phase].items(s);
-      const frac = it.reduce((a, i) => a + Math.min(i.cur/i.max, 1), 0) / it.length;
-      return (s.phase + frac) / 4;
-    },
-    items(s){ return this.phases.map((p, i) => {
-      if(i < s.phase) return { label:p.name, cur:1, max:1, text:'통과' };
-      if(i > s.phase) return { label:p.name, cur:0, max:1, text:'대기' };
-      const it = p.items(s);
-      return { label:p.name + ' — ' + it.map(x => `${x.label} ${Math.min(x.cur,x.max)}/${x.max}`).join(', '), cur:0, max:1, text:'진행 중' };
-    }); },
-    note:(s)=> s.phase === 0 ? '4박 도형(아래→안→바깥→위)을 정확하게!' : s.phase === 1 ? '작게 2번, 크게 2번 표현해 보세요'
-      : s.phase === 2 ? '느리게 → 빠르게, 템포를 확 바꿔 보세요'
-      : s.phase === 3 ? (s.run < 3 ? '박자를 조금 더 저은 뒤 손을 멈춰 페르마타!' : s.still > 300 ? `𝄐 멈춤 ${(s.still/1000).toFixed(1)}초 / 1.5초` : '마지막! 손을 멈춰 1.5초 늘인 뒤 다시 타점') : '완주!',
-    drawFront(s, t){ if(s.phase === 3 || t - s.flash < 900) drawFermata(s, t, 1500); }
+    init:()=>({}),
+    progress(){ return Director.progressFinal(); },
+    items(){ return Director.sections.map((sec, i) => ({ label:`${sec.name} — ${sec.check.label}`, cur:Director.results[i] ? 1 : 0, max:1, text:Director.statusOf(i) })); },
+    note:()=> Director.done ? '🎉 피날레! 브라보!' : (Director.sec ? `${Director.sec.name}: ${Director.sec.now || DEMANDS[Director.sec.demand].now}` : ''),
+    drawFront(s, t){
+      const sec = Director.sec;
+      if(sec && sec.demand === 'fermata' || t - Director.fermFlash < 900) drawFermata({ run:3, still:Director.still, flash:Director.fermFlash }, t, 1500);
+    }
   },
 };
 function drawFermata(s, t, minMs){
@@ -968,6 +954,322 @@ function drawFermata(s, t, minMs){
   ctx.strokeStyle = k >= 1 ? '#6ee7a8' : '#f5c451'; ctx.lineWidth = 4; ctx.stroke();
   ctx.restore();
 }
+
+/* =====================================================================
+   음악 엔진 v2 — 외부 음원 없이 Web Audio로 멜로디 + 화성 + 베이스 + 리듬 생성
+   · 연주는 '확정된 타점'마다 한 박씩 진행 (지휘 템포 = 연주 템포)
+   · 단계 성격별 스타일: 1박(코랄) · 2/4(행진곡) · 3/4(왈츠) · 4/4(오케스트라) · 10단계(작곡된 파이널 곡)
+   · 강약(진폭) → 음량 + 화음 두께(성부 수) + 밝기(필터) + 금관·팀파니 투입
+   ===================================================================== */
+const SCALE = [0,2,4,5,7,9,11];
+function degMidi(key, deg){ const o = Math.floor(deg/7), d = ((deg % 7) + 7) % 7; return key + SCALE[d] + 12*o; }
+function chordOf(key, root, seventh){ const c = [degMidi(key, root), degMidi(key, root+2), degMidi(key, root+4)]; if(seventh) c.push(degMidi(key, root+6)); return c; }
+/* 스타일별 조성과 8마디 화성 진행(도수: 0=I, 1=ii, 3=IV, 4=V, 5=vi) — 프레이즈마다 다른 진행으로 변주 */
+const STYLES = {
+  chorale:  { key:60, prog:[[0,5,3,4,0,3,4,0],[0,3,1,4,5,3,4,0]] },
+  march:    { key:65, prog:[[0,3,4,0,0,3,4,0],[0,5,1,4,0,3,4,0],[5,1,4,0,3,4,4,0]] },
+  waltz:    { key:62, prog:[[0,0,3,0,4,4,0,0],[0,5,1,4,0,3,4,0],[5,5,1,4,3,0,4,0]] },
+  orchestra:{ key:60, prog:[[0,5,3,4,0,3,4,0],[0,3,1,4,5,3,4,0],[5,3,0,4,5,1,4,0],[0,4,5,2,3,0,4,0]] },
+};
+/* 10단계 파이널 곡 (C장조, 4/4) — 도입 → 전개 → 클라이맥스 → 종결 · 구간마다 지휘 미션이 붙음
+   chords: 마디별 화음 도수, mel: 마디별 4박 멜로디(MIDI), check: 구간 통과 조건 */
+const FINAL_SCORE = [
+  { name:'도입', demand:'intro', bars:4, texture:'soft', check:{ type:'ok', need:6, label:'4박 도형 정확한 타점' },
+    chords:[0,3,4,0], mel:[[76,79,77,76],[77,81,79,77],[74,79,77,74],[72,76,79,72]] },
+  { name:'전개 Ⅰ', demand:'soft', bars:2, texture:'thin', check:{ type:'soft', need:2, label:'여린 타점 (pp~p)' },
+    chords:[5,3], mel:[[76,72,69,72],[77,76,74,72]] },
+  { name:'전개 Ⅱ', demand:'loud', bars:2, texture:'build', check:{ type:'loud', need:2, label:'센 타점 (f~ff)' },
+    chords:[1,4], mel:[[74,77,81,77],[79,83,86,83]] },
+  { name:'클라이맥스', demand:'climax', bars:4, texture:'tutti', check:{ type:'fast', need:3, label:'100 BPM 이상 연속' },
+    chords:[0,3,5,4], mel:[[84,83,84,88],[89,88,86,84],[88,84,81,84],[86,83,79,83]] },
+  { name:'종결 · 리타르단도', demand:'slow', bars:2, texture:'build', check:{ type:'slow', need:3, label:'80 BPM 이하 연속' },
+    now:'🐢 점점 느리게 (80 BPM 이하)', chords:[3,4], mel:[[81,79,77,76],[74,77,79,83]] },
+  { name:'피날레 · 페르마타', demand:'fermata', bars:0, untilFermata:true, texture:'tutti', check:{ type:'fermata', need:1, label:'1.5초 멈춘 뒤 마지막 타점' },
+    chords:[4], mel:[[86,86,86,86]] },
+];
+/* 지휘 요구(구간) 문구 — soon: 1.5~2초 전 예고, now: 구간 시작 시 표시 */
+const DEMANDS = {
+  normal:  { now:'♩ 박자를 일정하게 이어 가요' },
+  intro:   { soon:'잠시 후 연주가 시작돼요! 4박 도형을 준비하세요', now:'🎼 도입 · 4박 도형을 또렷하게 (mp)' },
+  soft:    { soon:'잠시 후 여리게(pp~p) 줄여 보세요!',  now:'🤫 여리게 (pp~p) · 작게 지휘' },
+  loud:    { soon:'잠시 후 크게(f~ff) 지휘해 보세요!',  now:'💥 크게 (f~ff) · 팔을 크게' },
+  slow:    { soon:'잠시 후 템포를 느리게 늦춰 보세요!', now:'🐢 느리게 (80 BPM 이하)' },
+  fast:    { soon:'잠시 후 템포를 빠르게 올려 보세요!', now:'🐇 빠르게 (100 BPM 이상)' },
+  climax:  { soon:'잠시 후 클라이맥스! 크고 빠르게 준비!', now:'🔥 클라이맥스 · 크고 빠르게 (ff · 100 BPM↑)' },
+  fermata: { soon:'잠시 후 지휘를 멈추고(페르마타) 대기해 보세요!', now:'𝄐 멈추고 1.5초 대기 → 다시 내려찍기' },
+  leftHand:{ soon:'잠시 후 왼손/큐 사인을 준비하세요!', now:'🙌 지금 왼손을 신호 라인 위로!' },
+};
+/* 단계별 구간 대본 (beats: 이 구간의 타점 수) — 없는 단계는 normal 반복 */
+const STAGE_SCRIPTS = {
+  5:[ { beats:8, demand:'normal' }, { beats:8, demand:'soft' }, { beats:4, demand:'normal' }, { beats:8, demand:'loud' } ],
+  6:[ { beats:12, demand:'slow' }, { beats:12, demand:'fast' } ],
+  7:[ { beats:8, demand:'normal' }, { beats:8, demand:'leftHand' } ],
+  9:[ { beats:8, demand:'normal' }, { beats:4, demand:'loud' }, { beats:4, demand:'normal' }, { demand:'fermata', untilFermata:true, maxBeats:12 } ],
+};
+
+/* ---------- 악기 소리 (Sound에 추가) ---------- */
+Object.assign(Sound, {
+  setupFx(){
+    if(this.wetIn) return;
+    const c = this.ctx, len = Math.round(c.sampleRate*1.8), ir = c.createBuffer(2, len, c.sampleRate);
+    for(let ch=0; ch<2; ch++){ const d = ir.getChannelData(ch); for(let i=0;i<len;i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, 3); }
+    const conv = c.createConvolver(); conv.buffer = ir;
+    this.wetIn = c.createGain(); this.wetIn.gain.value = 1;
+    const wet = c.createGain(); wet.gain.value = .22;
+    this.wetIn.connect(conv); conv.connect(wet); wet.connect(this.master);
+    const nl = c.sampleRate*1.4, nb = c.createBuffer(1, nl, c.sampleRate), nd = nb.getChannelData(0);
+    for(let i=0;i<nl;i++) nd[i] = Math.random()*2-1;
+    this.noiseLong = nb;
+  },
+  note(midi, t0, dur, vol, o = {}){
+    const c = this.ctx, f = c.createBiquadFilter(), g = c.createGain();
+    f.type = 'lowpass'; f.frequency.value = o.cutoff || 4000; f.Q.value = o.q || .7;
+    f.connect(g); g.connect(this.master); if(o.wet !== 0 && this.wetIn) g.connect(this.wetIn);
+    const dets = o.detune ? [-o.detune, o.detune] : [0];
+    dets.forEach(dt => { const osc = c.createOscillator(); osc.type = o.type || 'triangle'; osc.frequency.value = this.mtof(midi);
+      osc.detune.value = dt; osc.connect(f); osc.start(t0); osc.stop(t0 + dur + .1); });
+    const atk = o.attack || .01, v = Math.max(vol, .0003) / (dets.length > 1 ? 1.5 : 1);
+    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + atk);
+    g.gain.exponentialRampToValueAtTime(Math.max(v*(o.sus == null ? .4 : o.sus), .0002), t0 + Math.max(atk + .03, dur*.55));
+    g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    if(o.sweep){ f.frequency.setValueAtTime(o.cutoff*.35, t0); f.frequency.exponentialRampToValueAtTime(o.cutoff, t0 + .07); }
+  },
+  pad(notes, t0, dur, vol, cutoff){ notes.forEach(m => this.note(m, t0, dur, vol*.32, { type:'sawtooth', detune:7, attack:.09, sus:.8, cutoff })); },
+  bass(m, t0, dur, vol){ this.note(m, t0, dur, vol*.75, { type:'triangle', cutoff:900, sus:.55, wet:0 }); },
+  pluck(m, t0, vol, cutoff){ this.note(m, t0, .24, vol, { type:'triangle', attack:.004, sus:.12, cutoff:cutoff || 3200 }); },
+  lead(m, t0, dur, vol, bright){ this.note(m, t0, dur, vol, { type:'triangle', attack:.025, sus:.65, cutoff:bright });
+    this.note(m + 12, t0, dur*.6, vol*.12, { type:'sine', sus:.5 }); },
+  brass(notes, t0, dur, vol, cutoff){ notes.forEach(m => this.note(m, t0, dur, vol*.26, { type:'sawtooth', attack:.035, sus:.55, cutoff, sweep:true, q:2.2 })); },
+  timp(t0, vol, f0 = 98, len = .7){ const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(f0*1.3, t0); o.frequency.exponentialRampToValueAtTime(f0, t0 + .08);
+    g.gain.setValueAtTime(Math.max(vol, .0003), t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + len);
+    o.connect(g); g.connect(this.master); if(this.wetIn) g.connect(this.wetIn); o.start(t0); o.stop(t0 + len + .05); },
+  snare(t0, vol){ const c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.noise; f.type = 'bandpass'; f.frequency.value = 1900; f.Q.value = .9;
+    g.gain.setValueAtTime(Math.max(vol, .0003), t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + .13);
+    s.connect(f); f.connect(g); g.connect(this.master); s.start(t0); s.stop(t0 + .15); },
+  cymbal(t0, vol, len = 1.3){ const c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.noiseLong; f.type = 'highpass'; f.frequency.value = 6500;
+    g.gain.setValueAtTime(Math.max(vol, .0003), t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + len);
+    s.connect(f); f.connect(g); g.connect(this.master); if(this.wetIn) g.connect(this.wetIn); s.start(t0); s.stop(t0 + len); },
+});
+
+/* ---------- 작곡·연주기: 확정 타점마다 이번 박의 음들을 예약 ---------- */
+const Composer = {
+  prevMel:72, heldAt:0,
+  styleFor(st){ return st.no === 10 ? 'final' : st.meter === 1 ? 'chorale' : st.meter === 2 ? 'march' : st.meter === 3 ? 'waltz' : 'orchestra'; },
+  pick(cands, target, allowRepeat){
+    cands.sort((a, b) => Math.abs(a - target) - Math.abs(b - target));
+    const m = (!allowRepeat && cands[0] === this.prevMel && cands.length > 1) ? cands[1] : cands[0];
+    this.prevMel = m; return m;
+  },
+  /* 프레이즈(8마디) 윤곽을 따라 강박은 화음음, 약박은 음계음으로 선율 생성 — 프레이즈마다 윤곽·음역 변주 */
+  melodyFor(styleKey, bar, beat, meter, ch){
+    const K = STYLES[styleKey].key + 12;
+    const phrase = Math.floor((bar-1)/8), pb = (bar-1) % 8, len = 8*meter, pos = pb*meter + (beat-1);
+    let c = Math.sin(Math.PI*pos/len);
+    if(phrase % 2) c = Math.sin(Math.PI*(pos/len)*2 + .5)*.55 + .25;
+    const target = K + 2 + c*9 + (phrase % 4 === 3 ? 3 : 0);
+    if(pb === 7 && beat === meter) return this.pick([K, K + 12], target, true);
+    const pcs = beat === 1 ? ch.map(m => m % 12) : SCALE.map(x => (STYLES[styleKey].key + x) % 12);
+    const cands = []; for(let m = K - 5; m <= K + 19; m++) if(pcs.includes(m % 12)) cands.push(m);
+    return this.pick(cands, target, false);
+  },
+  passing(from, to, key){ // 두 음 사이 경과음 (음계음)
+    const dir = to > from ? 1 : -1; let m = from + dir;
+    while(!SCALE.map(x => (key + x) % 12).includes(((m % 12) + 12) % 12)) m += dir;
+    return m;
+  },
+  onBeat(ev, pos){
+    const st = Mission.stage;
+    if(!Sound.ready() || !st || Mission.paused) return;
+    Sound.setupFx();
+    const S = Sound, t0 = S.ctx.currentTime + .01, style = this.styleFor(st);
+    const a = clamp(ev.amp, .03, 1), iv = clamp((Physics.lastInterval || 650)/1000, .28, 1.6);
+    const vol = .07 + .5*Math.pow(a, 1.1);                  // 음량
+    const bright = 700 + a*a*6500;                          // 밝기(배음)
+    let thick = a < .3 ? 0 : a < .6 ? 1 : 2;                // 화음 두께
+    const beat = ev.beat, bar = Math.max(1, ev.measure);
+    if(style === 'final') return this.playFinal(ev, pos, t0, a, iv, vol, bright, thick);
+    const sty = STYLES[style];
+    const prog = sty.prog[Math.floor((bar-1)/8) % sty.prog.length];
+    const deg = prog[(bar-1) % 8], ch = chordOf(sty.key, deg, thick === 2 && deg === 4);
+    const mel = this.melodyFor(style, bar, beat, ev.meter, ch);
+
+    if(style === 'chorale'){                                   // 1박: 숨 쉬는 코랄
+      S.pad(thick ? ch.concat(ch[0] + 12) : ch, t0, iv*1.5, vol, bright*.8);
+      S.bass(ch[0] - 12, t0, iv*1.3, vol*.8);
+      S.lead(mel, t0, iv*1.2, vol*.42, bright);
+      if(thick === 2) S.timp(t0, vol*.5);
+    } else if(style === 'march'){                              // 2/4 행진곡: 쿵-짝, 뒷박 화음, 붓점 음형
+      S.bass((beat === 1 ? ch[0] : ch[2]) - 24, t0, iv*.75, vol*.9);
+      if(beat === 1) S.timp(t0, vol*.8, 82, .35); else S.snare(t0, vol*.45);
+      S.lead(mel, t0, iv*.62, vol*.45, bright);
+      ch.forEach(m => S.pluck(m, t0 + iv*.5, vol*.22, 2400 + a*3000));
+      if(a > .25){ const nx = this.passing(mel, mel + (beat === 1 ? 2 : -2), sty.key); S.lead(nx, t0 + iv*.75, iv*.24, vol*.35, bright); }
+      if(thick >= 1) S.brass([ch[0], ch[2]], t0, iv*.5, vol*.8, 1400 + a*3500);
+      if(thick === 2 && beat === 1 && (bar % 4) === 1) S.cymbal(t0, vol*.18, .9);
+    } else if(style === 'waltz'){                              // 3/4 왈츠: 쿵-짝-짝, 1박 긴 선율
+      const moving = bar % 2 === 0;
+      if(beat === 1){
+        S.bass(ch[0] - 24, t0, iv*1.3, vol);
+        if(thick >= 1) S.pad(ch, t0, iv*2.8, vol*.8, bright*.7);
+        S.lead(mel, t0, moving ? iv*.95 : iv*2.6, vol*.48, bright);
+      } else {
+        ch.forEach(m => S.pluck(m + (beat === 3 ? 0 : 0), t0, vol*.2, 2000 + a*3000));
+        if(moving) S.lead(mel, t0, iv*.9, vol*.4, bright);
+        if(thick === 2 && beat === 2) S.brass([ch[1] + 12], t0, iv*.6, vol*.6, 1800 + a*3000);
+      }
+    } else {                                                   // 4/4 오케스트라
+      if(beat === 1 || beat === 3){
+        S.bass((beat === 1 ? ch[0] : ch[2]) - 24, t0, iv*1.8, vol);
+        S.pad(thick ? ch.concat(ch[0] + 12) : ch, t0, Math.min(iv*(beat === 1 ? 3.8 : 1.9), 3.2), vol*(beat === 1 ? 1 : .7), bright*.75);
+        if(thick === 2){ S.brass(ch, t0, iv*.7, vol, 1500 + a*4000); if(beat === 1) S.timp(t0, vol*.9); }
+      } else {
+        S.pluck(ch[0] - 12, t0, vol*.35, 1200);
+      }
+      S.lead(mel, t0, iv*.92, vol*.46, bright);
+      if(thick === 2) S.lead(mel + 12, t0, iv*.6, vol*.14, bright);
+      if(a > .45){ const nx = this.passing(mel, mel + ((bar + beat) % 2 ? 2 : -2), sty.key); S.lead(nx, t0 + iv*.5, iv*.45, vol*.32, bright); }
+      if(thick === 2 && beat === 1 && bar % 4 === 1) S.cymbal(t0, vol*.15);
+    }
+  },
+  playFinal(ev, pos, t0, a, iv, vol, bright, thick){
+    const S = Sound, sec = pos && pos.sec; if(!sec) return;
+    const bi = pos.beatIdx, bar = Math.floor(bi/4), beat = bi % 4 + 1;
+    const deg = sec.chords[bar % sec.chords.length], mel = sec.mel[bar % sec.mel.length][beat - 1];
+    const ch = chordOf(60, deg, deg === 4 && sec.texture !== 'thin');
+    if(sec.texture === 'soft') thick = Math.min(thick, 1);
+    if(sec.texture === 'thin') thick = 0;
+    if(sec.texture === 'tutti') thick = Math.max(thick, 1);
+    if(beat === 1 || beat === 3){
+      S.bass((beat === 1 ? ch[0] : ch[2]) - 24, t0, iv*1.8, vol);
+      S.pad(thick ? ch.concat(ch[0] + 12) : ch, t0, Math.min(iv*(beat === 1 ? 3.8 : 1.9), 3.2), vol*(sec.texture === 'thin' ? .6 : 1), bright*.8);
+      if(thick === 2 || (sec.texture === 'tutti' && a > .45)){ S.brass(ch, t0, iv*.8, vol, 1500 + a*4500); if(beat === 1) S.timp(t0, vol); }
+    } else S.pluck(ch[0] - 12, t0, vol*.35, 1200);
+    if(sec.untilFermata){ S.lead(mel, t0, iv*.9, vol*.45, bright); return; }
+    S.lead(mel, t0, iv*.95, vol*.5, bright);
+    if(thick >= 1 && sec.texture !== 'soft') S.lead(mel - 12, t0, iv*.9, vol*.18, bright*.6);   // 옥타브 아래 겹침
+    if(thick === 2) S.lead(mel + 12, t0, iv*.6, vol*.15, bright);
+    if(sec.texture === 'tutti' && beat === 1 && bar % 2 === 0) S.cymbal(t0, vol*.2);
+    if(sec.texture === 'build' && beat === 4) S.timp(t0, vol*.45, 98, .3);
+  },
+  /* 페르마타: 딸림7화음을 길게 늘임 */
+  hold(){
+    if(!Sound.ready()) return; Sound.setupFx();
+    const S = Sound, t0 = S.ctx.currentTime + .02, ch = chordOf(60, 4, true), v = .09 + .3*Physics.amp;
+    S.pad(ch.concat(ch[0] - 12), t0, 4.5, v, 2600); S.lead(86, t0, 4.2, v*.6, 3500); S.bass(43 - 12, t0, 4.5, v);
+  },
+  /* 피날레: 마지막 타점에 으뜸화음 투티 + 심벌 */
+  finale(amp){
+    if(!Sound.ready()) return; Sound.setupFx();
+    const S = Sound, t0 = S.ctx.currentTime + .02, v = .2 + .45*clamp(amp, .3, 1);
+    S.pad([48, 55, 60, 64, 67, 72, 76], t0, 5, v, 5200); S.brass([60, 64, 67, 72], t0, 3.2, v, 5000);
+    S.lead(84, t0, 4.5, v*.6, 6000); S.lead(72, t0, 4.5, v*.3, 4000); S.bass(36, t0, 5, v);
+    S.timp(t0, v, 65, 1.4); S.timp(t0 + .12, v*.7, 65, 1.2); S.cymbal(t0, v*.5, 2.6);
+  },
+};
+
+/* ---------- 구간 진행 + 사전 예고 (Director) ---------- */
+const Director = {
+  sections:[], idx:0, beatsIn:0, results:[], cnt:null, still:0, holdDone:false, fermFlash:0, lastT:0,
+  banner:{ mode:null, text:'', t0:0, lead:1800 }, previewFor:-1, done:false,
+  start(stage){
+    this.final = stage.no === 10;
+    this.sections = this.final ? FINAL_SCORE.map(s => ({ ...s, beats: s.bars*4 }))
+                  : (STAGE_SCRIPTS[stage.no] || [{ beats:Infinity, demand:'normal' }]).map(s => ({ ...s }));
+    this.idx = 0; this.results = this.sections.map(() => false); this.done = false; this.lastT = performance.now();
+    this.enter(0, performance.now(), true);
+  },
+  get sec(){ return this.sections[this.idx]; },
+  enter(i, t, first){
+    this.idx = i; this.beatsIn = 0; this.still = 0; this.holdDone = false; this.previewFor = -1;
+    this.cnt = { ok:0, soft:0, loud:0, fast:0, fastBest:0, slow:0, slowBest:0, ferm:0 };
+    const s = this.sec, D = DEMANDS[s.demand];
+    if(this.final){ const tx = s.now || D.now; this.showNow(tx.includes(s.name) ? tx : `${s.name} · ${tx}`, t); }
+    else if(s.demand !== 'normal' || !first) this.showNow(s.now || D.now, t);
+    else this.banner.mode = null;
+  },
+  showNow(text, t){ this.banner = { mode:'now', text, t0:t, lead:0 }; },
+  preview(text, t, lead){ this.banner = { mode:'soon', text, t0:t, lead }; },
+  /* 타점마다: 이번 박의 위치를 돌려주고(작곡기용) 구간 조건 집계·진행 */
+  onBeat(ev){
+    if(!this.sections.length || Mission.paused) return null;
+    const meter = ev.meter;
+    if(ev.interval === 0 && this.beatsIn % meter !== 0) this.beatsIn += meter - this.beatsIn % meter;   // 멈췄다 다시 시작하면 마디 첫 박으로 맞춤
+    let s = this.sec;
+    if(isFinite(s.beats) && !s.untilFermata && this.beatsIn >= s.beats) { this.advance(ev.t); s = this.sec; }
+    const pos = { sec:s, beatIdx:this.beatsIn };
+    const c = this.cnt;
+    if(ev.ok === true) c.ok++;
+    if(ev.amp <= CONFIG.softAmp) c.soft++;
+    if(ev.amp >= CONFIG.loudAmp) c.loud++;
+    if(ev.bpmReady){ c.fast = ev.bpm >= 100 ? c.fast + 1 : 0; c.slow = ev.bpm <= 80 ? c.slow + 1 : 0;
+      c.fastBest = Math.max(c.fastBest, c.fast); c.slowBest = Math.max(c.slowBest, c.slow); }
+    if(s.demand === 'fermata' && this.still >= 1500 && this.beatsIn >= 1){
+      c.ferm++; this.fermFlash = ev.t;
+      if(this.final){ this.results[this.idx] = true; Composer.finale(ev.amp); Orchestra.cue('left', 1); Orchestra.cue('right', 1);
+        this.done = true; this.showNow('🎉 피날레! 브라보!', ev.t); return null; }
+      this.beatsIn++; this.advance(ev.t); return pos;
+    }
+    this.still = 0;
+    this.beatsIn++;
+    if(s.untilFermata && s.maxBeats && this.beatsIn >= s.maxBeats) this.advance(ev.t);
+    else if(isFinite(s.beats) && !s.untilFermata && this.beatsIn >= s.beats) this.advance(ev.t);
+    return pos;
+  },
+  passed(i){
+    const s = this.sections[i], c = this.cnt, k = s.check; if(!k) return true;
+    const v = k.type === 'ok' ? c.ok : k.type === 'soft' ? c.soft : k.type === 'loud' ? c.loud
+            : k.type === 'fast' ? c.fastBest : k.type === 'slow' ? c.slowBest : c.ferm;
+    return v >= k.need;
+  },
+  advance(t){
+    if(this.final){
+      const ok = this.passed(this.idx);
+      if(ok){ this.results[this.idx] = true; Orchestra.cue('left', .8); Orchestra.cue('right', .8);
+        if(this.idx + 1 < this.sections.length){ this.enter(this.idx + 1, t); return; } }
+      else { this.enter(this.idx, t); this.banner.text = `🔁 한 번 더! ${this.banner.text}`; toast(`🔁 ${this.sec.name} 구간을 한 번 더 연주해요`, 1600); return; }
+      return;
+    }
+    this.enter((this.idx + 1) % this.sections.length, t);
+  },
+  /* 남은 시간 ≈ 남은 타점 수 × 현재 타점 간격 → 2초 이내면 다음 구간 예고 */
+  tick(t){
+    const dt = t - this.lastT; this.lastT = t;
+    if(!this.sections.length || Mission.paused || this.done) return;
+    const s = this.sec;
+    if(s.demand === 'fermata' && Physics.lastBeatT && this.beatsIn >= 1){
+      if(Physics.primarySpeed(t) < .18) this.still += dt; else if(this.still < 400) this.still = 0;
+      if(this.still > 500 && !this.holdDone){ this.holdDone = true; if(this.final) Composer.hold(); }
+    }
+    if(!isFinite(s.beats) || s.untilFermata) return;
+    const st = Physics.state(t); if(st !== 'playing') return;
+    const nextIdx = this.final ? this.idx + 1 : (this.idx + 1) % this.sections.length;
+    const next = this.sections[nextIdx]; if(!next || this.previewFor === nextIdx) return;
+    if(this.final && !this.passed(this.idx)) return;                 // 아직 조건 미달이면 다음 구간 예고 안 함
+    const D = DEMANDS[next.demand]; if(!D.soon || (next.demand === s.demand)) return;
+    const iv = Physics.lastInterval || 700;
+    const remain = (s.beats - this.beatsIn) * iv - (t - Physics.lastBeatT);
+    if(remain <= 2000 && remain > 0){ this.previewFor = nextIdx; this.preview(this.final ? `${D.soon}` : D.soon, t, Math.max(1200, remain)); }
+  },
+  progressFinal(){
+    if(!this.sections.length) return 0;
+    const n = this.sections.length, passed = this.results.filter(Boolean).length;
+    if(passed >= n) return 1;
+    const k = this.sec.check, c = this.cnt;
+    const v = !k ? 0 : k.type === 'ok' ? c.ok : k.type === 'soft' ? c.soft : k.type === 'loud' ? c.loud : k.type === 'fast' ? c.fastBest : k.type === 'slow' ? c.slowBest : (this.still/1500);
+    return (passed + clamp(v/(k ? k.need : 1), 0, .95)) / n;
+  },
+  statusOf(i){
+    const s = this.sections[i], k = s.check, c = this.cnt;
+    if(this.results[i]) return '통과';
+    if(i !== this.idx) return '대기';
+    const v = k.type === 'ok' ? c.ok : k.type === 'soft' ? c.soft : k.type === 'loud' ? c.loud : k.type === 'fast' ? c.fastBest : k.type === 'slow' ? c.slowBest : null;
+    const left = isFinite(s.beats) && !s.untilFermata ? ` · ${Math.max(0, s.beats - this.beatsIn)}박 남음` : '';
+    return v === null ? `${(this.still/1000).toFixed(1)}/1.5초` : `${Math.min(v, k.need)}/${k.need}${left}`;
+  }
+};
 
 /* 세션 기록 (결과 화면용) */
 const Session = {
@@ -986,6 +1288,7 @@ const Mission = {
   stage:null, def:null, s:null, cleared:false, clearT:0, paused:false, lastT:0, resultTimer:null,
   start(stage){
     this.stage = stage; this.def = MISSIONS[stage.mission]; this.s = this.def.init(stage);
+    Director.start(stage);
     this.cleared = false; this.clearT = 0; this.paused = false; this.lastT = performance.now();
     clearTimeout(this.resultTimer);
     Session.reset(performance.now());
@@ -999,6 +1302,7 @@ const Mission = {
   tick(t){
     const dt = t - this.lastT; this.lastT = t;
     if(!this.def || this.paused) return;
+    Director.tick(t);
     if(this.def.onTick) this.def.onTick(this.s, t, dt, this.stage);
     this.check(t);
   },
@@ -1015,7 +1319,7 @@ const Mission = {
     this.cleared = true; this.clearT = t; this.paused = true;
     clearedStages[this.stage.no] = true; saveCleared(); markCleared();
     Orchestra.cue('left', 1); Orchestra.cue('right', 1);
-    Sound.fanfare(); toast(`🎉 MISSION CLEAR! STAGE ${this.stage.no}`, 1800);
+    if(this.stage.no !== 10) Sound.fanfare(); toast(`🎉 MISSION CLEAR! STAGE ${this.stage.no}`, 1800);
     this.resultTimer = setTimeout(() => showResult(), 1700);
   },
   drawBack(t){ if(this.def && this.def.drawBack && !this.cleared) this.def.drawBack(this.s, t, this.stage); },
@@ -1484,7 +1788,8 @@ function draw(t){
 }
 
 Physics.onBeat = ev => {
-  Sound.playBeat(ev);
+  const pos = Director.onBeat(ev);
+  Composer.onBeat(ev, pos);
   Stage.ripples.push({ x:ev.x, y:ev.y, t0:ev.t, amp:ev.amp, color: ev.beat === 1 ? '#f5c451' : '#5fd4ff' });
   Stage.flash = { beat:ev.beat, t:ev.t, dyn:dynOf(ev.amp).mark, amp:ev.amp };
   Mission.onBeat(ev);
@@ -1546,6 +1851,15 @@ function updateUI(t){
     if(html !== ui.lastItemsHTML){ ui.mItems.innerHTML = html; ui.lastItemsHTML = html; }
   }
 
+  // 사전 예고 / 현재 지휘 포인트 배너
+  const B = Director.banner, cb = $('#cue-banner');
+  if(Mission.def && B.mode && !Mission.cleared){
+    if(ui.cbText !== B.text){ $('#cb-text').textContent = B.text; ui.cbText = B.text; }
+    const calm = B.mode === 'now' && t - B.t0 > 2200;
+    cb.className = 'cue-banner ' + B.mode + (calm ? ' calm' : '');
+    if(B.mode === 'soon'){ $('#cb-bar').style.width = clamp((t - B.t0)/B.lead, 0, 1)*100 + '%';
+      if(t - B.t0 > B.lead + 1500) Director.banner.mode = null; }
+  } else cb.className = 'cue-banner hidden';
   // 무대 위 안내(상단 칩): 카메라 문제 → 미션 안내 → 입력 안내 순
   let msg;
   if((Cam.active && !Cam.landmarker) || Cam.starting) msg = Cam.statusMsg || '📷 카메라 준비 중…';
