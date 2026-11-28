@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d0b1a">
-<title>뮤직 잡 아카데미 · 음악 직업 체험 게임</title>
+<title>지휘 교육도구 · Conducting Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
@@ -29,30 +29,37 @@
   .screen.active{display:flex}
   .eyebrow{font-family:var(--sans);font-size:11px;letter-spacing:.32em;color:var(--brass);text-transform:uppercase;font-weight:500}
 
-  /* ---------- 로비: 공연 프로그램 ---------- */
-  #screen-lobby{flex-direction:column;align-items:center;justify-content:center;
-    padding:calc(48px + var(--safe-t)) 22px calc(36px + var(--safe-b));
+  /* ---------- 홈: 지휘 교육도구 ---------- */
+  #screen-home{flex-direction:column;align-items:center;justify-content:center;
+    padding:calc(44px + var(--safe-t)) 22px calc(36px + var(--safe-b));
     background:radial-gradient(900px 520px at 50% -8%,rgba(184,154,94,.10),transparent 65%),linear-gradient(#0d0f14,#0a0b0e)}
-  .lobby-inner{width:100%;max-width:760px}
-  .lobby-head{text-align:center;padding-bottom:34px;border-bottom:1px solid var(--rule)}
-  .lobby-head h1{font-family:var(--serif);font-weight:400;font-size:clamp(30px,6vw,46px);letter-spacing:.12em;margin:14px 0 10px;color:var(--ink)}
-  .lobby-head p{color:var(--mute);font-size:13.5px;letter-spacing:.06em}
-  .prog-title{display:flex;justify-content:space-between;align-items:baseline;margin:30px 0 6px}
-  .prog-title span:last-child{font-size:12px;color:var(--faint);letter-spacing:.08em}
-  .job-grid{display:flex;flex-direction:column;border-top:1px solid var(--rule)}
-  .job-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:6px 18px;text-align:left;
-    padding:22px 4px;border-bottom:1px solid var(--rule);transition:background .2s}
-  .job-row:hover{background:rgba(235,229,214,.025)}
-  .job-no{font-family:var(--serif);font-size:15px;color:var(--brass);letter-spacing:.06em}
-  .job-name{font-family:var(--serif);font-size:clamp(19px,3.4vw,23px);letter-spacing:.06em;color:var(--ink)}
-  .job-name em{font-style:italic;font-size:.68em;color:var(--mute);letter-spacing:.04em;margin-left:10px}
-  .job-desc{grid-column:2;font-size:13px;color:var(--mute);line-height:1.6;margin-top:2px}
-  .job-tags{grid-column:2;font-size:11.5px;color:var(--faint);letter-spacing:.12em;margin-top:2px}
-  .job-cta{grid-column:3;grid-row:1 / span 3;font-size:12.5px;letter-spacing:.18em;color:var(--brass2);white-space:nowrap;
-    padding:9px 0 9px 14px;border-left:1px solid var(--rule)}
-  .job-row.soon .job-name,.job-row.soon .job-no{color:var(--faint)}
-  .job-row.soon .job-cta{color:var(--faint)}
-  .lobby-foot{margin-top:28px;text-align:center;color:var(--faint);font-size:11.5px;line-height:1.8;letter-spacing:.04em}
+  .home-inner{width:100%;max-width:720px}
+  .home-head{text-align:center;padding-bottom:30px}
+  .home-head h1{font-family:var(--serif);font-weight:400;font-size:clamp(32px,7vw,50px);letter-spacing:.16em;margin:14px 0 12px;color:var(--ink)}
+  .home-head p{color:var(--ink2);font-size:14px;line-height:1.8;letter-spacing:.04em}
+  .continue{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:6px 18px;text-align:left;
+    padding:20px 4px;border-top:1px solid var(--brass);border-bottom:1px solid var(--rule);transition:background .2s}
+  .continue:hover{background:rgba(214,189,134,.04)}
+  .c-label{font-size:11px;letter-spacing:.32em;color:var(--brass2);white-space:nowrap}
+  .c-stage{font-family:var(--serif);font-size:clamp(17px,3.6vw,21px);letter-spacing:.05em;color:var(--ink);min-width:0}
+  .c-arrow{font-family:var(--serif);font-size:20px;color:var(--brass2)}
+  .home-method{margin:16px 0 0;justify-content:center}
+  .prog-title{display:flex;justify-content:space-between;align-items:baseline;margin:36px 0 6px}
+  .prog-title span:last-child{font-family:var(--serif);font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+  .chapter-list{display:flex;flex-direction:column;border-top:1px solid var(--rule)}
+  .chapter{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:4px 18px;text-align:left;
+    padding:20px 4px;border-bottom:1px solid var(--rule);transition:background .2s}
+  .chapter:hover{background:rgba(235,229,214,.025)}
+  .ch-no{grid-row:1 / span 3;font-family:var(--serif);font-size:20px;color:var(--brass)}
+  .ch-name{font-family:var(--serif);font-size:clamp(19px,3.6vw,22px);letter-spacing:.06em;color:var(--ink)}
+  .ch-name em{font-style:italic;font-size:.66em;color:var(--mute);letter-spacing:.04em;margin-left:10px}
+  .ch-desc{grid-column:2;font-size:12.5px;color:var(--mute);line-height:1.65}
+  .ch-bar{grid-column:2;height:1px;background:var(--rule);margin-top:8px}
+  .ch-bar i{display:block;height:1px;width:0;background:var(--brass2)}
+  .ch-cta{grid-column:3;grid-row:1 / span 3;font-size:12px;letter-spacing:.16em;color:var(--brass2);white-space:nowrap;padding:8px 0 8px 14px;border-left:1px solid var(--rule)}
+  .chapter.soon .ch-name,.chapter.soon .ch-no,.chapter.soon .ch-cta{color:var(--faint)}
+  .home-foot{margin-top:26px;text-align:center;color:var(--faint);font-size:10.5px;letter-spacing:.24em}
+  .home-foot:empty{display:none}
 
   /* ---------- 지휘 화면 ---------- */
   #screen-conductor{flex-direction:column;height:100dvh;overflow:hidden;overflow:clip;background:var(--bg);
@@ -254,8 +261,10 @@
     .res-btns{grid-template-columns:repeat(2,minmax(0,1fr))}
     .res-btns .btn:nth-child(3){border-left:none}
     .res-btns .btn:nth-child(n+3){border-top:1px solid var(--rule)}
-    .job-row{grid-template-columns:36px minmax(0,1fr);padding:18px 2px}
-    .job-cta{grid-column:2;grid-row:auto;border-left:none;padding:8px 0 0}
+    .chapter{grid-template-columns:32px minmax(0,1fr)}
+    .ch-cta{grid-column:2;grid-row:auto;border-left:none;padding:10px 0 0}
+    .continue{grid-template-columns:minmax(0,1fr) auto}
+    .c-label{grid-column:1 / -1}
     #btn-lobby .bk-txt{display:none}
   }
 </style>
@@ -263,27 +272,34 @@
 <body>
 <div id="app">
 
-  <!-- ===================== 메인 로비: 공연 프로그램 ===================== -->
-  <section id="screen-lobby" class="screen active">
-    <div class="lobby-inner">
-      <header class="lobby-head">
-        <div class="eyebrow">Music Job Academy</div>
-        <h1>뮤직 잡 아카데미</h1>
-        <p id="lobby-sub">음악과 직업을 만나는 체험 프로그램</p>
+  <!-- ===================== 홈: 지휘 교육도구 ===================== -->
+  <section id="screen-home" class="screen active">
+    <div class="home-inner">
+      <header class="home-head">
+        <div class="eyebrow">Conducting Studio</div>
+        <h1>지휘 교육도구</h1>
+        <p>손짓으로 박자 도형 · 빠르기 · 셈여림 · 큐 사인을 익히는 지휘 훈련</p>
       </header>
-      <div class="prog-title"><span class="eyebrow">Programme</span><span>직업을 선택하세요</span></div>
-      <div id="job-grid" class="job-grid"></div>
-      <footer class="lobby-foot" id="lobby-foot">
-        로그인·서버 저장 없음 · 카메라 영상은 이 기기 안에서만 처리되며 외부로 전송되지 않습니다.
-      </footer>
+      <button class="continue" id="btn-continue">
+        <span class="c-label" id="c-label">훈련 시작</span>
+        <span class="c-stage" id="c-stage">STAGE I · 첫 번째 호흡</span>
+        <span class="c-arrow">→</span>
+      </button>
+      <div class="seg home-method" id="home-method">
+        <button data-method="camera" class="on">카메라 손 인식</button>
+        <button data-method="touch">터치 · 마우스</button>
+      </div>
+      <div class="prog-title"><span class="eyebrow">Curriculum</span><span id="home-progress">0 / 10</span></div>
+      <div id="chapter-list" class="chapter-list"></div>
+      <footer class="home-foot" id="home-foot"></footer>
     </div>
   </section>
 
   <!-- ===================== 지휘 화면 ===================== -->
   <section id="screen-conductor" class="screen">
     <div class="topbar">
-      <button id="btn-lobby" aria-label="메인 로비로">←<span class="bk-txt">&nbsp; 로비</span></button>
-      <div class="top-title">오케스트라 지휘자</div>
+      <button id="btn-lobby" aria-label="홈으로">←<span class="bk-txt">&nbsp; 홈</span></button>
+      <div class="top-title" id="top-title">기초 지휘법</div>
       <nav id="stage-bar" class="stage-bar" aria-label="단계 선택"></nav>
     </div>
 
@@ -330,7 +346,7 @@
 
         <div id="start-overlay" class="overlay">
           <div class="ov-box">
-            <div class="eyebrow">The Conductor · Programme</div>
+            <div class="eyebrow" id="ov-eyebrow">Chapter I · Fundamentals</div>
             <h2>지휘자 스테이지</h2>
             <p>단계를 고르면 곧바로 연주가 시작됩니다. 카메라 인식이 어려우면 터치·마우스로 지휘할 수 있습니다.</p>
             <div class="seg" id="method-seg">
@@ -374,7 +390,7 @@
         <button class="btn primary" id="res-retry">다시 하기</button>
         <button class="btn" id="res-next">다음 단계</button>
         <button class="btn" id="res-select">스테이지 선택</button>
-        <button class="btn" id="res-lobby">메인 로비</button>
+        <button class="btn" id="res-lobby">홈으로</button>
       </div>
       <div class="res-sponsor" id="res-sponsor"></div>
     </div>
@@ -389,28 +405,29 @@
    [설정 0] 무대 설정 — 홀 이름·오케스트라 이름·브랜드(스폰서) 요소는 여기만 바꾸면 됩니다.
    ===================================================================== */
 const STAGE_CONFIG = {
-  hallName:'뮤직 잡 아카데미 콘서트홀',
+  hallName:'Conducting Studio',
   hallNameEn:'Music Job Academy Concert Hall',
-  orchestraName:'아카데미 청소년 오케스트라',
+  orchestraName:'스튜디오 오케스트라',
   sections:{ left:'현악 파트', right:'관악 파트' },        // 8단계 큐 사인 구역 이름
   sponsor:{ enabled:false, label:'Sponsored by', name:'', showOnStage:true }, // 스폰서십 표기
   showHallOnStage:true,                                      // 무대 우측 상단에 홀 이름 표시
 };
 
 /* =====================================================================
-   [데이터 1] 직업 테마 목록 — 새 직업은 이 배열에 객체만 추가하면 로비에 카드가 생깁니다.
+   [데이터 1] 커리큘럼(챕터) — 작곡가·곡별 지휘 챕터는 이 배열에 객체를 추가해 확장합니다.
+   stages(): 이 챕터의 단계 배열 (STAGES와 같은 형식) / status: 'active'(공개) · 'soon'(준비 중 표시) · 'hidden'(숨김)
+   예) { id:'beethoven-5', no:'II', title:'베토벤 · 교향곡 제5번', en:'Beethoven · Symphony No.5',
+         desc:'운명 동기의 페르마타와 강한 첫 타점', status:'soon', stages:() => [] },
    ===================================================================== */
-const JOBS = [
-  { id:'conductor', emoji:'🎼', en:'Conductor', title:'오케스트라 지휘자',
-    desc:'손짓 하나로 오케스트라의 빠르기·셈여림·박자를 이끄는 음악의 리더가 되어 보세요.',
-    tags:['박자','빠르기','셈여림'], status:'active', screen:'conductor' },
-  { id:'barista', emoji:'☕', en:'Barista', title:'바리스타',
-    desc:'리듬에 맞춰 커피를 내리는 카페 음악 연출가 직업 테마입니다.',
-    tags:['리듬','카페 음악'], status:'soon', screen:null },
-  { id:'curator', emoji:'🎨', en:'Curator', title:'큐레이터',
-    desc:'그림과 음악을 연결해 전시를 기획하는 직업 테마입니다.',
-    tags:['감상','전시 기획'], status:'soon', screen:null },
+const CHAPTERS = [
+  { id:'basics', no:'I', title:'기초 지휘법', en:'Fundamentals',
+    desc:'첫 타점에서 2·3·4박 도형, 셈여림과 템포, 양손과 큐 사인, 페르마타, 파이널 무대까지 10단계',
+    status:'active', stages:() => STAGES },
 ];
+let currentChapter = CHAPTERS[0];
+/* 클리어 기록 키: 기초 챕터는 기존 기록(단계 번호) 그대로, 추가 챕터는 '챕터id:번호' */
+const clearKey = (no, ch = currentChapter) => ch.id === 'basics' ? String(no) : `${ch.id}:${no}`;
+const isCleared = (no, ch) => !!clearedStages[clearKey(no, ch)];
 
 /* =====================================================================
    [데이터 2] 지휘자 1~10단계 — 학습 목표·박자(meter)·미션 종류·클리어 조건
@@ -1347,7 +1364,7 @@ const Mission = {
   check(t){
     if(this.cleared || this.progress() < 1) return;
     this.cleared = true; this.clearT = t; this.paused = true;
-    clearedStages[this.stage.no] = true; saveCleared(); markCleared();
+    clearedStages[clearKey(this.stage.no)] = true; saveCleared(); markCleared();
     Orchestra.cue('left', 1); Orchestra.cue('right', 1);
     if(this.stage.no !== 10) Sound.fanfare(); toast(`Mission Clear · Stage ${ROMAN[this.stage.no]}`, 1800);
     this.resultTimer = setTimeout(() => showResult(), 1700);
@@ -2119,7 +2136,7 @@ function showResult(){
   $('#res-acc').textContent = Session.judged ? Math.round(acc*100) + '%' : '-';
   $('#res-items').innerHTML = itemsHTML(Mission.items());
   $('#res-comment').textContent = clean(makeComment(st, cleared, acc, avgBpm, Session.maxAmp, Session.beats));
-  $('#res-next').disabled = st.no >= STAGES.length;
+  $('#res-next').disabled = st.no >= currentChapter.stages().length;
   const sp = STAGE_CONFIG.sponsor;
   $('#res-sponsor').textContent = sp.enabled && sp.name ? `${sp.label} ${sp.name}` : '';
   $('#result').classList.remove('hidden');
@@ -2134,7 +2151,7 @@ let currentStage = null, startMethod = 'camera', rafId = 0, lastUI = 0;
 function renderStages(){
   const bar = $('#stage-bar'), grid = $('#ov-grid');
   bar.innerHTML = ''; grid.innerHTML = '';
-  STAGES.forEach(s => {
+  currentChapter.stages().forEach(s => {
     const b = document.createElement('button');
     b.className = 'stage-btn'; b.dataset.no = s.no; b.title = `${s.no}단계 · ${s.title}`;
     b.textContent = s.no;
@@ -2149,11 +2166,11 @@ function renderStages(){
   markCleared();
 }
 function markCleared(){
-  document.querySelectorAll('.stage-btn, .ov-stage').forEach(el => el.classList.toggle('cleared', !!clearedStages[el.dataset.no]));
+  document.querySelectorAll('.stage-btn, .ov-stage').forEach(el => el.classList.toggle('cleared', isCleared(el.dataset.no)));
 }
 function selectStage(no){
   Sound.unlock();
-  const s = STAGES.find(x => x.no === no); if(!s) return;
+  const s = currentChapter.stages().find(x => x.no === no); if(!s) return;
   currentStage = s;
   hideResult();
   document.querySelectorAll('.stage-btn').forEach(b => b.classList.toggle('active', +b.dataset.no === no));
@@ -2175,7 +2192,7 @@ function selectStage(no){
     if(startMethod === 'camera') startCamera(); else setTouch(true);
   }
 }
-function updateClearTag(){ $('#clear-tag').classList.toggle('on', !!(currentStage && clearedStages[currentStage.no])); }
+function updateClearTag(){ $('#clear-tag').classList.toggle('on', !!(currentStage && isCleared(currentStage.no))); }
 async function startCamera(){
   setTouch(false, true);
   $('#btn-cam').disabled = true; Cam.starting = true;
@@ -2227,10 +2244,12 @@ function openStageSelect(){
 }
 
 const SCREENS = {
-  lobby:{ enter(){}, leave(){} },
+  home:{ enter(){ renderHome(); }, leave(){} },
   conductor:{
     enter(){
       resizeStage(); Physics.reset(); currentStage = null; Mission.def = null; Mission.stage = null;
+      $('#top-title').textContent = currentChapter.title; renderStages();
+      $('#ov-eyebrow').textContent = `Chapter ${currentChapter.no} · ${currentChapter.en}`;
       document.querySelectorAll('.stage-btn').forEach(b => b.classList.remove('active'));
       $('#si-no').textContent = 'STAGE —'; $('#si-title').textContent = '단계를 선택해 주세요';
       $('#si-goal').textContent = ''; ui.mItems.innerHTML = ''; ui.mBar.style.width = '0%'; ui.mPct.textContent = '0%';
@@ -2243,7 +2262,7 @@ const SCREENS = {
     leave(){ cancelAnimationFrame(rafId); stopCamera(); setTouch(false, true); hideResult(); clearTimeout(Mission.resultTimer); }
   }
 };
-let activeScreen = 'lobby';
+let activeScreen = 'home';
 function openScreen(name){
   if(!SCREENS[name]) return;
   SCREENS[activeScreen].leave();
@@ -2257,34 +2276,43 @@ function openScreen(name){
 /* =====================================================================
    로비
    ===================================================================== */
-function renderLobby(){
-  const grid = $('#job-grid'); grid.innerHTML = '';
-  JOBS.forEach((job, i) => {
-    const active = job.status === 'active';
+function nextStageNo(){
+  const st = currentChapter.stages();
+  const n = st.find(x => !isCleared(x.no));
+  return n ? n.no : st[st.length - 1].no;
+}
+function renderHome(){
+  const list = $('#chapter-list'); list.innerHTML = '';
+  CHAPTERS.filter(c => c.status !== 'hidden').forEach(ch => {
+    const active = ch.status === 'active', st = ch.stages();
+    const done = st.filter(x => isCleared(x.no, ch)).length;
     const b = document.createElement('button');
-    b.className = 'job-row' + (active ? '' : ' soon');
+    b.className = 'chapter' + (active ? '' : ' soon');
     b.innerHTML = `
-      <span class="job-no num">${String(i + 1).padStart(2, '0')}</span>
-      <span class="job-name">${job.title}<em>${job.en || ''}</em></span>
-      <span class="job-desc">${job.desc}</span>
-      <span class="job-tags">${(job.tags || []).join(' · ')}</span>
-      <span class="job-cta">${active ? '입장 →' : '준비 중'}</span>`;
+      <span class="ch-no">${ch.no}</span>
+      <span class="ch-name">${ch.title}<em>${ch.en || ''}</em></span>
+      <span class="ch-desc">${ch.desc}</span>
+      <span class="ch-bar"><i style="width:${st.length ? done/st.length*100 : 0}%"></i></span>
+      <span class="ch-cta">${active ? `단계 선택 →` : '준비 중'}</span>`;
     b.addEventListener('click', () => {
       Sound.unlock();
-      if(active && job.screen) openScreen(job.screen);
-      else toast('준비 중인 직업 테마입니다');
+      if(!active){ toast('준비 중인 챕터입니다'); return; }
+      currentChapter = ch; openScreen('conductor');
     });
-    grid.appendChild(b);
+    list.appendChild(b);
   });
+  const st = currentChapter.stages(), done = st.filter(x => isCleared(x.no)).length, nx = st.find(x => x.no === nextStageNo());
+  $('#home-progress').textContent = `${done} / ${st.length}`;
+  $('#c-label').textContent = done === 0 ? '훈련 시작' : done >= st.length ? '다시 연습' : '이어서 훈련';
+  $('#c-stage').textContent = `STAGE ${ROMAN[nx.no]} · ${nx.title}`;
   const sp = STAGE_CONFIG.sponsor;
-  $('#lobby-sub').textContent = `${STAGE_CONFIG.hallName} · 음악과 직업을 만나는 체험 프로그램`;
-  if(sp.enabled && sp.name) $('#lobby-foot').insertAdjacentHTML('beforeend', `<br>${sp.label} ${sp.name}`);
+  $('#home-foot').textContent = sp.enabled && sp.name ? `${sp.label} ${sp.name}`.toUpperCase() : '';
 }
 
 /* =====================================================================
    이벤트 연결
    ===================================================================== */
-$('#btn-lobby').addEventListener('click', () => openScreen('lobby'));
+$('#btn-lobby').addEventListener('click', () => openScreen('home'));
 $('#btn-cam').addEventListener('click', () => { Sound.unlock(); Cam.active ? stopCamera() : startCamera(); });
 $('#btn-touch').addEventListener('click', () => { Sound.unlock(); setTouch(!Touch.enabled); });
 $('#btn-sound').addEventListener('click', e => {
@@ -2308,15 +2336,19 @@ $('#sens').addEventListener('input', e => {
   const v = +e.target.value; Physics.sens = v/100;
   $('#sens-val').textContent = v;
 });
-document.querySelectorAll('#method-seg button').forEach(b => b.addEventListener('click', () => {
+document.querySelectorAll('.seg button[data-method]').forEach(b => b.addEventListener('click', () => {
   startMethod = b.dataset.method;
-  document.querySelectorAll('#method-seg button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.seg button[data-method]').forEach(x => x.classList.toggle('on', x.dataset.method === startMethod));
 }));
+$('#btn-continue').addEventListener('click', () => {
+  Sound.unlock(); currentChapter = CHAPTERS.find(c => c.status === 'active') || CHAPTERS[0];
+  const no = nextStageNo(); openScreen('conductor'); selectStage(no);
+});
 // 결과 화면 버튼
 $('#res-retry').addEventListener('click', () => { if(currentStage) selectStage(currentStage.no); });
-$('#res-next').addEventListener('click', () => { if(currentStage && currentStage.no < STAGES.length) selectStage(currentStage.no + 1); });
+$('#res-next').addEventListener('click', () => { if(currentStage && currentStage.no < currentChapter.stages().length) selectStage(currentStage.no + 1); });
 $('#res-select').addEventListener('click', openStageSelect);
-$('#res-lobby').addEventListener('click', () => openScreen('lobby'));
+$('#res-lobby').addEventListener('click', () => openScreen('home'));
 // PC: 스페이스바 = 왼손 신호(7단계)
 window.addEventListener('keydown', e => { if(e.code === 'Space' && activeScreen === 'conductor' && e.target.type !== 'range'){ Keys.space = true; e.preventDefault(); } });
 window.addEventListener('keyup', e => { if(e.code === 'Space'){ Keys.space = false; if(activeScreen === 'conductor' && e.target.type !== 'range') e.preventDefault(); } });
@@ -2326,10 +2358,10 @@ document.addEventListener('visibilitychange', () => {
 
 if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
   startMethod = 'touch';
-  document.querySelectorAll('#method-seg button').forEach(x => x.classList.toggle('on', x.dataset.method === 'touch'));
+  document.querySelectorAll('.seg button[data-method]').forEach(x => x.classList.toggle('on', x.dataset.method === 'touch'));
 }
 
-renderLobby();
+renderHome();
 renderStages();
 renderBeatDots(4);
 syncButtons();
