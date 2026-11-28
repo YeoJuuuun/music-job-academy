@@ -321,6 +321,7 @@
                 <button class="ibtn on" id="btn-sound" title="소리 켜기/끄기">소리</button>
                 <button class="ibtn" id="btn-reset" title="미션 다시 시작">다시</button>
                 <button class="ibtn" id="btn-flip" title="가이드 좌우 바꾸기">좌우</button>
+                <button class="ibtn" id="btn-pip" title="카메라 확인 화면 보기 (인식 상태 확인용)">영상</button>
               </div>
               <div class="sens-row"><span>민감도</span><input type="range" id="sens" min="0" max="100" value="50" aria-label="인식 민감도"><span id="sens-val">50</span></div>
             </div>
@@ -1520,7 +1521,7 @@ new ResizeObserver(() => updatePads()).observe($('#stage-info'));
 const ORCH_STYLE = {
   bodies:['#1c1f26','#22252c','#1a1d23','#25262a'], hair:['#121316','#1b1612','#201a14','#0f1114'],
   skin:'#a8907c', wood:'#6e4a2e', woodDark:'#46301e', brass:'#a88a52', reed:'#141416',
-  baseAlpha:.55, cameraAlpha:.42,
+  baseAlpha:.72, cameraAlpha:.72,
 };
 const Orchestra = {
   players:[], bg:null, W:0, H:0, energy:0, hl:{ left:0, right:0 }, zones:{}, lastT:0,
@@ -1553,7 +1554,7 @@ const Orchestra = {
     const c = this.bg || (this.bg = document.createElement('canvas'));
     c.width = Math.round(W*dpr); c.height = Math.round(H*dpr);
     const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-    const fTop = Hf - base*2.4;
+    const fTop = Hf - base*2.4; this.bgTop = Math.max(0, Math.floor(fTop - base*.6)); this.dpr = dpr;
     const floor = g.createLinearGradient(0, fTop, 0, H);
     floor.addColorStop(0, 'rgba(60,44,30,0)'); floor.addColorStop(.4, 'rgba(60,44,30,.16)'); floor.addColorStop(1, 'rgba(40,30,22,.32)');
     g.fillStyle = floor; g.fillRect(0, fTop, W, H - fTop);
@@ -1570,7 +1571,7 @@ const Orchestra = {
     if(sp.enabled && sp.showOnStage && sp.name){ g.font = `400 ${clamp(W*.014,9,10.5)}px ${SANS}`; g.fillStyle = 'rgba(214,189,134,.5)';
       g.fillText(`${sp.label}  ${sp.name}`.toUpperCase().split('').join(' '), W/2, ly + 16); }
   },
-  cue(side, strength){ if(side) this.hl[side] = Math.max(this.hl[side], strength); },
+  cue(side, strength){ if(!side) return; this.hl[side] = Math.max(this.hl[side], strength); if(strength >= .5) FX.cue(side, strength); },
   update(t){
     const dt = clamp(t - (this.lastT || t), 0, 100); this.lastT = t;
     // 연주 중 판단: 최근 타점 간격의 약 1.8배 안에 다음 타점이 있으면 연주, 아니면 멈춤(페르마타·대기)
@@ -1598,8 +1599,9 @@ const Orchestra = {
     const P = this.update(t), { W, H } = this;
     const base = Cam.active ? ORCH_STYLE.cameraAlpha : ORCH_STYLE.baseAlpha;
     ctx.save();
-    ctx.globalAlpha = Cam.active ? .75 : 1;
-    if(this.bg) ctx.drawImage(this.bg, 0, 0, W, H);
+    ctx.globalAlpha = 1;
+    if(this.bg){ const y0 = this.bgTop || 0, d = this.dpr || 1;            // 바닥 영역만 잘라 그림 (채움 비용 절감)
+      ctx.drawImage(this.bg, 0, y0*d, this.bg.width, this.bg.height - y0*d, 0, y0, W, H - y0); }
     // 큐 받은 파트 조명
     ['left','right'].forEach(side => {
       const h = this.hl[side]; if(h < .02) return;
@@ -1694,13 +1696,11 @@ function guideGeometry(){
 function drawBackground(t){
   const { W, H } = Stage;
   if(Cam.active && video.readyState >= 2 && video.videoWidth){
+    // 카메라는 손 좌표 추출용: 영상은 그리지 않고 무대 좌표 변환값만 계산 (확인용 작은 화면은 '영상' 버튼)
     const vw = video.videoWidth, vh = video.videoHeight, sc = Math.max(W/vw, H/vh);
-    const dw = vw*sc, dh = vh*sc, ox = (W-dw)/2, oy = (H-dh)/2;
-    Cam.map = { ox, oy, dw, dh };
-    ctx.save(); ctx.translate(W, 0); ctx.scale(-1, 1);
-    ctx.drawImage(video, ox, oy, dw, dh); ctx.restore();
-    ctx.fillStyle = 'rgba(8,9,12,.42)'; ctx.fillRect(0, 0, W, H);
-  } else {
+    const dw = vw*sc, dh = vh*sc; Cam.map = { ox:(W-dw)/2, oy:(H-dh)/2, dw, dh };
+  }
+  {
     if(!Stage.bgGrad || Stage.bgW !== W || Stage.bgH !== H){
       const g = ctx.createLinearGradient(0, 0, 0, H);
       g.addColorStop(0, '#07080b'); g.addColorStop(.55, '#0c0f16'); g.addColorStop(1, '#14110d');
@@ -1835,19 +1835,164 @@ function drawBeatHUD(t){
   if(since){ ctx.fillStyle = `rgba(${INK},.45)`; ctx.fillText(since, x, y0 + fs*5.6); }
   ctx.restore();
 }
+/* =====================================================================
+   2D 연출 이펙트 (Canvas) — 카메라 영상 대신 무대 애니메이션이 주역
+   · 미리 그려 둔 빛 스프라이트를 drawImage로 재사용 (그림자 블러·실시간 그라데이션 최소화)
+   · 파티클 풀 상한: 모바일 110개 / PC 220개
+   · 연동: 타점 → 빛 번짐·불꽃·음표 / 강약 → 크기·개수·속도 / 큐·왼손·바깥 방향 → 파트 조명 빛줄기
+           멈춤·페르마타 → 새 이펙트 없음 + 조명·먼지 천천히 잦아듦
+   ===================================================================== */
+const FX = {
+  parts:[], beams:{ left:0, right:0 }, pulse:0, dust:[], sprites:null, lastT:0, lastIctus:null,
+  maxParts:matchMedia('(pointer:coarse)').matches ? 110 : 220,
+  makeSprites(){
+    const mk = rgb => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+      const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, `rgba(${rgb},1)`); gr.addColorStop(.22, `rgba(${rgb},.55)`); gr.addColorStop(1, `rgba(${rgb},0)`);
+      g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return c; };
+    const note = () => { const c = document.createElement('canvas'); c.width = c.height = 48; const g = c.getContext('2d');
+      g.fillStyle = `rgb(${BRASS})`; g.font = `34px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('♪', 24, 25); return c; };
+    this.sprites = { brass:mk(BRASS), ivory:mk(INK), silver:mk('169,182,196'), note:note() };
+    for(let i=0;i<22;i++) this.dust.push({ x:Math.random(), y:Math.random(), v:.004 + Math.random()*.01, ph:Math.random()*6.3, s:1 + Math.random()*2 });
+  },
+  add(p){ if(this.parts.length >= this.maxParts) this.parts.shift(); this.parts.push(p); },
+  burst(x, y, n, o){
+    for(let i=0;i<n;i++){
+      const ang = o.dir == null ? Math.random()*Math.PI*2 : o.dir + (Math.random() - .5)*o.spread;
+      const sp = o.speed*(.35 + Math.random()*.8);
+      this.add({ x, y, vx:Math.cos(ang)*sp, vy:Math.sin(ang)*sp, life:0, max:o.life*(.6 + Math.random()*.6),
+                 size:o.size*(.5 + Math.random()), spr:o.spr || 'brass', g:o.g || 0, drag:o.drag || 2, alpha:o.alpha || .85 });
+    }
+  },
+  /* 확정 타점 → 빛 번짐 + 움직임 방향 불꽃 + (mf 이상) 음표 + 바깥 방향이면 그쪽 파트 강조 */
+  onBeat(ev){
+    if(!this.sprites) this.makeSprites();
+    const a = clamp(ev.amp, 0, 1), u = Math.min(Stage.W, Stage.H), col = ev.beat === 1 ? 'brass' : 'ivory';
+    const prev = this.lastIctus; let dir = null;
+    if(prev && Math.hypot(ev.x - prev.x, ev.y - prev.y) > u*.05) dir = Math.atan2(ev.y - prev.y, ev.x - prev.x);
+    this.lastIctus = { x:ev.x, y:ev.y };
+    this.add({ x:ev.x, y:ev.y, vx:0, vy:0, life:0, max:220 + a*280, size:u*(.04 + .15*a), spr:col, g:0, drag:0, alpha:.25 + .5*a, flash:true });
+    this.burst(ev.x, ev.y, Math.round(3 + a*a*26), { dir, spread:dir == null ? 6.3 : 2.4, speed:u*(.12 + .95*a),
+      life:420 + a*520, size:1.6 + a*4.5, spr:col, drag:2.4, g:u*.06, alpha:.55 + .4*a });
+    this.pulse = Math.max(this.pulse, a);
+    if(a > .4 && Orchestra.players.length){
+      const k = a > .72 ? 3 : 1;
+      for(let i=0;i<k;i++){ const p = Orchestra.players[(Math.random()*Orchestra.players.length) | 0];
+        this.add({ x:p.x, y:p.y - p.s*.9, vx:(Math.random() - .5)*24, vy:-28 - 46*a, life:0, max:1500, size:11 + 9*a, spr:'note', g:0, drag:.15, alpha:.75, note:true }); }
+    }
+    if(ev.x < Stage.W*.3) Orchestra.cue('left', .2 + .45*a);          // 바깥쪽으로 지휘한 방향의 파트가 반응
+    else if(ev.x > Stage.W*.7) Orchestra.cue('right', .2 + .45*a);
+  },
+  /* 파트 큐 (8단계 큐·7단계 왼손·좌우 구역 진입·10단계 구간 통과) → 빛줄기 + 상승 입자 */
+  cue(side, s){
+    if(!this.sprites) this.makeSprites();
+    this.beams[side] = Math.max(this.beams[side], s);
+    const ps = Orchestra.players.filter(p => p.side === side); if(!ps.length) return;
+    const n = Math.round(6 + 16*s);
+    for(let i=0;i<n;i++){ const p = ps[(Math.random()*ps.length) | 0];
+      this.add({ x:p.x + (Math.random() - .5)*p.s, y:p.y - Math.random()*p.s, vx:(Math.random() - .5)*16, vy:-40 - Math.random()*70*s,
+                 life:0, max:900 + Math.random()*700, size:1.5 + Math.random()*3, spr:'brass', g:-6, drag:.6, alpha:.8 }); }
+  },
+  update(t){
+    if(!this.sprites) this.makeSprites();
+    const dt = clamp(t - (this.lastT || t), 0, 60)/1000; this.lastT = t;
+    this.beams.left = Math.max(0, this.beams.left - dt/1.6); this.beams.right = Math.max(0, this.beams.right - dt/1.6);
+    this.pulse = Math.max(0, this.pulse - dt*1.8);
+    const ps = this.parts;
+    for(let i = ps.length - 1; i >= 0; i--){
+      const p = ps[i]; p.life += dt*1000;
+      if(p.life >= p.max){ ps.splice(i, 1); continue; }
+      const k = Math.exp(-p.drag*dt); p.vx *= k; p.vy = p.vy*k + p.g*dt*10; p.x += p.vx*dt; p.y += p.vy*dt;
+    }
+    const calm = Physics.state(t) !== 'playing' ? .35 : 1;               // 멈춤·대기: 먼지도 천천히
+    for(const d of this.dust){ d.y -= d.v*dt*calm; d.ph += dt*.6; if(d.y < -.02){ d.y = 1.02; d.x = Math.random(); } }
+  },
+  /* 무대 조명 원뿔: 에너지(연주 강도)·타점 펄스·파트 큐에 따라 밝기 변화 */
+  drawBack(t){
+    const { W, H } = Stage, e = Orchestra.energy || 0, floor = Orchestra.floorY || H;
+    // 조명 원뿔은 크기가 바뀔 때만 1/3 해상도로 미리 그려 두고 이미지로 재사용 (모바일 채움 비용 절감)
+    if(!this.cones || this.coneKey !== W + 'x' + floor){
+      const mk = (topW, botW) => {
+        const w = botW*2, c = document.createElement('canvas'); c.width = Math.max(2, Math.round(w/3)); c.height = Math.max(2, Math.round(floor/3));
+        const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, c.height);
+        gr.addColorStop(0, 'rgba(235,222,190,.55)'); gr.addColorStop(.7, 'rgba(235,222,190,.12)'); gr.addColorStop(1, 'rgba(235,222,190,0)');
+        g.fillStyle = gr; const cx = c.width/2, tw = topW/3;
+        g.beginPath(); g.moveTo(cx - tw, 0); g.lineTo(cx + tw, 0); g.lineTo(c.width, c.height); g.lineTo(0, c.height); g.closePath(); g.fill();
+        return { c, w };
+      };
+      this.cones = { center:mk(W*.03, W*.26), side:mk(W*.015, W*.17) }; this.coneKey = W + 'x' + floor;
+    }
+    const beam = (cone, cx, alpha) => { if(alpha < .006) return; ctx.globalAlpha = alpha; ctx.drawImage(cone.c, cx - cone.w/2, 0, cone.w, floor); };
+    ctx.save();
+    beam(this.cones.center, W/2, .035 + .07*e + .12*this.pulse);
+    beam(this.cones.side, W*.2, .02 + .05*e + .38*this.beams.left);
+    beam(this.cones.side, W*.8, .02 + .05*e + .38*this.beams.right);
+    // 떠다니는 먼지 (조명 속에서 반짝)
+    const S = this.sprites.ivory; ctx.globalCompositeOperation = 'lighter';
+    for(const d of this.dust){
+      const x = d.x*W + Math.sin(d.ph)*8, y = d.y*floor, s = d.s*(1 + .8*e);
+      ctx.globalAlpha = .12 + .3*e + .25*this.pulse; ctx.drawImage(S, x - s*1.6, y - s*1.6, s*3.2, s*3.2);
+    }
+    ctx.restore();
+  },
+  /* 앞쪽 이펙트: 타점 빛·불꽃·음표 + 손 주변 오라 (가산 혼합) */
+  drawFront(t){
+    if(!this.sprites) return;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for(const p of this.parts){
+      const k = p.life/p.max, fade = p.flash ? Math.pow(1 - k, 2) : (1 - k);
+      const img = this.sprites[p.spr];
+      if(p.note){ ctx.globalAlpha = p.alpha*fade; ctx.drawImage(img, p.x - p.size, p.y - p.size, p.size*2, p.size*2); continue; }
+      const s = p.flash ? p.size*(.6 + .6*Math.sqrt(k)) : p.size*3;
+      ctx.globalAlpha = p.alpha*fade; ctx.drawImage(img, p.x - s, p.y - s, s*2, s*2);
+    }
+    const u = Math.min(Stage.W, Stage.H), A = Physics.ampShown;
+    for(const h of Physics.hands.values()){
+      if(h.sx === null || t - h.lastSeen > 400) continue;
+      const main = h.id === Physics.primaryId, s = u*(main ? .045 + .1*A : .05);
+      ctx.globalAlpha = main ? .16 + .3*A : .22;
+      ctx.drawImage(this.sprites[main ? 'brass' : 'silver'], h.sx - s, h.sy - s, s*2, s*2);
+    }
+    ctx.restore();
+  }
+};
+/* 카메라 확인용 작은 화면 (기본 꺼짐) — 손 인식 상태만 확인 */
+function drawCamPip(t){
+  if(!Cam.active || !Stage.showVideo || video.readyState < 2 || !video.videoWidth) return;
+  const { W, H } = Stage, w = clamp(W*.2, 110, 190), h = w*video.videoHeight/video.videoWidth;
+  const x = W - w - 16, y = H - (Stage.padBottom || 0) - h - 18;
+  ctx.save(); ctx.globalAlpha = .9;
+  ctx.translate(x + w, y); ctx.scale(-1, 1); ctx.drawImage(video, 0, 0, w, h); ctx.setTransform(Stage.dpr, 0, 0, Stage.dpr, 0, 0);
+  ctx.globalAlpha = 1; ctx.strokeStyle = `rgba(${INK},.35)`; ctx.lineWidth = 1; ctx.strokeRect(x + .5, y + .5, w - 1, h - 1);
+  const { ox, oy, dw, dh } = Cam.map;
+  for(const hd of Physics.hands.values()){                       // 무대 좌표 → 작은 화면 좌표
+    if(hd.sx === null || t - hd.lastSeen > 400) continue;
+    const vx = (W - hd.sx - ox)/dw, vy = (hd.sy - oy)/dh;
+    ctx.fillStyle = HAND_COLORS[hd.id] || '#fff'; ctx.beginPath(); ctx.arc(x + (1 - vx)*w, y + vy*h, 3, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.font = `400 10px ${SANS}`; ctx.fillStyle = `rgba(${INK},.75)`; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillText('CAMERA · 확인용', x + 6, y + 5);
+  ctx.restore();
+}
+
 function draw(t){
   ctx.setTransform(Stage.dpr, 0, 0, Stage.dpr, 0, 0);
   drawBackground(t);
+  FX.update(t);
+  FX.drawBack(t);
   Orchestra.draw(t);
   Mission.drawBack(t);
   drawGuide(t);
   drawTrails(t);
   drawRipples(t);
+  FX.drawFront(t);
+  drawCamPip(t);
   drawBeatHUD(t);
   Mission.drawFront(t);
 }
 
 Physics.onBeat = ev => {
+  FX.onBeat(ev);
   const pos = Director.onBeat(ev);
   Composer.onBeat(ev, pos);
   Stage.ripples.push({ x:ev.x, y:ev.y, t0:ev.t, amp:ev.amp, color: ev.beat === 1 ? `rgb(${BRASS})` : `rgb(${INK})` });
@@ -2149,6 +2294,10 @@ $('#btn-sound').addEventListener('click', e => {
 });
 $('#btn-reset').addEventListener('click', () => { if(currentStage) selectStage(currentStage.no); });
 $('#btn-result').addEventListener('click', () => { if(Mission.stage) showResult(); });
+$('#btn-pip').addEventListener('click', e => {
+  Stage.showVideo = !Stage.showVideo; e.currentTarget.classList.toggle('on', Stage.showVideo);
+  if(Stage.showVideo && !Cam.active) toast('카메라를 켜면 확인용 작은 화면이 보여요');
+});
 $('#btn-flip').addEventListener('click', () => {
   Guide.m *= -1;
   try { localStorage.setItem('conductorGuideM2', String(Guide.m)); } catch(e){}
