@@ -716,35 +716,63 @@ const CONFIG = {
 };
 
 /* =====================================================================
-   [설정] 방문수 카운터 — 홈 최하단에 '총 누적 · 월 누적' 방문수 표시
-   · totalUrl / monthUrl: 방문 1회를 기록하고 현재 수치를 JSON으로 돌려주는 주소 (예: 카운터 API의 '증가' 엔드포인트)
-     monthUrl의 {YYYY-MM}은 이번 달(예: 2026-11)로 바뀌어 달마다 따로 셉니다.
-   · pick(json): 응답에서 숫자를 꺼내는 함수 (서비스마다 필드 이름이 다르면 여기만 고치면 됨)
-   · manual: API 없이 직접 숫자를 넣어 표시하고 싶을 때 (null이면 사용 안 함)
-   · 주소가 비어 있거나, 네트워크 오류·차단·시간 초과면 오류 문구 없이 '총 누적 - · 월 누적 -'으로 표시
+   [설정] 방문수 카운터 — 홈 최하단 '총 누적 · 월 누적' 방문수
+   · 기본 연동: Abacus 무료 카운터 (https://abacus.jasoncameron.dev, 가입·키 불필요)
+     - 총 누적 키: {namespace}/total, 월 누적 키: {namespace}/month-YYYY-MM (한국 시간 기준 달마다 새로 셈)
+     - 같은 브라우저에서 새로고침해도 한 번만 셈 (탭을 닫았다 다시 열면 새 방문)
+   · 다른 서비스를 쓰려면 totalUrl / monthUrl에 주소를 직접 넣으세요 ({YYYY-MM}은 이번 달로 바뀜), pick으로 숫자 필드 지정
+   · manual: 숫자를 직접 표시하고 싶을 때 (null이면 사용 안 함)
+   · 연결 실패·차단·시간 초과 시에는 오류 문구 없이 '총 누적 - · 월 누적 -'
    ===================================================================== */
 const VISIT_COUNTER = {
-  totalUrl:'',            // 예: 'https://카운터서비스/…/music-job-academy-total/up'
-  monthUrl:'',            // 예: 'https://카운터서비스/…/music-job-academy-{YYYY-MM}/up'
-  pick:(j) => Number(j && (j.count ?? j.value ?? j.total ?? (j.data && (j.data.up_count ?? j.data.count)))),
+  enabled:true,
+  base:'https://abacus.jasoncameron.dev',
+  namespace:'yeojuuuun-podium',         // 영문·숫자·_ - . 3~64자
+  totalUrl:'',                          // 직접 지정 시: 방문 1회 기록 + 현재 값 반환하는 주소
+  monthUrl:'',
+  pick:(j) => Number(j && (j.value ?? j.count ?? j.total ?? (j.data && (j.data.up_count ?? j.data.count)))),
   manual:{ total:null, month:null },
-  timeoutMs:4000,
+  timeoutMs:5000,
 };
 const VisitCounter = {
-  async fetchOne(url){
-    if(!url) return null;
+  ym(){ try { const p = new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Seoul', year:'numeric', month:'2-digit' }).formatToParts(new Date());
+          return `${p.find(x => x.type === 'year').value}-${p.find(x => x.type === 'month').value}`; } catch(e){ return new Date().toISOString().slice(0, 7); } },
+  urls(hit){
+    const C = VISIT_COUNTER, ym = this.ym(), op = hit ? 'hit' : 'get';
+    if(C.totalUrl || C.monthUrl) return [C.totalUrl, (C.monthUrl || '').replace('{YYYY-MM}', ym)];
+    return [`${C.base}/${op}/${C.namespace}/total`, `${C.base}/${op}/${C.namespace}/month-${ym}`];
+  },
+  async viaFetch(url){
     const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), VISIT_COUNTER.timeoutMs);
     try {
-      const r = await fetch(url, { signal:ctl.signal, cache:'no-store' }); if(!r.ok) return null;
+      const r = await fetch(url, { signal:ctl.signal, cache:'no-store' });
+      if(r.status === 404) return 0;                                          // 아직 이번 달 기록이 없음
+      if(!r.ok) return null;
       const n = VISIT_COUNTER.pick(await r.json()); return Number.isFinite(n) ? n : null;
-    } catch(e){ return null; } finally { clearTimeout(tm); }
+    } catch(e){ return undefined; } finally { clearTimeout(tm); }             // undefined: 네트워크·CORS 실패 → JSONP로 재시도
+  },
+  viaJsonp(url){                                                              // CORS가 막힌 환경용 대체 경로
+    return new Promise(res => {
+      const cb = '__podiumCount' + Math.random().toString(36).slice(2), s = document.createElement('script');
+      const done = v => { clearTimeout(tm); delete window[cb]; s.remove(); res(v); };
+      const tm = setTimeout(() => done(null), VISIT_COUNTER.timeoutMs);
+      window[cb] = j => { const n = VISIT_COUNTER.pick(j); done(Number.isFinite(n) ? n : null); };
+      s.onerror = () => done(null); s.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cb; document.head.appendChild(s);
+    });
+  },
+  async fetchOne(url){
+    if(!url) return null;
+    const v = await this.viaFetch(url);
+    return v === undefined ? this.viaJsonp(url) : v;
   },
   fmt(n){ return Number.isFinite(n) ? n.toLocaleString('ko-KR') : '-'; },
   render(total, month){ $('#visits').innerHTML = `총 누적 <b>${this.fmt(total)}</b><span>·</span>월 누적 <b>${this.fmt(month)}</b>`; },
   async init(){
-    const m = VISIT_COUNTER.manual; this.render(m.total ?? NaN, m.month ?? NaN);
-    const ym = new Date().toISOString().slice(0, 7);
-    const [t, mo] = await Promise.all([ this.fetchOne(VISIT_COUNTER.totalUrl), this.fetchOne((VISIT_COUNTER.monthUrl || '').replace('{YYYY-MM}', ym)) ]);
+    const C = VISIT_COUNTER, m = C.manual; this.render(m.total ?? NaN, m.month ?? NaN);
+    if(!C.enabled) return;
+    let first = true; try { first = !sessionStorage.getItem('podiumVisited'); sessionStorage.setItem('podiumVisited', '1'); } catch(e){}
+    const [tu, mu] = this.urls(first);
+    const [t, mo] = await Promise.all([this.fetchOne(tu), this.fetchOne(mu)]);
     this.render(t ?? m.total ?? NaN, mo ?? m.month ?? NaN);
   }
 };
