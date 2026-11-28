@@ -1755,13 +1755,13 @@ const COMPOSER_CHAPTERS = [
       skills:'이 챕터에서 익힐 지휘: 서정적 레가토 · 노래 호흡에 맞춘 템포 · 디미누엔도 · "빈체로" 진입 큐 · 크레셴도와 f~ff · 종결 화음 컷오프와 정지',
     },
     stages:[
-      { no:1, title:'도입과 1절 · 서정적 레가토', meter:4, mission:'legato', target:8, texture:'intro',
+      { no:1, title:'도입과 1절 · 서정적 레가토', meter:4, mission:'legato', target:8, texture:'verse',
         learn:'pp~p · 고르게 이어 그리기', goal:'작고 둥근 동작으로, 크기와 간격을 고르게 유지하며 여린 레가토 8박 연속' },
       { no:2, title:'아리아 호흡 맞추기', meter:4, mission:'aria', target:8, texture:'aria', bpmLo:56, bpmHi:84,
         learn:'노래 선율에 맞춘 안정된 템포', goal:'56~84 BPM 사이에서 간격 차 12% 이내로 8박 연속 — 가수가 숨 쉴 수 있는 템포' },
       { no:3, title:'1절 마무리 · 디미누엔도', meter:4, mission:'dim', target:2, texture:'dim',
         learn:'f → p 점점 작게', goal:'크게(f) 시작해 4박 이상 점점 작게(p까지) 가라앉히는 디미누엔도 2번' },
-      { no:4, title:'"빈체로" 진입 큐', meter:4, mission:'choirCue', target:3, texture:'aria', cueName:'테너 · 금관',
+      { no:4, title:'"빈체로" 진입 큐', meter:4, mission:'choirCue', target:3, texture:'rise', cueName:'테너 · 금관',
         learn:'오른손 박자 + 열어 올리는 큐', goal:'오른손으로 박자를 젓다가 신호가 뜨면 왼손을 위로 열어 올리거나 오른쪽(테너·금관)으로 큐 3번' },
       { no:5, title:'"빈체로" 절정 · 크레셴도와 f~ff', meter:4, mission:'crescFF', target:6, texture:'vincero',
         learn:'넓은 지휘 폭 · 큰 도형', goal:'작게 시작해 점점 크게(크레셴도) → 이어서 큰 도형(f~ff)으로 6박 연속' },
@@ -1867,50 +1867,46 @@ const BEETHOVEN_SCORE = [
     check:{ type:'fermata', need:1, label:'1.5초 늘인 뒤 마무리 타점' } },
 ];
 
-/* 「네순 도르마」 (라장조 D major, 4/4) — 푸치니, 공유 저작물. 신스 연주용 단축 편곡
-   (도입 → 1절 → 중간 전개 생략 → "빈체로" 클라이맥스 → 피날레) / mel: 박별 [음, 시작, 길이] / ch: 박별 화음 도수 */
+/* 「네순 도르마」 — 푸치니, 공유 저작물. 원곡 선율·화성을 박 단위로 옮긴 단축 편곡 (1절 G장조 → 빈체로·끝 D장조, 4/4)
+   선율은 테너 악보 표기(실제 소리는 한 옥타브 아래). 2/4 지속음 마디는 4/4 지휘에 맞춰 4박으로 늘림
+   B: 박 데이터 { n:[[음(MIDI), 박 안 시작, 길이(박), 노래(1)/반주(0)]], c:[화음 구성음] }
+   구간: verse(도입+1절) intro(Nessun dorma! ×2) aria(Tu pure, o Principessa … chiuso in me) dim(il nome mio … splenderà)
+         rise·cue(간주 → Dilegua) cresc(Dilegua, o notte … All'alba vince-) ff(rò! Vincerò! Vincè—rò!) vincero(Dilegua ~ 끝) coda(관현악 마무리) */
 const PUCCINI = (() => {
-  const B = (mel, ch) => ({ mel, ch });
-  // 도입 · "Nessun dorma! Nessun dorma!" — 같은 음을 읊조리듯 (여린 현악 위)
-  const intro = [
-    B([ [[66,0,.5],[66,.5,.5]], [[66,0,1]], [[66,0,.5],[64,.5,.5]], [[66,0,1]] ], [0,0,4,0]),
-    B([ [[67,0,1]], [[66,0,.5],[64,.5,.5]], [[62,0,2]], [] ], [3,3,0,0]),
-    B([ [[69,0,.5],[69,.5,.5]], [[71,0,1]], [[69,0,.5],[67,.5,.5]], [[66,0,1]] ], [0,3,3,0]),
-    B([ [[64,0,2]], [], [[57,0,1]], [[62,0,1]] ], [4,4,4,0]) ];
-  // 1절 주제 · 길게 노래하는 선율 (조금씩 높아짐)
-  const aria = [
-    B([ [[69,0,1]], [[69,0,.5],[71,.5,.5]], [[69,0,1]], [[67,0,.5],[66,.5,.5]] ], [0,0,0,3]),
-    B([ [[67,0,1.5]], [[66,.5,.5]], [[64,0,2]], [] ], [3,0,4,4]),
-    B([ [[71,0,1]], [[71,0,.5],[73,.5,.5]], [[71,0,1]], [[69,0,.5],[67,.5,.5]] ], [3,3,4,4]),
-    B([ [[69,0,2]], [], [[66,0,1]], [[64,0,1]] ], [0,0,4,4]) ];
-  // 1절 마무리 · 내려앉는 선율
-  const dim = [
-    B([ [[74,0,1]], [[73,0,.5],[71,.5,.5]], [[69,0,1]], [[67,0,1]] ], [0,4,0,3]),
-    B([ [[66,0,1]], [[64,0,1]], [[62,0,2]], [] ], [0,4,0,0]) ];
-  // "Dilegua, o notte! … Vincerò!" — 높은 선율과 전체 관현악, 마지막 높은 시(B4)를 늘였다 라(A4)로
-  const vincero = [
-    B([ [[74,0,1]], [[73,0,.5],[71,.5,.5]], [[69,0,1]], [[66,0,1]] ], [0,4,0,0]),
-    B([ [[67,0,1]], [[69,0,1]], [[71,0,1.5]], [[69,.5,.5]] ], [3,3,3,0]),
-    B([ [[69,0,1]], [[69,0,1]], [[71,0,2]], [] ], [0,0,3,3]),
-    B([ [[69,0,2]], [], [[74,0,2]], [] ], [4,4,0,0]) ];
-  return { key:62, intro, aria, dim, vincero, coda:vincero };
+  const B = [{"n":[[62,0.0,0.5,0],[57,0.5,0.5,0]],"c":[55,59,62]},{"n":[[59,0.0,0.5,0],[62,0.5,0.5,0]],"c":[55,59,62]},{"n":[[71,0.0,1.0,0]],"c":[55,59,62]},{"n":[[74,0.0,0.75,1],[74,0.75,0.25,1]],"c":[51,54,58,60]},{"n":[[74,0.0,1.0,1]],"c":[55,59,62]},{"n":[[74,0.0,2.0,1]],"c":[55,59,62]},{"n":[],"c":[55,59,62]},{"n":[[62,0.0,0.75,1],[62,0.75,0.25,1]],"c":[51,54,58,60]},{"n":[[62,0.0,1.0,1]],"c":[55,59,62]},{"n":[[57,0.0,0.5,0],[59,0.5,0.5,0]],"c":[55,59,62]},{"n":[[62,0.0,0.5,0],[67,0.5,0.5,0]],"c":[55,59,62]},{"n":[[69,0.0,0.5,0],[71,0.5,1.0,0]],"c":[55,59,62]},{"n":[[74,0.5,0.5,0]],"c":[55,59,62]},{"n":[[74,0.0,0.5,0],[74,0.5,0.25,1],[74,0.75,0.25,1]],"c":[55,59,62]},{"n":[[74,0.0,0.75,1],[72,0.75,0.25,1]],"c":[55,59,62]},{"n":[[71,0.0,1.0,1]],"c":[55,59,62]},{"n":[[71,0.0,0.333,1],[71,0.333,0.333,1],[71,0.667,0.333,1]],"c":[55,59,62]},{"n":[[70,0.0,0.75,1],[66,0.75,0.25,1]],"c":[51,54,58,60]},{"n":[[67,0.0,1.0,1]],"c":[55,59,62]},{"n":[[78,0.0,1.0,1]],"c":[51,54,58,60]},{"n":[[78,0.0,0.75,1],[76,0.75,0.25,1]],"c":[51,54,58,60]},{"n":[[74,0.0,0.5,1],[74,0.5,0.5,1]],"c":[55,59,62]},{"n":[[74,0.0,0.75,1],[72,0.75,0.25,1]],"c":[51,54,58,60]},{"n":[[71,0.0,1.0,1]],"c":[55,59,62,64]},{"n":[[71,0.0,1.5,1]],"c":[55,59,62,64]},{"n":[[71,0.5,0.5,0]],"c":[55,59,62,64]},{"n":[[69,0.0,0.5,0],[71,0.5,0.5,0]],"c":[55,59,62]},{"n":[[74,0.0,0.5,0],[79,0.5,0.5,0]],"c":[55,59,62]},{"n":[[74,0.5,0.5,1]],"c":[50,54,57]},{"n":[[76,0.0,0.5,1],[78,0.5,0.5,1]],"c":[50,54,57]},{"n":[[76,0.0,0.5,1],[74,0.5,0.5,1]],"c":[50,54,57]},{"n":[[76,0.0,0.75,1],[73,0.75,0.25,1]],"c":[50,54,57,61]},{"n":[[71,0.0,4.5,1]],"c":[55,59,62]},{"n":[[76,0.5,0.5,0]],"c":[55,59,62,64]},{"n":[[78,0.0,0.5,1],[79,0.5,0.5,1]],"c":[55,59,62,64]},{"n":[[78,0.0,0.5,1],[76,0.5,0.5,1]],"c":[55,59,62,64]},{"n":[[78,0.0,0.75,1],[74,0.75,0.25,1]],"c":[55,59,62,66]},{"n":[[73,0.0,1.0,1]],"c":[57,61,64]},{"n":[[74,0.0,1.0,1]],"c":[59,62,66]},{"n":[[76,0.0,0.5,1],[76,0.5,0.5,1]],"c":[57,61,64]},{"n":[[78,0.0,0.5,1],[79,0.5,0.5,1]],"c":[57,61,64,66]},{"n":[[81,0.0,1.0,1]],"c":[54,57,61]},{"n":[[81,0.0,1.0,0]],"c":[54,57,61]},{"n":[[81,0.0,1.75,1]],"c":[54,57,61]},{"n":[[78,0.75,0.25,1]],"c":[54,57,61]},{"n":[[78,0.0,2.5,1]],"c":[55,59,62]},{"n":[[78,0.5,0.5,0]],"c":[55,59,62]},{"n":[[78,0.0,0.75,1],[74,0.75,0.25,1]],"c":[55,59,62]},{"n":[[69,0.0,2.0,1]],"c":[50,54,57]},{"n":[],"c":[50,54,57]},{"n":[[69,0.0,1.0,1]],"c":[50,54,57]},{"n":[[76,0.0,0.75,1],[73,0.75,0.25,1]],"c":[57,61,64]},{"n":[[74,0.0,1.5,1]],"c":[55,59,62]},{"n":[[69,0.5,0.5,0]],"c":[55,59,62]},{"n":[[71,0.0,0.5,0],[62,0.5,0.5,0]],"c":[55,59,62]},{"n":[[74,0.5,0.5,0]],"c":[50,54,57]},{"n":[[76,0.0,0.5,0],[78,0.5,0.5,0]],"c":[50,54,57]},{"n":[[76,0.0,0.5,0],[74,0.5,0.5,0]],"c":[50,54,57]},{"n":[[76,0.0,0.75,0],[73,0.75,0.25,0]],"c":[50,54,57,61]},{"n":[[71,0.0,4.5,0]],"c":[55,59,62]},{"n":[[78,0.0,0.5,0],[79,0.5,0.5,0]],"c":[55,59,62,64]},{"n":[[78,0.0,0.5,0],[76,0.5,0.5,0]],"c":[55,59,62,64]},{"n":[[78,0.0,0.75,0],[74,0.75,0.25,0]],"c":[55,59,62,66]},{"n":[[73,0.0,1.0,0]],"c":[57,61,64]},{"n":[[74,0.0,1.0,0]],"c":[59,62,66]},{"n":[[76,0.0,0.5,0],[76,0.5,0.5,1]],"c":[57,61,64]},{"n":[[81,0.0,0.5,1],[81,0.5,0.5,1]],"c":[54,57,61]},{"n":[[81,0.0,0.75,1],[78,0.75,0.25,1]],"c":[54,57,61]},{"n":[[78,0.0,1.0,1]],"c":[55,59,62]},{"n":[[78,0.0,0.5,1],[78,0.5,0.5,1]],"c":[55,59,62]},{"n":[[69,0.0,0.5,1],[69,0.5,0.5,1]],"c":[50,54,57]},{"n":[[74,0.0,3.0,1]],"c":[55,59,62]},{"n":[[71,0.0,0.75,1],[74,0.75,0.25,1]],"c":[55,59,62]},{"n":[[79,0.0,3.0,1]],"c":[55,59,62]},{"n":[[83,0.0,3.75,1]],"c":[55,59,62]},{"n":[[81,0.75,0.25,0]],"c":[55,59,62]},{"n":[[81,0.0,4.0,1]],"c":[50,54,57]},{"n":[[76,0.0,0.75,0],[73,0.75,0.25,0]],"c":[57,61,64]},{"n":[[71,0.0,4.0,0]],"c":[55,59,62,64]},{"n":[],"c":[55,59,62,64]},{"n":[[78,0.0,0.5,0],[79,0.5,0.5,0]],"c":[52,55,59,62]},{"n":[[78,0.0,0.5,0],[76,0.5,0.5,0]],"c":[52,55,59,62]},{"n":[[76,0.0,1.0,0]],"c":[57,61,64]},{"n":[[78,0.0,0.5,0],[79,0.5,0.5,0]],"c":[57,61,64,66]},{"n":[[81,0.0,4.0,0]],"c":[50,54,57]}];
+  const S = (ids) => ids.map(i => B[i]);
+  return { key:62,
+    verse:S([0,1,2,3,4,5,6,7,8,8,9,10,11,12,13,14,15,15,16,17,18,18,19,20,4,21,21,22,23,24,25,17,18,18,26,27,28,29,30,31,32,6,6,6]),
+    intro:S([0,1,2,3,4,5,6,7,8,8,9,10]),
+    aria:S([11,12,13,14,15,15,16,17,18,18,19,20,4,21,21,22,23,24,25,17,18,18,26,27,28,29,30,31,32,6,6,6]),
+    dim:S([33,34,35,36,37,38,39,40,41,42,43,44,45,6,46,47,48,49,50,51,52,53,54,26]),
+    rise:S([55,56,57,58,59,6,6,6,33,60,61,62,63,64,65,40]),
+    cue:S([33,60,61,62,63,64,65,40]),
+    cresc:S([41,41,66,67,68,68,69,47,50,70,70,51]),
+    ff:S([71,6,6,72,73,6,6,4,74,6,6,75,76,49,49,49]),
+    vincero:S([63,64,65,40,41,41,66,67,68,68,69,47,50,70,70,51,71,6,6,72,73,6,6,4,74,6,6,75,76,49,49,49]),
+    coda:S([55,56,57,77,78,79,79,79,33,80,81,62,63,64,82,83,84,49,49,49]),
+  };
 })();
 
 /* 7단계 파이널: 도입 → 1절 → (중간 전개 생략) → 빈체로 → 피날레 · 기법 전환 1.5~2초 전 예고 */
 const PUCCINI_SCORE = [
-  { name:'도입 · 레가토', demand:'legato', bars:4, texture:'intro', check:{ type:'legato', need:4, label:'여린 레가토 연속' } },
-  { name:'1절 · 아리아 호흡', demand:'aria', bars:4, texture:'aria', check:{ type:'aria', need:5, label:'안정된 노래 템포' } },
-  { name:'1절 마무리 · 디미누엔도', demand:'dim', bars:2, texture:'dim', check:{ type:'dim', need:1, label:'점점 작게 1번' } },
-  { name:'빈체로 진입 큐', demand:'choirCue', bars:2, texture:'aria', now:'빈체로 진입 · 왼손을 열어 올리거나 오른쪽(테너·금관)으로 큐',
-    soon:'잠시 후 "빈체로" 진입 큐 사인을 준비하세요!', check:{ type:'cue', need:1, label:'빈체로 큐 사인' } },
-  { name:'빈체로 크레셴도', demand:'cresc', bars:4, texture:'vincero', soon:'잠시 후 "빈체로"! 점점 크게 고조시켜 표현하세요!',
-    check:{ type:'cresc', need:1, label:'점점 크게 1번' } },
-  { name:'빈체로 절정', demand:'ffStable', bars:4, texture:'vincero', now:'빈체로 절정 · f~ff로 넓고 웅장하게', soon:'잠시 후 절정! f~ff로 웅장하게 표현하세요!',
-    check:{ type:'ffStable', need:6, label:'ff로 일정한 박 연속' } },
+  { name:'도입 · Nessun dorma!', demand:'legato', beats:12, texture:'intro', now:'도입 · "Nessun dorma!" 여리고 부드럽게 (레가토)',
+    check:{ type:'legato', need:4, label:'여린 레가토 연속' } },
+  { name:'1절 · 아리아 호흡', demand:'aria', beats:32, texture:'aria', now:'1절 · "Tu pure, o Principessa…" 노래 호흡에 맞춰 일정하게',
+    soon:'잠시 후 1절! 노래 호흡에 맞춰 일정한 템포를 표현하세요!', check:{ type:'aria', need:5, label:'안정된 노래 템포' } },
+  { name:'1절 마무리 · 디미누엔도', demand:'dim', beats:24, texture:'dim', now:'1절 마무리 · "…splenderà" 차분히 점점 작게',
+    soon:'잠시 후 1절 마무리! 점점 작게(디미누엔도) 표현하세요!', check:{ type:'dim', need:1, label:'점점 작게 1번' } },
+  { name:'빈체로 진입 큐', demand:'choirCue', beats:8, texture:'cue', now:'빈체로 진입 · 왼손을 열어 올리거나 오른쪽(테너·금관)으로 큐',
+    soon:'잠시 후 "빈체로" 진입 큐 사인을 표현하세요!', check:{ type:'cue', need:1, label:'빈체로 큐 사인' } },
+  { name:'Dilegua, o notte · 크레셴도', demand:'cresc', beats:12, texture:'cresc', now:'"Dilegua, o notte!" 점점 크게 고조',
+    soon:'잠시 후 "Dilegua, o notte!" 점점 크게 고조시켜 표현하세요!', check:{ type:'cresc', need:1, label:'점점 크게 1번' } },
+  { name:'Vincerò! 절정', demand:'ffStable', beats:16, texture:'ff', now:'"Vincerò!" 절정 · f~ff로 넓고 웅장하게',
+    soon:'잠시 후 "Vincerò!" 절정! f~ff로 웅장하게 표현하세요!', check:{ type:'ffStable', need:6, label:'ff로 일정한 박 연속' } },
   { name:'피날레 · 늘임과 컷오프', demand:'fermata', bars:0, untilFermata:true, texture:'coda',
-    now:'피날레 · 손을 멈춰 마지막 음을 늘인 뒤 한 번에 끊기', soon:'잠시 후 피날레! 손을 멈춰 마지막 음을 늘이세요!',
+    now:'피날레 · 손을 멈춰 마지막 화음을 늘인 뒤 한 번에 끊기', soon:'잠시 후 피날레! 손을 멈춰 마지막 화음을 늘이세요!',
     check:{ type:'fermata', need:1, label:'1.5초 늘인 뒤 컷오프' } },
-];
+]
 
 /* 「피가로의 결혼」 서곡 (라장조 D major, 2/2 프레스토) — 모차르트(1786), 공유 저작물. 신스 연주용 단축 편곡
    한 박(2분음표) 안에 8분음표 4개 / mel: 박별 [음, 시작, 길이] / ch: 박별 화음 도수 */
@@ -2303,105 +2299,41 @@ const Composer = {
     S.brass([k, k+4, k+7, k+12], t0, .55, v, 5000); S.pad([k-12, k, k+4, k+7], t0, .6, v, 4000); S.bass(k - 24, t0, .6, v);
     S.timp(t0, v, 73, .5); if(Orchestra.choirOn) [k, k+4, k+7].forEach(m => S.choir(m, t0, .5, v*.4));
   },
-  /* 「네순 도르마」 연주: 하프 아르페지오 + 현악 + 테너(독창) + 금관·팀파니 — 강약에 따라 편성이 커짐 */
+  /* 「네순 도르마」 연주 — 원곡 선율·화성(1절 G장조 → 끝 D장조)을 박 단위로 재생
+     노래 음(sung)은 테너(실제 음높이 = 악보보다 한 옥타브 아래)가, 반주 선율은 현악·목관이 연주
+     강약에 따라 하프·현악 → 금관·팀파니까지 편성이 커지고, 빈체로 구간에선 바이올린이 테너를 겹쳐 노래 */
   playPuccini(ev, pos, t0, a, iv, vol, bright, thick){
     const S = Sound, st = Mission.stage, sec = pos && pos.sec && st.score ? pos.sec : null;
     const tex = sec ? sec.texture : st.texture;
-    const barIdx = sec ? Math.floor(pos.beatIdx/4) : Math.max(0, ev.measure - 1);
-    const beat = sec ? pos.beatIdx % 4 : ev.beat - 1;
-    const seg = PUCCINI[tex] || PUCCINI.aria, bar = seg[barIdx % seg.length];
-    const ch = chordOf(PUCCINI.key, bar.ch[beat]), notes = bar.mel[beat] || [];
-    const play = (shift, fn) => notes.forEach(([m, at, d]) => fn(m + shift, t0 + at*iv, Math.max(.2, d*iv*.97)));
-    const tenor = (m, t, d, v) => { S.choir(m, t, d, v); S.note(m, t, d, v*.35, { type:'sawtooth', attack:.08, sus:.8, cutoff:900 + a*2600, detune:7 }); };
-    const harp = () => ch.concat(ch[0] + 12).forEach((m, i) => S.pluck(m, t0 + i*iv*.12, vol*.16, 2200 + a*2500));
-    const big = tex === 'vincero' || tex === 'coda';
-    S.bass(ch[0] - 24, t0, iv*(beat === 0 || beat === 2 ? 1.9 : .9), vol*(big ? .9 : .5));
-    if(beat === 0 || beat === 2) S.pad(thick || big ? ch.concat(ch[0] + 12) : ch, t0, iv*1.95, vol*(big ? .85 : .55), bright*(big ? .8 : .5));
-    if(tex === 'intro' || tex === 'dim'){
-      harp(); play(-12, (m, t, d) => tenor(m, t, d, vol*.5));
-      return;
-    }
-    if(tex === 'aria'){
-      harp(); play(-12, (m, t, d) => tenor(m, t, d, vol*.55));
-      play(0, (m, t, d) => S.lead(m, t, d, vol*.16, bright*.7));                 // 바이올린이 한 옥타브 위에서 노래를 감쌈
-      return;
-    }
-    // 빈체로 · 피날레: 테너 + 바이올린 유니즌 + 금관, 큰 지휘엔 팀파니·심벌
-    play(-12, (m, t, d) => tenor(m, t, d, vol*.6));
-    play(0, (m, t, d) => S.lead(m, t, d, vol*.32, bright));
-    if(thick >= 1) play(-24, (m, t, d) => S.note(m, t, d, vol*.25, { type:'sawtooth', attack:.05, sus:.8, cutoff:700 + a*1500, detune:5 }));
-    if(a >= .5 && (beat === 0 || beat === 2)) S.brass(ch.concat(ch[0] + 12), t0, iv*1.6, vol*(.4 + a*.6), 1500 + a*4500);
-    if(a >= .7 && beat === 0) S.timp(t0, vol*.9, 73, .7);
-    if(a >= .8 && beat === 0 && barIdx % 2 === 0) S.cymbal(t0, vol*.18, 1.6);
-  },
-  /* 「피가로의 결혼」 서곡 연주: 한 박에 8분음표 4개 — 현악 재잘거림, f에선 관악·트럼펫·팀파니 투티 */
-  playMozart(ev, pos, t0, a, iv, vol, bright, thick){
-    if(Mission.def === MISSIONS.suddenEnd && Mission.s && Mission.s.stop) return;   // 급정지 뒤에는 침묵, 종결은 액센트가 맡음
-    const S = Sound, st = Mission.stage, sec = pos && pos.sec && st.score ? pos.sec : null;
-    const tex = sec ? sec.texture : st.texture;
-    const barIdx = sec ? Math.floor(pos.beatIdx/2) : Math.max(0, ev.measure - 1);
-    const beat = sec ? pos.beatIdx % 2 : (ev.beat - 1) % 2;
-    let seg = MOZART[tex] || MOZART.theme;
-    if(tex === 'contrast') seg = a >= .5 ? MOZART.tutti : MOZART.theme;               // 강약에 따라 여린 주제 ↔ 투티
-    const bar = seg[barIdx % seg.length], ch = chordOf(MOZART.key, bar.ch[beat]), notes = bar.mel[beat] || [];
-    const loud = a >= .55 || seg === MOZART.tutti, short = .55;                          // 스타카토: 음 길이를 짧게
-    notes.forEach(([m, at, d]) => {
-      const t = t0 + at*iv, dur = Math.max(.07, d*iv*short);
-      S.lead(m, t, dur, vol*(loud ? .4 : .34), bright);
-      S.lead(m - 12, t, dur, vol*.16, bright*.7);                                       // 비올라·첼로 겹침
-      if(loud) S.lead(m + 12, t, dur, vol*.1, bright);                                  // 플루트
+    const seg = PUCCINI[tex] || PUCCINI.verse;
+    const idx = sec ? pos.beatIdx : Math.max(0, (ev.measure - 1)*4 + ev.beat - 1);
+    const bt = seg[idx % seg.length], ch = bt.c || [55, 59, 62], beat = idx % 4;
+    const big = tex === 'vincero' || tex === 'cresc' || tex === 'ff' || tex === 'coda' || (tex === 'rise' && a >= .5) || (tex === 'cue' && a >= .5);
+    const tenor = (m, t, d, v) => {                                             // 테너: 모음 포먼트 + 밝은 톱니파, 살짝 비브라토
+      S.choir(m, t, d, v);
+      S.note(m, t, d, v*.42, { type:'sawtooth', attack:.07, sus:.85, cutoff:1100 + a*2800, detune:9 });
+    };
+    const violin = (m, t, d, v) => S.note(m, t, d, v, { type:'sawtooth', attack:.09, sus:.8, cutoff:1400 + a*3200, detune:7 });
+    bt.n.forEach(([m, at, d, sung]) => {
+      const t = t0 + at*iv, dur = Math.max(.22, d*iv*.98);
+      if(sung){
+        tenor(m - 12, t, dur, vol*(.62 + (big ? .12 : 0)));
+        if(big) violin(m, t, dur, vol*(.18 + a*.22));                            // 클라이맥스: 바이올린이 한 옥타브 위에서 겹침
+        else if(a >= .45) violin(m, t, dur, vol*.1);
+      } else {
+        violin(m, t, dur, vol*(big ? .42 : .3));                                 // 오케스트라 선율 (간주·전주)
+        S.lead(m - 12, t, dur, vol*.14, bright*.7);
+      }
     });
-    S.bass(ch[0] - 24, t0, iv*.4, vol*(loud ? .9 : .5));
-    S.pluck(ch[0] - 12, t0 + iv*.5, vol*.22, 1400);
-    if(loud){
-      S.brass(ch.concat(ch[0] + 12), t0, iv*.35, vol*(.5 + a*.5), 1800 + a*4200);
-      if(beat === 0) S.timp(t0, vol*(.5 + a*.5), 73, .35); else S.timp(t0, vol*.45, 55, .3);
-    } else if(beat === 0) S.pad(ch, t0, iv*.9, vol*.3, bright*.5);
-  },
-  /* 「백조의 호수」 정경 연주: 하프 아르페지오 + 현악 트레몰로 위의 오보에 → 절정에선 금관이 테마를 */
-  playSwan(ev, pos, t0, a, iv, vol, bright, thick){
-    const S = Sound, st = Mission.stage, sec = pos && pos.sec && st.score ? pos.sec : null;
-    const tex = sec ? sec.texture : st.texture;
-    const barIdx = sec ? Math.floor(pos.beatIdx/4) : Math.max(0, ev.measure - 1);
-    const beat = sec ? pos.beatIdx % 4 : ev.beat - 1;
-    const seg = SWAN[tex] || SWAN.theme, bar = seg[barIdx % seg.length], ch = bar.ch[beat], notes = bar.mel[beat] || [];
-    const play = (shift, fn) => notes.forEach(([m, at, d]) => fn(m + shift, t0 + at*iv, Math.max(.2, d*iv*.97)));
-    const oboe = (m, t, d, v) => S.note(m, t, d, v, { type:'square', attack:.05, sus:.8, cutoff:1500 + a*1500, detune:4 });
-    const tremolo = (v) => { for(let k = 0; k < 4; k++) ch.forEach(m => S.note(m, t0 + k*iv/4, iv/4*.9, v, { type:'sawtooth', attack:.01, sus:.6, cutoff:900 + a*1500, detune:6 })); };
-    const harp = () => ch.concat(ch[0] + 12, ch[1] + 12).forEach((m, i) => S.pluck(m + 12, t0 + i*iv*.1, vol*.13, 2600));
-    const big = tex === 'climax' || (tex === 'grow' && a >= .6);
-    S.bass(ch[0] - 12, t0, iv*.95, vol*(big ? .9 : .45));
-    if(tex === 'intro' || tex === 'soft' || tex === 'coda'){
-      harp(); tremolo(vol*.07); play(0, (m, t, d) => oboe(m, t, d, vol*(tex === 'soft' ? .3 : .38)));
-      return;
-    }
-    if(tex === 'calm'){                                                                     // 절정 뒤: 현악이 테마를 낮게, 점점 잦아듦
-      tremolo(vol*.06); play(-12, (m, t, d) => S.note(m, t, d, vol*.35, { type:'sawtooth', attack:.08, sus:.8, cutoff:700 + a*1800, detune:6 }));
-      if(beat === 0) harp();
-      return;
-    }
-    // grow · climax: 악기가 더해지며 금관이 테마를, 팀파니 롤과 심벌
-    tremolo(vol*(.08 + a*.1));
-    play(0, (m, t, d) => oboe(m, t, d, vol*.3));
-    if(a >= .4) play(-12, (m, t, d) => S.note(m, t, d, vol*.3, { type:'sawtooth', attack:.05, sus:.8, cutoff:900 + a*2500, detune:6 }));
-    if(big){
-      play(-12, (m, t, d) => S.brass([m], t, d, vol*(.4 + a*.5), 1400 + a*4000));
-      if(beat === 0 || beat === 2) S.pad(ch.concat(ch[0] + 12), t0, iv*1.9, vol*.7, bright*.8);
-      for(let k = 0; k < 4; k++) S.timp(t0 + k*iv/4, vol*(.25 + a*.35)*(k ? .7 : 1), 61, .25);
-      if(beat === 0 && barIdx % 2 === 0) S.cymbal(t0, vol*.2, 1.8);
-    }
-  },
-  /* 백조의 호수: 여운(나단조 화음이 길게 잦아듦) / 마지막 타점의 고요한 종지 */
-  swanHold(){
-    const S = Sound, t0 = S.ctx.currentTime + .02, v = .07 + .15*Physics.amp, B = SWAN.Bm;
-    S.pad(B.concat(B[0] + 12), t0, 5, v, 1600); B.forEach(m => S.note(m + 12, t0, 4.6, v*.4, { type:'sawtooth', attack:.4, sus:.7, cutoff:1100, detune:6 }));
-    S.bass(B[0] - 12, t0, 5, v*.8); B.concat(B[0] + 12).forEach((m, i) => S.pluck(m + 12, t0 + i*.14, v*.6, 2400));
-  },
-  swanEnd(amp){
-    const S = Sound, t0 = S.ctx.currentTime + .02, v = .1 + .25*clamp(amp, .2, 1), B = SWAN.Bm;
-    S.pad(B.concat(B[0] + 12, B[0] - 12), t0, 6, v, 2200); S.bass(B[0] - 24, t0, 6, v); S.timp(t0, v*.6, 61, 1.6);
-    S.note(B[0] + 12, t0, 5.5, v*.5, { type:'square', attack:.1, sus:.8, cutoff:1800, detune:4 });
-    B.concat(B[0] + 12, B[1] + 12).forEach((m, i) => S.pluck(m + 12, t0 + i*.12, v*.5, 2600));
+    // 화성: 화음이 바뀌거나 1·3박이면 현악 화음, 베이스는 매 박
+    const strong = beat === 0 || beat === 2, prev = seg[(idx + seg.length - 1) % seg.length];
+    const changed = !prev || JSON.stringify(prev.c) !== JSON.stringify(bt.c);
+    S.bass(ch[0] - 12, t0, iv*(strong ? 1.9 : .95), vol*(big ? .85 : .5));
+    if(strong || changed) S.pad(big || thick ? ch.concat(ch[0] + 12) : ch, t0, iv*(strong ? 1.95 : .98), vol*(big ? .7 : .42), bright*(big ? .8 : .5));
+    if(!big){ if(strong) ch.concat(ch[0] + 12, ch[1] + 12).forEach((m, i) => S.pluck(m + 12, t0 + i*iv*.11, vol*.12, 2400)); return; }   // 하프 아르페지오
+    if(a >= .5 && (strong || changed)) S.brass(ch.concat(ch[0] + 12), t0, iv*1.6, vol*(.35 + a*.55), 1500 + a*4500);
+    if(a >= .65 && beat === 0) S.timp(t0, vol*(.5 + a*.5), Sound.mtof ? Sound.mtof(ch[0] - 24) : 73, .7);
+    if(a >= .82 && beat === 0 && (idx % 8) === 0) S.cymbal(t0, vol*.18, 1.8);
   },
   /* 「할렐루야」 연주: 바로크 축제 편성 — 통주저음(하프시코드·베이스) + 현악 + 합창 + 트럼펫·팀파니 */
   playHandel(ev, pos, t0, a, iv, vol, bright, thick){
