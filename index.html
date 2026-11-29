@@ -235,6 +235,17 @@
   .ov-stage em{font-style:normal;font-size:12px;color:var(--mute);line-height:1.5}
   .ov-stage.cleared span::after{content:"CLEAR";font-family:var(--sans);font-size:9.5px;letter-spacing:.26em;color:var(--brass2);margin-left:10px;vertical-align:2px}
 
+  /* ---------- 7단계 종합 무대 진행 방식 토글 ---------- */
+  .fmode{padding:12px 0 14px;border-top:1px solid var(--rule);word-break:keep-all;overflow-wrap:break-word}
+  .ov-box .fmode{margin-top:16px;border-top:none;padding-top:0}
+  .fmode.hidden{display:none}
+  .fm-label{font-size:10.5px;letter-spacing:.28em;color:var(--brass);margin-bottom:9px}
+  .fm-seg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid rgba(214,189,134,.34);border-radius:2px;overflow:hidden}
+  .fm-seg button{min-height:44px;padding:10px 8px;font-size:12.5px;line-height:1.35;letter-spacing:.03em;color:var(--mute);background:transparent;word-break:keep-all;transition:background .25s,color .25s}
+  .fm-seg button+button{border-left:1px solid rgba(214,189,134,.34)}
+  .fm-seg button:hover{color:var(--ink2)}
+  .fm-seg button.on{color:var(--ink);background:linear-gradient(180deg,rgba(214,189,134,.22),rgba(214,189,134,.07));box-shadow:inset 0 -2px 0 var(--brass)}
+  .fm-desc{margin-top:8px;font-size:11.5px;line-height:1.65;color:var(--mute);word-break:keep-all;overflow-wrap:break-word}
   /* ---------- 지휘 준비 화면 ---------- */
   .top-guide{flex:0 0 auto;font-size:11.5px;letter-spacing:.14em;color:var(--brass2);padding:6px 0;border-bottom:1px solid var(--rule);white-space:nowrap}
   .top-guide:hover{color:var(--ink);border-bottom-color:var(--brass)}
@@ -581,6 +592,14 @@
             <p>단계를 고르면 곧바로 연주가 시작됩니다. 카메라 앞에서 손으로 지휘하세요.</p>
             <button class="ov-note hidden" id="ov-note">곡 해설 다시 보기</button>
             <div class="ov-grid" id="ov-grid"></div>
+            <div class="fmode" data-fmode id="ov-fmode">
+        <div class="fm-label">7단계 종합 무대 · 진행 방식</div>
+        <div class="fm-seg" role="radiogroup" aria-label="7단계 종합 무대 진행 방식">
+          <button type="button" role="radio" data-fm="concert">실전 연주 (연속 진행)</button>
+          <button type="button" role="radio" data-fm="rehearsal">리허설 (구간 통과)</button>
+        </div>
+        <p class="fm-desc"></p>
+      </div>
           </div>
         </div>
       </div>
@@ -663,6 +682,14 @@
       <p class="note-intro" id="note-intro"></p>
       <ol class="note-points" id="note-points"></ol>
       <p class="note-skills" id="note-skills"></p>
+      <div class="fmode" data-fmode>
+        <div class="fm-label">7단계 종합 무대 · 진행 방식</div>
+        <div class="fm-seg" role="radiogroup" aria-label="7단계 종합 무대 진행 방식">
+          <button type="button" role="radio" data-fm="concert">실전 연주 (연속 진행)</button>
+          <button type="button" role="radio" data-fm="rehearsal">리허설 (구간 통과)</button>
+        </div>
+        <p class="fm-desc"></p>
+      </div>
       <p class="arr-note note-arr">※ 본 음원은 원곡의 핵심 지휘 기법을 효과적으로 훈련하기 위해 일부 단축·편곡되었습니다.</p>
       <div class="res-btns two">
         <button class="btn" id="note-close">닫기</button>
@@ -1867,7 +1894,7 @@ const COMPOSER_CHAPTERS = [
         '「투란도트」는 고대 중국 베이징을 배경으로, 세 수수께끼를 맞히지 못한 구혼자를 처형하는 얼음 같은 공주 투란도트와 이름을 숨긴 왕자 칼라프의 이야기입니다.',
         '푸치니가 남긴 부분 뒤는 프랑코 알파노가 완성했고, 1926년 밀라노 라 스칼라 극장에서 토스카니니의 지휘로 초연되었습니다. 초연 때 토스카니니는 푸치니가 멈춘 지점에서 연주를 멈췄다고 전해집니다.',
         '「네순 도르마」는 3막에서 칼라프가 부르는 테너 아리아입니다. "날이 밝기 전까지 내 이름을 알아내라, 아무도 잠들지 말라"는 공주의 명령 속에서, 새벽이 오면 승리하리라고 노래합니다.',
-        '곡은 라장조(D major)로, 여리고 서정적인 도입에서 시작해 마지막 "빈체로!(Vincerò! 나는 이기리라!)"에서 높은 음을 길게 늘이며 장엄하게 끝납니다.',
+        '여리고 서정적인 1절은 사장조(G major)로 시작하고, 곡은 라장조(D major)로 옮겨 가 마지막 "빈체로!(Vincerò! 나는 이기리라!)"에서 높은 음을 길게 늘이며 장엄하게 끝납니다.',
         '1990년 이탈리아 월드컵 중계에 루치아노 파바로티의 녹음이 쓰이면서 오페라를 넘어 세계적으로 유명해졌습니다.',
       ],
       skills:'이 챕터에서 익힐 지휘: 서정적 레가토 · 노래 호흡에 맞춘 템포 · 디미누엔도 · "빈체로" 진입 큐 · 크레셴도와 f~ff · 종결 화음 컷오프와 정지',
@@ -2652,6 +2679,27 @@ const AudioSlot = {
 };
 
 /* ---------- 구간 진행 + 사전 예고 (Director) ---------- */
+/* 7단계 종합 무대 진행 방식 — 작곡가 챕터에 적용, 기본값 '실전 연주 (연속 진행)', 저장소 래퍼로 유지 */
+const FINAL_MODES = {
+  concert:{ label:'실전 연주 (연속 진행)', desc:'구간 미션을 놓쳐도 곡이 멈추지 않고 처음부터 끝까지 이어져요. 구간별 달성 여부는 실시간 점수와 최종 평가에 반영돼요.' },
+  rehearsal:{ label:'리허설 (구간 통과)', desc:'구간 미션을 달성해야 다음 구간으로 넘어가요. 달성하지 못하면 그 구간을 반복해서 연습해요.' },
+};
+const FinalMode = {
+  get(){ return Store.get('finalMode') === 'rehearsal' ? 'rehearsal' : 'concert'; },
+  set(m){
+    const mode = m === 'rehearsal' ? 'rehearsal' : 'concert', changed = mode !== this.get();
+    Store.set('finalMode', mode); this.sync();
+    if(changed && Mission.def === MISSIONS.final && !Mission.cleared && Director.sections.length && currentChapter.kind === 'composer')
+      toast(`${FINAL_MODES[mode].label} · 7단계를 다시 시작하면 적용돼요`, 2000);
+  },
+  sync(){
+    const m = this.get();
+    document.querySelectorAll('[data-fmode]').forEach(box => {
+      box.querySelectorAll('[data-fm]').forEach(b => { const on = b.dataset.fm === m; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
+      const d = box.querySelector('.fm-desc'); if(d) d.textContent = FINAL_MODES[m].desc;
+    });
+  }
+};
 const Director = {
   sections:[], idx:0, beatsIn:0, results:[], cnt:null, still:0, holdDone:false, fermFlash:0, lastT:0,
   banner:{ mode:null, text:'', t0:0, lead:1800 }, previewFor:-1, done:false,
@@ -2660,10 +2708,12 @@ const Director = {
     const score = typeof stage.score === 'function' ? stage.score() : (basics && stage.no === 10 ? FINAL_SCORE : null);
     const script = stage.script || (basics ? STAGE_SCRIPTS[stage.no] : null);
     this.final = !!score; this.cueFlash = 0;
+    this.continuous = this.final && currentChapter.kind === 'composer' && FinalMode.get() === 'concert';   // 실전 연주: 끊김 없이 끝까지
     this.sections = this.final ? score.map(s => ({ ...s, beats: s.beats || s.bars*(stage.meter || 4) }))
                   : (script || [{ beats:Infinity, demand:'normal' }]).map(s => ({ ...s }));
     this.idx = 0; this.results = this.sections.map(() => false); this.done = false; this.lastT = performance.now();
     this.enter(0, performance.now(), true);
+    if(this.final && currentChapter.kind === 'composer') toast(`${FINAL_MODES[FinalMode.get()].label} 모드로 연주해요`, 1600);
   },
   get sec(){ return this.sections[this.idx]; },
   enter(i, t, first){
@@ -2719,6 +2769,10 @@ const Director = {
     }
     this.still = 0;
     this.beatsIn++;
+    if(this.continuous && s.untilFermata && this.beatsIn >= 24){            // 실전 연주: 늘임을 놓쳐도 곡은 끝까지 마무리
+      this.results[this.idx] = false; Composer.finale(ev.amp, Composer.keyNow()); Orchestra.cue('left', 1); Orchestra.cue('right', 1);
+      this.done = true; this.showNow('피날레 · 끝까지 완주했어요!', ev.t); toast('마지막 늘임은 놓쳤지만 곡을 끝까지 완주했어요', 1800); return pos;
+    }
     if(s.untilFermata && s.maxBeats && this.beatsIn >= s.maxBeats) this.advance(ev.t);
     else if(isFinite(s.beats) && !s.untilFermata && this.beatsIn >= s.beats) this.advance(ev.t);
     return pos;
@@ -2733,6 +2787,13 @@ const Director = {
     return this.value(k) >= k.need;
   },
   advance(t){
+    if(this.final && this.continuous){                                    // 실전 연주: 달성 여부만 기록하고 다음 구간으로
+      const ok = this.passed(this.idx); this.results[this.idx] = ok;
+      if(ok){ Orchestra.cue('left', .8); Orchestra.cue('right', .8); toast(`${this.sec.name} 달성!`, 1100); }
+      else toast(`${this.sec.name} 미달성 · 그대로 이어서 연주해요`, 1400);
+      if(this.idx + 1 < this.sections.length) this.enter(this.idx + 1, t);
+      return;
+    }
     if(this.final){
       const ok = this.passed(this.idx);
       if(ok){ this.results[this.idx] = true; Orchestra.cue('left', .8); Orchestra.cue('right', .8);
@@ -2759,15 +2820,21 @@ const Director = {
     const st = Physics.state(t); if(st !== 'playing') return;
     const nextIdx = this.final ? this.idx + 1 : (this.idx + 1) % this.sections.length;
     const next = this.sections[nextIdx]; if(!next || this.previewFor === nextIdx) return;
-    if(this.final && !this.passed(this.idx)) return;                 // 아직 조건 미달이면 다음 구간 예고 안 함
+    if(this.final && !this.continuous && !this.passed(this.idx)) return;   // 리허설: 조건 미달이면 다음 구간 예고 안 함
     const D = DEMANDS[next.demand], soon = next.soon || D.soon; if(!soon || (next.demand === s.demand)) return;
     const iv = Physics.lastInterval || 700;
     const remain = (s.beats - this.beatsIn) * iv - (t - Physics.lastBeatT);
     if(remain <= 2000 && remain > 0){ this.previewFor = nextIdx; this.preview(soon, t, Math.max(1200, remain)); }
   },
+  passRate(){ return this.sections.length ? this.results.filter(Boolean).length / this.sections.length : 0; },
   progressFinal(){
     if(!this.sections.length) return 0;
     const n = this.sections.length, passed = this.results.filter(Boolean).length;
+    if(this.continuous){                                                  // 실전 연주: 곡 진행 위치 = 진행률, 완주하면 클리어
+      if(this.done) return 1;
+      const s = this.sec, f = isFinite(s.beats) && !s.untilFermata ? clamp(this.beatsIn/s.beats, 0, 1) : clamp(this.still/1500, 0, .9);
+      return Math.min(.99, (this.idx + f)/n);
+    }
     if(passed >= n) return 1;
     const k = this.sec.check;
     const v = !k ? 0 : k.type === 'fermata' ? this.still/1500 : this.value(k);
@@ -2776,6 +2843,7 @@ const Director = {
   statusOf(i){
     const s = this.sections[i], k = s.check, c = this.cnt;
     if(this.results[i]) return '통과';
+    if(this.continuous && (i < this.idx || (this.done && i === this.idx))) return '미달성';
     if(i !== this.idx) return '대기';
     const v = k.type === 'fermata' ? null : this.value(k);
     const left = isFinite(s.beats) && !s.untilFermata ? ` · ${Math.max(0, s.beats - this.beatsIn)}박 남음` : '';
@@ -3567,7 +3635,8 @@ function showResult(){
   const st = Mission.stage; if(!st) return;
   clearTimeout(Mission.resultTimer);
   Mission.paused = true;
-  const cleared = Mission.cleared, prog = Mission.progress();
+  const contFinal = st.mission === 'final' && Director.continuous, cleared = Mission.cleared;
+  const prog = contFinal ? Director.passRate() : Mission.progress();     // 실전 연주: 완주 여부와 별개로 구간 달성률로 평가
   const acc = Session.accuracy(), avgBpm = Session.avgBpm();
   const accPart = Session.judged ? acc : 0;
   const score = Math.round(prog*55 + accPart*30 + (cleared ? 15 : 0));
@@ -3575,13 +3644,14 @@ function showResult(){
   $('#res-hall').textContent = `${currentChapter.title} · ${STAGE_CONFIG.hallName}`;
   $('#res-stage').textContent = `${stageTag(st)} · ${st.meter === 1 ? 'ONE BEAT' : st.meter + '/4'}`;
   $('#res-title').textContent = st.title;
-  const badge = $('#res-badge'); badge.textContent = cleared ? 'CLEAR' : '도전 중 종료'; badge.className = 'res-badge ' + (cleared ? 'clear' : 'end');
+  const badge = $('#res-badge'); badge.textContent = cleared ? (contFinal ? '완주 · CLEAR' : 'CLEAR') : '도전 중 종료'; badge.className = 'res-badge ' + (cleared ? 'clear' : 'end');
   const g = $('#res-grade'); g.textContent = grade; g.className = 'res-grade g-' + grade;
   $('#res-score').innerHTML = `${score}<small>점</small>`;
   const sec = Math.round((performance.now() - Session.startT)/1000);
   const bk = clearKey(st.no), prev = bestRecords[bk], isBest = Session.beats > 0 && (!prev || score > prev.score);
   if(isBest){ bestRecords[bk] = { score, grade }; saveBest(); updateBestTags(); }
-  $('#res-prog').innerHTML = `미션 달성률 ${Math.round(prog*100)}% · 연주 시간 ${Math.floor(sec/60)}분 ${sec%60}초` +
+  const passN = Director.results.filter(Boolean).length;
+  $('#res-prog').innerHTML = (contFinal ? `실전 연주 · 구간 달성 ${passN}/${Director.sections.length} (${Math.round(prog*100)}%)` : `미션 달성률 ${Math.round(prog*100)}%`) + ` · 연주 시간 ${Math.floor(sec/60)}분 ${sec%60}초` +
     (isBest && prev ? ` · <span class="res-best">최고 기록 갱신</span>` : prev ? ` · 최고 ${prev.grade} ${prev.score}점` : '');
   $('#res-bpm').textContent = avgBpm ? Math.round(avgBpm) : '-';
   $('#res-amp').textContent = Session.beats ? `${Math.round(Session.maxAmp*100)}% ${dynOf(Session.maxAmp).mark}` : '-';
@@ -4120,6 +4190,7 @@ function renderStages(){
   markCleared(); updateBestTags();
 }
 function markCleared(){
+  const fm = $('#ov-fmode'); if(fm) fm.classList.toggle('hidden', !currentChapter || currentChapter.kind !== 'composer');
   document.querySelectorAll('.stage-btn, .ov-stage').forEach(el => el.classList.toggle('cleared', isCleared(el.dataset.no)));
 }
 function selectStage(no){
@@ -4346,6 +4417,11 @@ $('#btn-continue').addEventListener('click', () => {
 });
 // 결과 화면 버튼
 $('#res-retry').addEventListener('click', () => { if(currentStage) selectStage(currentStage.no); });
+document.addEventListener('click', e => {                                   // 진행 방식 토글 (해설 카드 · 단계 선택 패널)
+  const b = e.target.closest('[data-fm]'); if(!b) return;
+  e.stopPropagation(); FinalMode.set(b.dataset.fm);
+});
+FinalMode.sync();
 $('#res-next').addEventListener('click', e => {
   const id = e.currentTarget.dataset.letter;
   if(id){ Ending.open(id, 'clear'); return; }                                         // 작곡가 챕터 완주 → 편지 엔딩
