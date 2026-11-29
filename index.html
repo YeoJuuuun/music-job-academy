@@ -288,7 +288,7 @@
   .ending.hidden{display:none}
   html.end-lock,html.end-lock body{overflow:hidden;overscroll-behavior:none}
   .ending.closing{opacity:0;pointer-events:none}
-  .end-dark{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,rgba(10,9,12,.955),rgba(3,3,5,.99) 70%);opacity:0;transition:opacity 1.4s ease}
+  .end-dark{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,rgba(10,9,12,.978),rgba(3,3,5,.995) 70%);opacity:0;transition:opacity 1.4s ease}
   .ending.dim .end-dark{opacity:1}
   .end-spot{position:absolute;left:50%;top:-6vh;width:min(76vw,640px);height:112vh;transform:translateX(-50%);opacity:0;transition:opacity 1.8s ease;pointer-events:none;
     background:linear-gradient(to bottom,rgba(255,226,170,.02),rgba(255,222,160,.11) 45%,rgba(255,212,145,.17));clip-path:polygon(45% 0,55% 0,100% 100%,0 100%)}
@@ -3655,105 +3655,240 @@ const Letters = {
   clear(){ Store.remove('podiumLetters'); }
 };
 
-/* ---------- 작곡가 캐릭터 (viewBox 220×400, 정면) ---------- */
+/* ---------- 작곡가 캐릭터 (viewBox 220×400, 정면 · 스포트라이트 윗빛) ----------
+   애니메이션 기준점은 엔딩 CSS와 맞춤: 다리 97,246 / 123,246 · 팔 70,152 / 150,152 · 머리 110,128 · 봉투 뚜껑 110,208 */
 const COMPOSER_LOOKS = {
-  beethoven:{ skin:'#e6c7a6', coat:'#1d2232', coatDark:'#121621', trousers:'#191c27', tails:true, cuff:'#efe9de', brow:'#5d5249', faceRx:27 },
-  handel:{ skin:'#ecccb0', coat:'#5b2d22', coatDark:'#432016', trousers:'#2a1d18', long:true, cuff:'#f4efe6', brow:'#b5ab9c', faceRx:29 },
-  puccini:{ skin:'#e7c7a5', coat:'#30333a', coatDark:'#24272d', trousers:'#1e2025', long:true, cuff:'#efe9de', brow:'#2d2622', faceRx:27 },
-  mozart:{ skin:'#f1d6bf', coat:'#8d1c2c', coatDark:'#6b1421', trousers:'#efe6d2', long:true, cuff:'#f6f3ee', brow:'#9b8670', faceRx:26, playful:true },
-  tchaikovsky:{ skin:'#e9ccb1', coat:'#151b2d', coatDark:'#0e1220', trousers:'#12151f', tails:true, cuff:'#efe9de', brow:'#cfcac2', faceRx:27 },
+  beethoven:{ skin:'#e8c5a1', hair:'#5d544b', coat:'#26303a', inner:'#d3c9b2', legs:'#2b2d33', cuff:'#f1ebdf', iris:'#5a4130', brow:'#463d36', lip:'#b0705e', tails:true, jaw:'square' },
+  handel:{ skin:'#efcdb1', hair:'#ebe6db', coat:'#5e2b23', inner:'#c9a565', legs:'#3b241b', stock:true, cuff:'#5e2b23', trim:'#cfab62', iris:'#5b4a3a', brow:'#a39888', lip:'#bd7a69', long:true, jaw:'full' },
+  puccini:{ skin:'#e9c5a2', hair:'#2b2420', coat:'#3b3f47', inner:'#f3efe6', legs:'#2a2c33', cuff:'#f1ebdf', iris:'#3c2b20', brow:'#2b2420', lip:'#a9695a', long:true, closed:true, jaw:'oval' },
+  mozart:{ skin:'#f3d9c4', hair:'#f3f0e9', coat:'#9b1f30', inner:'#d9bb79', legs:'#efe5cf', stock:true, cuff:'#9b1f30', trim:'#dcbc6c', iris:'#566a80', brow:'#9a8670', lip:'#c4766c', long:true, jaw:'young', playful:true },
+  tchaikovsky:{ skin:'#ecceb3', hair:'#e7e4df', coat:'#1b2337', inner:'#f3efe6', legs:'#171b27', cuff:'#f1ebdf', iris:'#55697f', brow:'#d3cec6', lip:'#b47665', tails:true, jaw:'oval' },
 };
+function shadeHex(hex, amt){
+  const n = parseInt(hex.slice(1), 16), t = amt < 0 ? 0 : 255, p = Math.abs(amt);
+  const ch = s => Math.round(((n >> s) & 255) + (t - ((n >> s) & 255))*p);
+  return '#' + ((1 << 24) + (ch(16) << 16) + (ch(8) << 8) + ch(0)).toString(16).slice(1);
+}
 function composerSVG(id, initial){
-  const L = COMPOSER_LOOKS[id] || COMPOSER_LOOKS.beethoven, sk = L.skin, co = L.coat, cd = L.coatDark;
-  const coatPath = L.long ? 'M66 150 Q110 131 154 150 L166 322 Q110 334 54 322 Z' : 'M66 150 Q110 131 154 150 L160 252 Q110 264 60 252 Z';
-  const tails = L.tails ? `<path d="M64 238 L82 336 L104 302 L100 250 Z" fill="${cd}"/><path d="M156 238 L138 336 L116 302 L120 250 Z" fill="${cd}"/>` : '';
-  const legs = `<g class="leg leg-l"><path d="M89 246 L105 246 L104 378 L90 378 Z" fill="${L.trousers}"/><ellipse cx="94" cy="383" rx="13" ry="6" fill="#0c0d10"/></g>
-    <g class="leg leg-r"><path d="M115 246 L131 246 L130 378 L116 378 Z" fill="${L.trousers}"/><ellipse cx="126" cy="383" rx="13" ry="6" fill="#0c0d10"/></g>
-    ${id === 'mozart' ? '<path d="M89 300 L105 300 L104 378 L90 378 Z M115 300 L131 300 L130 378 L116 378 Z" fill="#f4f0e8"/><ellipse cx="94" cy="383" rx="13" ry="6" fill="#141414"/><ellipse cx="126" cy="383" rx="13" ry="6" fill="#141414"/>' : ''}`;
-  const body = `<path d="${coatPath}" fill="${co}"/>
-    <path d="M100 134 L120 134 L114 202 L106 202 Z" fill="#efe9de"/>
-    <path d="M98 134 L84 156 L104 208 L106 202 Z" fill="${cd}"/><path d="M122 134 L136 156 L116 208 L114 202 Z" fill="${cd}"/>
-    ${L.long ? `<path d="M110 206 L110 324" stroke="${cd}" stroke-width="1.5"/>` : ''}`;
-  let back = '', neckwear = '', front = '', extra = '', beard = '', mustache = '';
-  if(id === 'beethoven'){
-    back = `<path d="M74 106 Q60 92 70 80 Q56 68 72 60 Q66 44 84 44 Q86 30 102 36 Q112 24 122 36 Q138 28 140 44 Q158 44 150 60 Q166 68 152 80 Q162 94 146 106 Q148 90 138 84 Q130 70 110 70 Q90 70 82 84 Q72 90 74 106 Z" fill="#857b70"/>
-      <path d="M84 50 Q92 60 89 72 M112 32 Q115 50 108 64 M140 50 Q131 62 134 74 M70 84 Q80 86 84 96 M150 84 Q140 86 136 96" stroke="#a69c8f" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-      <path d="M81 90 Q78 106 86 116 L89 94 Z M139 90 Q142 106 134 116 L131 94 Z" fill="#7a7066"/>`;
-    neckwear = `<path d="M94 128 Q110 140 126 128 L130 142 Q110 154 90 142 Z" fill="#a3262e"/><path d="M113 142 L124 188 L110 184 L107 146 Z" fill="#8c1e26"/>`;
-    front = `<path d="M86 80 Q98 60 112 70 Q120 58 134 77 Q125 72 118 79 Q110 70 100 79 Q93 74 86 84 Z" fill="#8c8277"/>`;
-  } else if(id === 'handel'){
-    const curls = [[78,76],[142,76],[74,92],[146,92],[72,108],[148,108],[72,124],[148,124],[74,140],[146,140],[78,156],[142,156],[82,170],[138,170],[88,62],[100,54],[112,52],[124,55],[134,64]];
-    back = curls.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="12" fill="#ebe5d8" stroke="#cfc5b2" stroke-width="1"/><path d="M${x-5} ${y} q5 -6 9 0" stroke="#d6ccba" stroke-width="1.2" fill="none"/>`).join('');
-    neckwear = `<path d="M100 132 Q110 140 120 132 L124 150 Q110 160 96 150 Z M98 150 Q110 162 122 150 L120 168 Q110 176 100 168 Z M101 168 Q110 178 119 168 L116 184 Q110 190 104 184 Z" fill="#f4efe6" stroke="#d9d1c2" stroke-width=".8"/>`;
-    extra = [200, 217, 234, 251, 268, 285, 302].map(y => `<circle cx="116" cy="${y}" r="2.6" fill="#d6bd86"/>`).join('');
-    front = [[92,70],[104,65],[116,65],[128,70]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8.5" fill="#ece6d9" stroke="#cfc5b2" stroke-width=".9"/>`).join('');
-  } else if(id === 'puccini'){
-    back = `<path d="M81 76 Q79 90 84 100 L88 80 Z M139 76 Q141 90 136 100 L132 80 Z" fill="#2d2622"/>`;
-    neckwear = `<path d="M93 128 Q110 140 127 128 L131 143 Q110 155 89 143 Z" fill="#c9b27c"/>
-      <path d="M96 142 L91 214 L104 214 L107 146 Z M124 142 L129 202 L116 202 L113 146 Z" fill="#bea56c"/>
-      <path d="M93 210 L93 218 M97 210 L97 218 M101 210 L101 218 M119 198 L119 206 M123 198 L123 206 M127 198 L127 206" stroke="#a88f58" stroke-width="1"/>`;
-    extra = `<circle cx="117" cy="232" r="2.6" fill="#1b1d22"/><circle cx="117" cy="262" r="2.6" fill="#1b1d22"/><circle cx="117" cy="292" r="2.6" fill="#1b1d22"/>`;
-    mustache = `<path d="M95 106 Q102 100 110 104 Q118 100 125 106 Q119 111 110 108 Q101 111 95 106 Z" fill="#2d2622"/>`;
-    front = `<path d="M62 68 Q110 56 158 68 Q150 76 110 74 Q70 76 62 68 Z" fill="#2a2a30"/>
-      <path d="M80 68 Q78 42 92 35 Q110 28 128 35 Q142 42 140 68 Q110 62 80 68 Z" fill="#37373e"/>
-      <path d="M81 62 Q110 56 139 62 L140 68 Q110 62 80 68 Z" fill="#19191e"/><path d="M100 35 Q110 43 120 35" stroke="#29292f" stroke-width="2" fill="none"/>`;
-  } else if(id === 'mozart'){
-    back = `<ellipse cx="110" cy="86" rx="32" ry="37" fill="#ebe6dd"/><path d="M110 120 l-9 -5 v10 z M110 120 l9 -5 v10 z" fill="#1d1d22"/>`;
-    neckwear = `<path d="M100 132 Q110 142 120 132 L122 146 Q110 156 98 146 Z M100 146 Q110 158 120 146 L117 162 Q110 168 103 162 Z" fill="#f6f3ee" stroke="#ddd6ca" stroke-width=".8"/>`;
-    extra = `<path d="M100 150 L120 150 L122 252 L98 252 Z" fill="#d8be8a"/><path d="M107 150 L99 322 M113 150 L121 322" stroke="#d6bd86" stroke-width="2"/>
-      ${[176, 196, 216, 236].map(y => `<circle cx="110" cy="${y}" r="2.2" fill="#a8873f"/>`).join('')}`;
-    front = `<path d="M80 96 Q78 52 110 50 Q142 52 140 96 Q136 70 124 66 Q110 62 96 66 Q84 70 80 96 Z" fill="#f2eee7"/>
-      ${[[77,98],[77,110],[143,98],[143,110]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="9" ry="5.6" fill="#f2eee7" stroke="#d9d3c8" stroke-width=".9"/>`).join('')}`;
-  } else {
-    back = `<path d="M80 86 Q78 100 84 110 L87 90 Z M140 86 Q142 100 136 110 L133 90 Z" fill="#dcd9d2"/>`;
-    neckwear = `<path d="M110 137 L97 130 L97 144 Z M110 137 L123 130 L123 144 Z" fill="#0d0d10"/><circle cx="110" cy="137" r="2.8" fill="#1d1d22"/>`;
-    front = `<path d="M82 92 Q82 62 104 58 Q122 56 134 66 Q140 76 138 92 Q132 74 120 70 Q104 66 92 74 Q86 80 82 92 Z" fill="#e3e0da"/>`;
-    beard = `<path d="M83 102 Q84 140 110 153 Q136 140 137 102 Q132 118 120 122 Q110 126 100 122 Q88 118 83 102 Z" fill="#e9e6e0" stroke="#d0ccc4" stroke-width=".8"/>
-      <path d="M94 128 Q98 138 104 144 M110 130 L110 148 M126 128 Q122 138 116 144" stroke="#d7d3cc" stroke-width="1" fill="none"/>`;
-    mustache = `<path d="M96 107 Q103 102 110 106 Q117 102 124 107 Q117 112 110 109 Q103 112 96 107 Z" fill="#eeebe6" stroke="#d0ccc4" stroke-width=".6"/>`;
-  }
-  const rx = L.faceRx, playful = L.playful;
+  const L = COMPOSER_LOOKS[id] || COMPOSER_LOOKS.beethoven, P = 'c' + id, sh = shadeHex;
+  const mir = d => { let cmd = '', k = 0;                                                     // 좌우 대칭 (절대 x → 220-x, 상대 x → -x)
+    return d.replace(/([MLQCSTHVZmlqcsthvz])|(-?\d*\.?\d+)/g, (tok, c, num) => {
+      if(c){ cmd = c; k = 0; return c; }
+      const isX = cmd === 'H' || cmd === 'h' ? true : cmd === 'V' || cmd === 'v' ? false : k % 2 === 0; k++;
+      if(!isX) return num; const v = +num; return String(+(cmd === cmd.toUpperCase() ? 220 - v : -v).toFixed(2)); }); };
+  const both = (d, a) => `<path d="${d}" ${a}/><path d="${mir(d)}" ${a}/>`;
+  const skin = `url(#${P}sk)`, coat = `url(#${P}co)`, dark = sh(L.coat, -.45), skinD = sh(L.skin, -.28);
+  /* ---- 그라데이션 ---- */
+  const defs = `<defs>
+    <radialGradient id="${P}sk" cx=".42" cy=".34" r=".78"><stop offset="0" stop-color="${sh(L.skin, .22)}"/><stop offset=".55" stop-color="${L.skin}"/><stop offset="1" stop-color="${sh(L.skin, -.2)}"/></radialGradient>
+    <linearGradient id="${P}co" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sh(L.coat, .3)}"/><stop offset=".2" stop-color="${L.coat}"/><stop offset="1" stop-color="${sh(L.coat, -.4)}"/></linearGradient>
+    <linearGradient id="${P}lp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${sh(L.coat, .38)}"/><stop offset=".5" stop-color="${sh(L.coat, .05)}"/><stop offset="1" stop-color="${sh(L.coat, -.35)}"/></linearGradient>
+    <linearGradient id="${P}in" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sh(L.inner, .18)}"/><stop offset="1" stop-color="${sh(L.inner, -.25)}"/></linearGradient>
+    <linearGradient id="${P}lg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${sh(L.legs, -.25)}"/><stop offset=".45" stop-color="${sh(L.legs, .12)}"/><stop offset="1" stop-color="${sh(L.legs, -.35)}"/></linearGradient>
+    <linearGradient id="${P}hr" gradientUnits="userSpaceOnUse" x1="0" y1="28" x2="0" y2="150"><stop offset="0" stop-color="${sh(L.hair, .28)}"/><stop offset=".55" stop-color="${L.hair}"/><stop offset="1" stop-color="${sh(L.hair, -.3)}"/></linearGradient>
+    <radialGradient id="${P}cu" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="${sh(L.hair, .35)}"/><stop offset=".7" stop-color="${L.hair}"/><stop offset="1" stop-color="${sh(L.hair, -.28)}"/></radialGradient>
+    <radialGradient id="${P}gs" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <radialGradient id="${P}se" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#e6ad55"/><stop offset=".6" stop-color="#a8691d"/><stop offset="1" stop-color="#6e3e0d"/></radialGradient>
+    <linearGradient id="${P}en" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7efdd"/><stop offset="1" stop-color="#d9c79f"/></linearGradient>
+    <linearGradient id="${P}sb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a40"/><stop offset="1" stop-color="#08080a"/></linearGradient>
+    <clipPath id="${P}el"><path d="M92.6 93 Q99 87.6 105.4 92.8 Q99 97 92.6 93 Z"/></clipPath>
+    <clipPath id="${P}er"><path d="M114.6 92.8 Q121 87.6 127.4 93 Q121 97 114.6 92.8 Z"/></clipPath>
+    <clipPath id="${P}sl"><path d="M92.8 93.2 Q99 88.6 105.2 93 Q99 95.2 92.8 93.2 Z"/></clipPath>
+    <clipPath id="${P}sr"><path d="M114.8 93 Q121 88.6 127.2 93.2 Q121 95.2 114.8 93 Z"/></clipPath>
+  </defs>`;
+  /* ---- 다리 · 신발 ---- */
+  const shoe = (cx, buckle) => `<path d="M${cx - 12} 384 Q${cx - 13} 376 ${cx - 6} 375 L${cx + 6} 375 Q${cx + 13} 376 ${cx + 12} 384 Q${cx} 389 ${cx - 12} 384 Z" fill="url(#${P}sb)"/>
+    <path d="M${cx - 7} 377.5 Q${cx} 376 ${cx + 5} 377.5" stroke="#8c8c96" stroke-width="1" fill="none" opacity=".7"/>
+    ${buckle ? `<rect x="${cx - 4.5}" y="376" width="9" height="5" rx="1" fill="none" stroke="#e0c27a" stroke-width="1.4"/>` : ''}`;
+  const legL = L.stock
+    ? `<path d="M88 244 L106 244 L105 322 Q97 326 89 322 Z" fill="${L.legs}"/><path d="M88 244 L106 244 L105 322 Q97 326 89 322 Z" fill="url(#${P}lg)" opacity=".55"/>
+       <path d="M89.5 320 Q86 344 91 376 L103 376 Q107 344 104.5 320 Z" fill="#f2eee6"/><path d="M89.5 320 Q86 344 91 376 L95 376 Q92 344 93 320 Z" fill="#000" opacity=".08"/>
+       <path d="M89 321 Q97 325 105 321" stroke="${L.trim || '#c9a35c'}" stroke-width="2.2" fill="none"/>${shoe(97, true)}`
+    : `<path d="M88 244 L106 244 L104.5 377 Q97 380 89.5 377 Z" fill="url(#${P}lg)"/><path d="M97.5 252 L97 372" stroke="#fff" stroke-width=".8" opacity=".12"/>${shoe(97)}`;
+  const legR = L.stock
+    ? `<path d="M114 244 L132 244 L131 322 Q123 326 115 322 Z" fill="${L.legs}"/><path d="M114 244 L132 244 L131 322 Q123 326 115 322 Z" fill="url(#${P}lg)" opacity=".55"/>
+       <path d="M115.5 320 Q113 344 117 376 L129 376 Q134 344 130.5 320 Z" fill="#f2eee6"/><path d="M126 320 Q130 344 126 376 L129 376 Q134 344 130.5 320 Z" fill="#000" opacity=".1"/>
+       <path d="M115 321 Q123 325 131 321" stroke="${L.trim || '#c9a35c'}" stroke-width="2.2" fill="none"/>${shoe(123, true)}`
+    : `<path d="M114 244 L132 244 L130.5 377 Q123 380 115.5 377 Z" fill="url(#${P}lg)"/><path d="M122.5 252 L123 372" stroke="#fff" stroke-width=".8" opacity=".12"/>${shoe(123)}`;
+  const legs = `<g class="leg leg-l">${legL}</g><g class="leg leg-r">${legR}</g>`;
+  /* ---- 몸통 ---- */
+  const tails = L.tails ? both('M72 236 Q72 296 84 342 Q93 346 101 337 L104 254 Z', `fill="${sh(L.coat, -.3)}"`) : '';
+  const inner = `<path d="M88 138 L132 138 L134 256 Q110 264 86 256 Z" fill="url(#${P}in)"/>`;
+  const panelL = L.long ? 'M66 148 Q84 137 100 134 L105 212 L104 328 Q80 336 53 325 Q57 252 60 200 Q61 172 66 148 Z' : 'M66 148 Q84 137 100 134 L104 204 L99 256 Q80 260 63 251 Q58 214 61 182 Q62 162 66 148 Z';
+  const panels = L.closed
+    ? `<path d="M66 148 Q110 130 154 148 Q160 200 160 252 L167 326 Q110 340 53 326 L60 252 Q60 200 66 148 Z" fill="${coat}"/>`
+    : `<path d="${panelL}" fill="${coat}"/><path d="${mir(panelL)}" fill="${coat}"/>`;
+  const folds = `${both('M66 150 Q58 210 60 252 L56 324', `stroke="#000" stroke-opacity=".28" stroke-width="7" fill="none"`)}
+    ${both('M82 200 Q80 232 84 254', `stroke="#000" stroke-opacity=".16" stroke-width="1.6" fill="none"`)}
+    ${both('M68 149 Q86 138 100 135', `stroke="${sh(L.coat, .55)}" stroke-opacity=".55" stroke-width="2" fill="none"`)}`;
+  const lapels = both('M100 134 L87 146 L93 168 L85 174 L104 214 L105 196 Z', `fill="url(#${P}lp)"`)
+    + both('M93 168 L85 174', `stroke="${dark}" stroke-width="1" fill="none"`);
+  /* ---- 소매 · 손 ---- */
+  const hand = (x, y) => `<path d="M${x - 6} ${y - 9} Q${x - 9} ${y + 2} ${x - 6} ${y + 9} Q${x - 2} ${y + 14} ${x + 3} ${y + 12} Q${x + 8} ${y + 9} ${x + 7} ${y + 1} Q${x + 7} ${y - 6} ${x + 5} ${y - 10} Z" fill="${skin}"/>
+    <path d="M${x - 3} ${y + 5} q1 5 3 7 M${x + 1} ${y + 6} q0 4 2 5" stroke="${skinD}" stroke-width=".8" fill="none" opacity=".7"/>`;
+  const cuff = (x, y) => L.trim
+    ? `<path d="M${x - 11} ${y - 7} L${x + 11} ${y - 7} L${x + 12} ${y + 4} L${x - 12} ${y + 4} Z" fill="${sh(L.cuff, -.1)}"/><path d="M${x - 11} ${y - 7} L${x + 11} ${y - 7}" stroke="${L.trim}" stroke-width="2"/><path d="M${x - 9} ${y + 4} q3 4 6 0 q3 4 6 0 q3 4 6 0" stroke="#f5f1ea" stroke-width="2.6" fill="none"/>`
+    : `<path d="M${x - 8} ${y - 3} L${x + 8} ${y - 3} L${x + 8} ${y + 3} L${x - 8} ${y + 3} Z" fill="${L.cuff}"/>`;
+  const sleeveD = 'M60 150 Q50 198 54 252 Q63 258 73 252 Q74 208 80 160 Z';
   const armsDown = `<g class="arms-down">
-    <g class="arm arm-l"><path d="M70 152 Q60 205 63 256" stroke="${co}" stroke-width="19" stroke-linecap="round" fill="none"/><path d="M55 256 L71 258" stroke="${L.cuff}" stroke-width="5"/><circle cx="63" cy="265" r="8" fill="${sk}"/></g>
-    <g class="arm arm-r"><path d="M150 152 Q160 205 157 256" stroke="${co}" stroke-width="19" stroke-linecap="round" fill="none"/><path d="M149 258 L165 256" stroke="${L.cuff}" stroke-width="5"/><circle cx="157" cy="265" r="8" fill="${sk}"/></g></g>`;
+    <g class="arm arm-l"><path d="${sleeveD}" fill="${coat}"/><path d="M60 152 Q52 200 55 250" stroke="#000" stroke-opacity=".25" stroke-width="5" fill="none"/>${cuff(63.5, 253)}${hand(63, 266)}</g>
+    <g class="arm arm-r"><path d="${mir(sleeveD)}" fill="${coat}"/><path d="${mir('M60 152 Q52 200 55 250')}" stroke="#000" stroke-opacity=".3" stroke-width="5" fill="none"/>${cuff(156.5, 253)}${hand(157, 266)}</g></g>`;
+  const offSleeve = 'M60 150 Q45 196 64 223 Q74 232 90 222 Q84 213 80 204 Q73 188 80 158 Z';
+  const envelope = `<g class="env">
+      <rect x="83" y="211" width="56" height="36" rx="1.5" fill="#000" opacity=".25"/>
+      <rect x="82" y="208" width="56" height="36" rx="1.5" fill="url(#${P}en)"/>
+      <g class="env-paper"><rect x="87" y="211" width="46" height="30" fill="#fbf6ea"/><path d="M92 217 H128 M92 222 H124 M92 227 H127" stroke="#d6c9a8" stroke-width=".9"/></g>
+      <path d="M82 244 L82 214 L110 234 L138 214 L138 244 Z" fill="#e6d8b8" stroke="#c9b48a" stroke-width=".6"/>
+      <path d="M82 244 L105 229 M138 244 L115 229" stroke="#cdb98f" stroke-width=".7"/>
+      <path class="env-flap" d="M82 208 L110 231 L138 208 Z" fill="#dccb a6" stroke="#c4ae80" stroke-width=".6"/>
+      <g class="env-seal"><path d="M110 220.6 Q114.6 220.2 117 223.6 Q119.4 227.4 117.6 231.4 Q115.8 236.6 110.4 237 Q105.2 237.4 102.8 233.4 Q100.6 229.4 102.6 225 Q104.8 220.8 110 220.6 Z" fill="url(#${P}se)"/>
+        <circle cx="110" cy="229" r="5.2" fill="none" stroke="#f0cd84" stroke-width=".7" opacity=".85"/>
+        <text x="110" y="231.8" text-anchor="middle" font-family="Georgia,serif" font-size="7.6" font-style="italic" fill="#f6dfa6">${initial}</text></g>
+    </g>`.replace('#dccb a6', '#dccaa4');
   const offer = `<g class="offer-g">
-    <path d="M70 152 Q64 206 88 223" stroke="${co}" stroke-width="19" stroke-linecap="round" fill="none"/>
-    <path d="M150 152 Q156 206 132 223" stroke="${co}" stroke-width="19" stroke-linecap="round" fill="none"/>
-    <g class="env">
-      <rect x="82" y="208" width="56" height="36" rx="1.5" fill="#eadfc6"/>
-      <g class="env-paper"><rect x="87" y="211" width="46" height="30" fill="#f8f2e2"/><path d="M92 218 H128 M92 223 H124 M92 228 H127" stroke="#d6c9a8" stroke-width=".9"/></g>
-      <path d="M82 244 L82 214 L110 234 L138 214 L138 244 Z" fill="#e2d4b4" stroke="#cbb88f" stroke-width=".6"/>
-      <path class="env-flap" d="M82 208 L110 231 L138 208 Z" fill="#d9c8a2" stroke="#c4ae80" stroke-width=".6"/>
-      <g class="env-seal"><circle cx="110" cy="229" r="7.6" fill="#b0782a"/><circle cx="110" cy="229" r="5.4" fill="none" stroke="#e3c27a" stroke-width=".8"/>
-        <text x="110" y="231.8" text-anchor="middle" font-family="Georgia,serif" font-size="7.5" font-style="italic" fill="#f3dca0">${initial}</text></g>
-    </g>
-    <ellipse cx="85" cy="226" rx="8" ry="7" fill="${sk}"/><ellipse cx="135" cy="226" rx="8" ry="7" fill="${sk}"/></g>`;
-  const face = `<g class="head${playful ? ' tilt' : ''}">
-    ${back}
-    <rect x="102" y="116" width="16" height="20" fill="${sk}"/>
-    <ellipse cx="${110 - rx}" cy="97" rx="5" ry="8" fill="${sk}"/><ellipse cx="${110 + rx}" cy="97" rx="5" ry="8" fill="${sk}"/>
-    <ellipse cx="110" cy="94" rx="${rx}" ry="32" fill="${sk}"/>
-    <ellipse cx="110" cy="112" rx="${rx - 6}" ry="12" fill="#000" opacity=".05"/>
-    ${beard}
-    <path d="M110 96 Q107 104 111 106" stroke="#b98f74" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-    <g class="f-neutral">
-      <path d="${id === 'beethoven' ? 'M92 83 L105 87 M128 83 L115 87' : 'M93 85 Q99 82 105 85 M115 85 Q121 82 127 85'}" stroke="${L.brow}" stroke-width="${id === 'beethoven' ? 3 : 2.2}" fill="none" stroke-linecap="round"/>
-      <ellipse cx="99" cy="93" rx="2.4" ry="3" fill="#2a211c"/><ellipse cx="121" cy="93" rx="2.4" ry="3" fill="#2a211c"/>
-      <circle cx="99.8" cy="92" r=".8" fill="#fff"/><circle cx="121.8" cy="92" r=".8" fill="#fff"/>
-      <path d="M103 113 Q110 114.5 117 113" stroke="#7a4a3a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-    </g>
-    <g class="f-smile">
-      <path d="M93 82 Q99 78 105 82 M115 82 Q121 78 127 82" stroke="${L.brow}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-      <path d="M95 94 Q99 89 103 94 M117 94 Q121 89 125 94" stroke="#2a211c" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <ellipse cx="95" cy="104" rx="5" ry="3" fill="#e58f86" opacity=".38"/><ellipse cx="125" cy="104" rx="5" ry="3" fill="#e58f86" opacity=".38"/>
-      ${playful ? '<path d="M100 110 Q110 125 120 110 Q110 114 100 110 Z" fill="#9a3d3a"/>' : '<path d="M101 111 Q110 120 119 111" stroke="#7a4a3a" stroke-width="2" fill="none" stroke-linecap="round"/>'}
-    </g>
-    ${playful ? '<ellipse cx="95" cy="104" rx="5" ry="3" fill="#e58f86" opacity=".2"/><ellipse cx="125" cy="104" rx="5" ry="3" fill="#e58f86" opacity=".2"/>' : ''}
-    ${mustache}${front}
+    <path d="${offSleeve}" fill="${coat}"/><path d="${mir(offSleeve)}" fill="${coat}"/>
+    <ellipse cx="84" cy="226" rx="7.5" ry="9" fill="${skin}"/><ellipse cx="136" cy="226" rx="7.5" ry="9" fill="${skin}"/>
+    ${L.trim ? `<path d="M76 214 Q84 210 92 216 L90 226 Q82 222 74 224 Z M144 214 Q136 210 128 216 L130 226 Q138 222 146 224 Z" fill="${sh(L.cuff, -.1)}" stroke="${L.trim}" stroke-width="1.4"/>`
+             : `<path d="M77 216 Q84 212 91 217 L89 223 Q83 219 76 221 Z M143 216 Q136 212 129 217 L131 223 Q137 219 144 221 Z" fill="${L.cuff}"/>`}
+    ${envelope}
+    <path d="M84 218 Q92 218 94 226 Q93 229 90 228 Q87 224 83 223 Z" fill="${skin}"/><path d="M136 218 Q128 218 126 226 Q127 229 130 228 Q133 224 137 223 Z" fill="${skin}"/>
+    <path d="M86 236 q3 1 5 0 M134 236 q-3 1 -5 0" stroke="${skinD}" stroke-width=".8" fill="none"/></g>`;
+  /* ---- 얼굴 ---- */
+  const faceD = {
+    square:'M84 88 Q84 58 110 57 Q136 58 136 88 Q137 110 131 122 Q122 133 110 134 Q98 133 89 122 Q83 110 84 88 Z',
+    full:'M81 90 Q81 57 110 56 Q139 57 139 90 Q139 116 129 127 Q120 135 110 135 Q100 135 91 127 Q81 116 81 90 Z',
+    young:'M85 90 Q85 60 110 58 Q135 60 135 90 Q135 112 126 122 Q118 130 110 130 Q102 130 94 122 Q85 112 85 90 Z',
+    oval:'M84 90 Q84 59 110 57.5 Q136 59 136 90 Q136 112 127 123 Q119 132 110 133 Q101 132 93 123 Q84 112 84 90 Z' }[L.jaw];
+  const earX = L.jaw === 'full' ? 81 : L.jaw === 'young' ? 85 : 84;
+  const ears = `<path d="M${earX + 1} 88 Q${earX - 7} 86 ${earX - 7} 96 Q${earX - 6} 106 ${earX + 1} 106 Z" fill="${skin}"/><path d="M${earX - 2} 92 Q${earX - 5} 97 ${earX - 1} 102" stroke="${skinD}" stroke-width="1" fill="none"/>
+    <path d="M${219 - earX} 88 Q${227 - earX} 86 ${227 - earX} 96 Q${226 - earX} 106 ${219 - earX} 106 Z" fill="${skin}"/><path d="M${222 - earX} 92 Q${225 - earX} 97 ${221 - earX} 102" stroke="${skinD}" stroke-width="1" fill="none"/>`;
+  const eye = (cx, clip, iris) => `<g clip-path="url(#${P}${clip})"><rect x="${cx - 8}" y="86" width="16" height="12" fill="#f8f2ea"/><circle cx="${cx}" cy="93.2" r="3" fill="${iris}"/><circle cx="${cx}" cy="93.2" r="1.35" fill="#140f0c"/><circle cx="${cx + 1}" cy="92.1" r=".85" fill="#fff"/></g>`;
+  const lids = (up, low) => `<path d="${up}" stroke="#2a1f19" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="${mir(up)}" stroke="#2a1f19" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <path d="${low}" stroke="${skinD}" stroke-width=".8" fill="none" opacity=".8"/><path d="${mir(low)}" stroke="${skinD}" stroke-width=".8" fill="none" opacity=".8"/>`;
+  const browN = id === 'beethoven' ? 'M91 86.5 Q97 81.5 106 85.5 Q98 84.6 92 88.4 Z' : 'M92 85.6 Q98 81.8 105.6 84.6 Q98.5 83.6 92.6 87.2 Z';
+  const browS = 'M92 84.4 Q98.5 80 105.6 83 Q98.5 82 92.6 86 Z';
+  const browR = L.playful ? 'M114.4 82 Q121.5 77.5 128 81.4 Q121.5 80.2 115 84 Z' : mir(browS);
+  const nose = `<path d="M107.5 90 Q105.5 99 106.5 104" stroke="${skinD}" stroke-width="1" fill="none" opacity=".55"/>
+    <path d="M104.6 106.4 Q107 108.8 110 107.6 Q113 108.8 115.4 106.4" stroke="${skinD}" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+    <ellipse cx="110.6" cy="103.4" rx="2.2" ry="1.6" fill="#fff" opacity=".22"/>`;
+  const shade = `<path d="${faceD}" fill="none" stroke="${skinD}" stroke-width="1" opacity=".35"/>
+    <ellipse cx="95" cy="108" rx="7" ry="5" fill="${skinD}" opacity=".10"/><ellipse cx="125" cy="108" rx="7" ry="5" fill="${skinD}" opacity=".14"/>
+    <path d="M100 129 Q110 133 120 129" stroke="${skinD}" stroke-width="1" fill="none" opacity=".35"/>`;
+  const mouthN = `<path d="M103 113.2 Q106.6 111.8 110 112.6 Q113.4 111.8 117 113.2" stroke="${sh(L.lip, -.35)}" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+    <path d="M104.5 114 Q110 117.6 115.5 114 Q110 115.4 104.5 114 Z" fill="${L.lip}" opacity=".55"/>`;
+  const mouthS = L.playful
+    ? `<path d="M100.5 111 Q110 124.5 119.5 111 Q110 114.2 100.5 111 Z" fill="#7d2c2b"/><path d="M102 111.8 Q110 114.6 118 111.8 L117 114 Q110 116 103 114 Z" fill="#fbf7f0"/>
+       <path d="M100.5 111 Q110 124.5 119.5 111" stroke="${sh(L.lip, -.3)}" stroke-width="1.2" fill="none"/>`
+    : `<path d="M101.6 111.6 Q110 119.6 118.4 111.6" stroke="${sh(L.lip, -.35)}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+       <path d="M104.5 115.4 Q110 118.6 115.5 115.4" stroke="${L.lip}" stroke-width="1.4" fill="none" opacity=".5"/>
+       <path d="M99.6 110.2 q-1 1.6 .4 3 M120.4 110.2 q1 1.6 -.4 3" stroke="${skinD}" stroke-width=".8" fill="none" opacity=".7"/>`;
+  const fNeutral = `<g class="f-neutral">
+    <path d="${browN}" fill="${L.brow}"/><path d="${mir(browN)}" fill="${L.brow}"/>
+    ${eye(99, 'el', L.iris)}${eye(121, 'er', L.iris)}
+    ${lids('M92.4 93 Q99 87.4 105.6 92.6', 'M93.5 94.6 Q99 97.2 104.5 94.8')}
+    ${mouthN}</g>`;
+  const winkL = `<path d="M93 93.6 Q99 97.2 105 93.4" stroke="#2a1f19" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+  const fSmile = `<g class="f-smile">
+    <path d="${browS}" fill="${L.brow}"/><path d="${browR}" fill="${L.brow}"/>
+    ${L.playful ? winkL : eye(99, 'sl', L.iris)}${eye(121, 'sr', L.iris)}
+    ${L.playful ? `<path d="M114.6 93 Q121 88.2 127.4 93.2" stroke="#2a1f19" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M115.4 94.4 Q121 92.2 126.6 94.6" stroke="${skinD}" stroke-width="1" fill="none"/>`
+      : lids('M92.6 93.2 Q99 88.2 105.4 93', 'M93.2 94.4 Q99 92 104.8 94.6')}
+    ${id === 'beethoven' || id === 'handel' || id === 'tchaikovsky' ? both('M90.4 95 q-2 1 -3.4 3.2 M90.8 97.6 q-1.8 1.4 -2.6 3.4', `stroke="${skinD}" stroke-width=".7" fill="none" opacity=".6"`) : ''}
+    <ellipse cx="95" cy="104.6" rx="5.6" ry="3.2" fill="#e8877e" opacity=".32"/><ellipse cx="125" cy="104.6" rx="5.6" ry="3.2" fill="#e8877e" opacity=".32"/>
+    ${mouthS}</g>`;
+  /* ---- 작곡가별: 머리카락 · 의상 ---- */
+  const H = `url(#${P}hr)`, CU = `url(#${P}cu)`, hl = sh(L.hair, .45), hd = sh(L.hair, -.38);
+  let hairBack = '', hairMid = '', hairFront = '', neckwear = '', collarBack = '', collarFront = '', collarBehind = '', beard = '', mustache = '', extra = '', faceShadow = '';
+  if(id === 'beethoven'){
+    hairBack = `<path d="M78 110 Q63 99 70 85 Q57 75 69 64 Q62 48 79 45 Q80 29 97 33 Q105 19 120 29 Q135 21 143 37 Q161 39 155 55 Q171 63 159 78 Q170 93 153 103 Q151 111 142 113 Q141 92 133 80 Q121 70 110 71 Q96 70 88 80 Q80 92 82 112 Z" fill="${H}"/>
+      <path d="M74 64 Q86 52 96 58 M88 40 Q100 46 104 60 M120 32 Q118 46 124 58 M146 42 Q136 52 132 64 M158 66 Q148 70 142 82 M66 84 Q78 84 84 96 M150 98 Q144 90 138 92" stroke="${hl}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".75"/>
+      <path d="M80 54 Q92 62 92 74 M108 36 Q112 50 106 66 M134 34 Q130 50 136 66 M154 54 Q144 62 146 76 M72 72 Q82 76 84 88" stroke="${hd}" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".7"/>
+      <path d="M96 40 Q104 52 100 64 M140 50 Q130 58 128 70" stroke="#a9a196" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".8"/>`;
+    hairFront = `<path d="M83 70 Q86 50 110 48 Q134 50 137 70 L136 82 Q133 74 129 75 Q127 69 121 70 Q118 66 112 69 Q108 64 102 69 Q97 67 94 72 Q89 72 86 80 L84 84 Z" fill="${H}"/>
+      <path d="M87 80 Q89 70 97 66 Q94 73 93 79 Z" fill="${H}"/><path d="M96 74 Q102 64 110 63 Q105 68 103 75 Z" fill="${H}"/>
+      <path d="M108 70 Q116 62 125 66 Q118 67 114 73 Z" fill="${H}"/><path d="M124 68 Q133 70 134 80 Q130 74 126 74 Z" fill="${H}"/>
+      <path d="M88 76 Q92 68 98 66 M98 70 Q104 64 110 64 M112 67 Q118 63 124 66 M126 70 Q131 72 133 77" stroke="${hl}" stroke-width=".9" fill="none" opacity=".75"/>
+      <path d="M92 60 Q104 56 112 58 M116 58 Q126 57 132 64" stroke="#aaa195" stroke-width="1" fill="none" opacity=".7"/>
+      <path d="M84 92 Q82 108 88 119 Q90 105 90 95 Z" fill="${H}"/><path d="M136 92 Q138 108 132 119 Q130 105 130 95 Z" fill="${H}"/>`;
+    collarBack = `<path d="M82 146 Q82 120 98 110 L110 130 L122 110 Q138 120 138 146 Q124 136 110 137 Q96 136 82 146 Z" fill="url(#${P}lp)"/>`;
+    neckwear = `<path d="M95 124 Q110 135 125 124 L127 139 Q110 150 93 139 Z" fill="#b0262f"/><path d="M95 124 Q110 135 125 124 L125.6 129 Q110 139 94.6 129 Z" fill="#c9363d" opacity=".7"/>
+      <ellipse cx="110" cy="141" rx="7" ry="5" fill="#9c1f28"/><path d="M104 144 Q99 162 103 178 L110 173 L112 147 Z" fill="#8e1a23"/><path d="M114 144 Q123 160 118 175 L111 170 Z" fill="#a1222b"/>
+      <path d="M105 150 Q103 162 105 172 M116 150 Q119 160 116 168" stroke="#6e1018" stroke-width="1" fill="none" opacity=".6"/>`;
+    collarBehind = `<path d="M99 135 L85.5 111 L102 126 Z" fill="#f5f1e8"/><path d="M121 135 L134.5 111 L118 126 Z" fill="#f5f1e8"/><path d="M99 135 L85.5 111 L90 124 Z M121 135 L134.5 111 L130 124 Z" fill="#000" opacity=".1"/>`;
+    extra = [170, 190, 210, 230].map(y => `<circle cx="107" cy="${y}" r="2.2" fill="${sh(L.inner, -.35)}"/>`).join('');
+  } else if(id === 'handel'){
+    const curl = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${CU}"/><path d="M${x - r*.5} ${y + r*.1} q${r*.45} ${-r*.75} ${r*.95} ${-r*.05} q${r*.1} ${r*.5} ${-r*.4} ${r*.55}" stroke="${hd}" stroke-width="1" fill="none" opacity=".6"/>`;
+    hairBack = `<path d="M68 70 Q72 38 110 36 Q148 38 152 70 Q162 104 156 142 Q162 176 150 196 Q138 200 131 186 Q138 152 134 122 L86 122 Q82 152 89 186 Q82 200 70 196 Q58 176 64 142 Q58 104 68 70 Z" fill="${sh(L.hair, -.12)}"/>
+      ${[[74,72,12],[146,72,12],[70,90,12.5],[150,90,12.5],[69,108,12.5],[151,108,12.5],[70,126,12.5],[150,126,12.5],[72,144,12.5],[148,144,12.5],[75,162,12],[145,162,12],[79,180,11.5],[141,180,11.5],[86,192,9.5],[134,192,9.5]].map(([x, y, r]) => curl(x, y, r)).join('')}`;
+    hairFront = `<path d="M84 84 Q84 52 110 49 Q136 52 136 84 Q131 64 121 62 Q110 58 99 62 Q89 64 84 84 Z" fill="${CU}"/>
+      ${[[89,64,9],[99,56,9.5],[110,53,9.5],[121,56,9.5],[131,64,9]].map(([x, y, r]) => curl(x, y, r)).join('')}
+      <path d="M110 50 L110 62" stroke="${hd}" stroke-width="1" opacity=".5"/>`;
+    neckwear = `<path d="M99 128 Q110 137 121 128 L124 146 Q118 152 116 148 Q113 153 110 149 Q107 153 104 148 Q102 152 96 146 Z" fill="#f6f2ea"/>
+      <path d="M97 146 Q103 152 104 148 Q107 153 110 149 Q113 153 116 148 Q117 152 123 146 L121 164 Q117 168 115 165 Q112 170 110 166 Q108 170 105 165 Q103 168 99 164 Z" fill="#f1ece2"/>
+      <path d="M100 164 Q104 168 105 165 Q108 170 110 166 Q112 170 115 165 Q116 168 120 164 L117 180 Q113 184 110 181 Q107 184 103 180 Z" fill="#ece6da"/>
+      <path d="M100 136 Q110 142 120 136 M99 154 Q110 160 121 154 M101 172 Q110 177 119 172" stroke="#d8cfbf" stroke-width=".8" fill="none"/>`;
+    extra = `<path d="M104 210 L104 326 M116 210 L116 326" stroke="${L.trim}" stroke-width="2.4"/>
+      ${[0,1,2,3,4,5,6].map(i => `<path d="M100 ${214 + i*16} q4 -4 8 0" stroke="${L.trim}" stroke-width="1" fill="none" opacity=".8"/><path d="M112 ${214 + i*16} q4 -4 8 0" stroke="${L.trim}" stroke-width="1" fill="none" opacity=".8"/>`).join('')}
+      ${[188, 204, 220, 236].map(y => `<circle cx="113" cy="${y}" r="2.3" fill="${L.trim}"/><circle cx="112.4" cy="${y - .6}" r=".8" fill="#fff3cf"/>`).join('')}
+      <path d="M58 300 Q80 296 100 300 M162 300 Q140 296 120 300" stroke="${L.trim}" stroke-width="1.2" fill="none" opacity=".6"/>`;
+    faceShadow = `<path d="M96 131 Q110 139 124 131 Q118 141 110 141 Q102 141 96 131 Z" fill="${skinD}" opacity=".18"/>`;
+  } else if(id === 'puccini'){
+    hairBack = `<path d="M84 74 Q81 92 86 104 L90 82 Z M136 74 Q139 92 134 104 L130 82 Z" fill="${H}"/>`;
+    hairFront = `<g transform="rotate(-4 110 64)">
+        <path d="M60 68 Q110 54 160 68 Q156 77 136 76 Q110 72 84 76 Q64 77 60 68 Z" fill="#4c4d54"/>
+        <path d="M60 68 Q110 54 160 68" stroke="#7a7b83" stroke-width="1.2" fill="none"/>
+        <path d="M80 68 Q76 42 92 34 Q101 30 110 33 Q119 30 128 34 Q144 42 140 68 Q110 60 80 68 Z" fill="#5b5c64"/>
+        <path d="M100 33 Q110 44 120 33" stroke="#3a3b42" stroke-width="2.2" fill="none"/><path d="M90 40 Q92 54 88 66 M130 40 Q128 54 132 66" stroke="#46474e" stroke-width="1.4" fill="none" opacity=".7"/>
+        <path d="M81 60 Q110 53 139 60 L140 68 Q110 61 80 68 Z" fill="#1c1c21"/><path d="M84 37 Q92 32 100 33" stroke="#8a8b93" stroke-width="1.2" fill="none" opacity=".8"/></g>`;
+    faceShadow = `<path d="M84 76 Q110 70 136 76 L136 84 Q110 79 84 84 Z" fill="#000" opacity=".16"/>`;
+    mustache = `<path d="M92.6 108.4 Q100 101 110 105 Q120 101 127.4 108.4 Q131.6 108.6 133.6 104.4 Q133.8 111.6 126 112.6 Q118 110.4 110 109.4 Q102 110.4 94 112.6 Q86.2 111.6 86.4 104.4 Q88.4 108.6 92.6 108.4 Z" fill="${H}"/>
+      <path d="M96 106 Q103 104 109 106.6 M111 106.6 Q117 104 124 106" stroke="${hl}" stroke-width=".8" fill="none" opacity=".7"/>`;
+    collarBehind = `<path d="M101 135 L91 122 L106 130 Z M119 135 L129 122 L114 130 Z" fill="#f6f2ea"/>`;
+    neckwear = `<path d="M92 124 Q110 137 128 124 L131 141 Q110 155 89 141 Z" fill="#d9c79b"/><path d="M92 124 Q110 137 128 124 L128.6 130 Q110 142 91.4 130 Z" fill="#e8d9b2" opacity=".8"/>
+      <path d="M95 140 L90 220 L105 220 L108 145 Z" fill="#cfbb8b"/><path d="M125 140 L130 206 L116 206 L113 145 Z" fill="#c6b17f"/>
+      <path d="M94 160 L104 160 M93 180 L104 180 M92 200 L104 200 M117 160 L126 160 M118 180 L128 180" stroke="#b39d68" stroke-width="1.2" opacity=".7"/>
+      ${[0,1,2,3,4,5].map(i => `<path d="M${91 + i*2.6} 220 l0 6" stroke="#b9a473" stroke-width="1.1"/>`).join('')}
+      ${[0,1,2,3,4].map(i => `<path d="M${117 + i*2.8} 206 l0 6" stroke="#b09a68" stroke-width="1.1"/>`).join('')}`;
+    extra = `<path d="M110 214 L110 328" stroke="${dark}" stroke-width="1.4"/>${[236, 266, 296].map(y => `<circle cx="116" cy="${y}" r="2.6" fill="${dark}"/><circle cx="115.4" cy="${y - .7}" r=".8" fill="#9a9ca4"/>`).join('')}
+      <path d="M64 270 L84 268 L84 274 L64 276 Z M156 270 L136 268 L136 274 L156 276 Z" fill="${sh(L.coat, -.2)}"/>`;
+  } else if(id === 'mozart'){
+    const roll = (x, y, s) => `<path d="M${x + 6*s} ${y - 5.5} Q${x - 4*s} ${y - 8} ${x - 9*s} ${y - 3} Q${x - 11*s} ${y + 1} ${x - 8*s} ${y + 5} Q${x - 2*s} ${y + 8} ${x + 6*s} ${y + 5.5} Z" fill="${CU}"/>
+      <path d="M${x - 6*s} ${y + 1} Q${x - 1*s} ${y - 3.5} ${x + 5*s} ${y - 1}" stroke="${hd}" stroke-width=".8" fill="none" opacity=".55"/><path d="M${x - 8*s} ${y - 1} q${2*s} -3 ${4.5*s} -1.2 q${1*s} 2.4 ${-2*s} 3.2" stroke="${hd}" stroke-width=".7" fill="none" opacity=".5"/>`;
+    hairBack = `<ellipse cx="110" cy="86" rx="31" ry="36" fill="${sh(L.hair, -.1)}"/><path d="M101 124 l-11 -6 v12 z M119 124 l11 -6 v12 z" fill="#18181c"/>
+`;
+    hairMid = `${roll(81, 94, -1)}${roll(81, 107, -1)}${roll(139, 94, 1)}${roll(139, 107, 1)}`;
+    hairFront = `<path d="M85 90 Q82 55 110 53 Q138 55 135 90 Q132 72 122 68 Q110 64 98 68 Q88 72 85 90 Z" fill="${CU}"/>
+      <path d="M88 72 Q96 60 110 59 Q124 60 132 72 Q124 66 110 65 Q96 66 88 72 Z" fill="${sh(L.hair, .25)}"/><path d="M88 72 Q96 66 110 65 Q124 66 132 72" stroke="${hd}" stroke-width=".8" fill="none" opacity=".45"/>
+      <path d="M93 62 Q101 57 110 56.4 M110 56.4 Q119 57 127 62 M87 82 Q91 74 99 70 M121 70 Q129 74 133 82" stroke="${hd}" stroke-width=".7" fill="none" opacity=".4"/>`;
+    neckwear = `<path d="M99 127 Q110 137 121 127 L124 145 Q118 150 116 146 Q113 151 110 147 Q107 151 104 146 Q102 150 96 145 Z" fill="#fbf8f2"/>
+      <path d="M97 145 Q103 150 104 146 Q107 151 110 147 Q113 151 116 146 Q117 150 123 145 L120 162 Q116 166 114 163 Q112 167 110 164 Q108 167 106 163 Q104 166 100 162 Z" fill="#f3efe7"/>
+      <path d="M100 135 Q110 141 120 135 M100 153 Q110 158 120 153" stroke="#ddd5c6" stroke-width=".8" fill="none"/>`;
+    extra = `<path d="M104 214 L101 326 M116 214 L119 326" stroke="${L.trim}" stroke-width="2.6"/>
+      ${[0,1,2,3,4].map(i => `<path d="M100 ${176 + i*14} h20" stroke="${sh(L.inner, -.25)}" stroke-width=".8" opacity=".6"/><circle cx="110" cy="${170 + i*14}" r="1.9" fill="#a8873f"/>`).join('')}
+      ${[0,1,2,3].map(i => `<path d="M66 ${170 + i*16} h14 M140 ${170 + i*16} h14" stroke="${L.trim}" stroke-width="1.6" opacity=".85"/>`).join('')}
+      <path d="M58 296 Q80 292 101 296 M162 296 Q140 292 119 296" stroke="${L.trim}" stroke-width="1.6" fill="none"/>`;
+  } else {
+    hairBack = `<path d="M82 88 Q80 102 85 112 L88 92 Z M138 88 Q140 102 135 112 L132 92 Z" fill="${H}"/>`;
+    hairFront = `<path d="M84 92 Q82 64 101 58 Q120 53 134 63 Q141 72 137 93 Q133 78 124 71 Q113 66 101 71 Q90 77 84 92 Z" fill="${H}"/>
+      <path d="M90 76 Q100 64 114 62 M100 70 Q114 62 130 67 M118 66 Q130 70 134 82 M86 86 Q88 76 94 71 M96 65 Q106 60 118 59" stroke="${sh(L.hair, -.28)}" stroke-width=".9" fill="none" opacity=".75"/>
+      <path d="M107 60 Q104 64 103 70" stroke="${sh(L.hair, -.35)}" stroke-width="1" fill="none" opacity=".6"/>
+      <path d="M94 66 Q104 60 116 60" stroke="#fff" stroke-width="1.2" fill="none" opacity=".7"/>`;
+    beard = `<path d="M85 100 Q83 128 95 142 Q103 151 110 151 Q117 151 125 142 Q137 128 135 100 Q132 112 124 118 Q117 122 110 122 Q103 122 96 118 Q88 112 85 100 Z" fill="${H}"/>
+      <path d="M90 112 Q92 128 100 140 M96 120 Q98 134 104 146 M110 124 L110 150 M124 120 Q122 134 116 146 M130 112 Q128 128 120 140" stroke="${sh(L.hair, -.22)}" stroke-width=".9" fill="none" opacity=".7"/>
+      <path d="M93 124 Q97 136 104 142" stroke="#fff" stroke-width="1" fill="none" opacity=".55"/>`;
+    mustache = `<path d="M95.6 108.6 Q102.6 103 110 106.2 Q117.4 103 124.4 108.6 Q119 113.6 110 111.4 Q101 113.6 95.6 108.6 Z" fill="${H}"/><path d="M99 107.6 Q104 105.4 109 107 M111 107 Q116 105.4 121 107.6" stroke="${sh(L.hair, -.25)}" stroke-width=".7" fill="none"/>`;
+    neckwear = `<path d="M110 136 L96 129 L97 143 Z M110 136 L124 129 L123 143 Z" fill="#0e0e12"/><path d="M110 136 L96 129 L98 134 Z M110 136 L124 129 L122 134 Z" fill="#2c2c34"/><rect x="106.6" y="133" width="6.8" height="6.4" rx="1.6" fill="#1a1a20"/>`;
+    extra = `<path d="M136 172 L148 170 L147 177 L137 178 Z" fill="#f2efe8"/><path d="M137 172 l3 -4 l2 4 l3 -5 l2 5" stroke="#f2efe8" stroke-width="1.2" fill="none"/>`;
+  }
+  const neck = `<path d="M100 114 L120 114 L121 134 Q110 140 99 134 Z" fill="${skin}"/><path d="M100 120 Q110 130 120 120 L120 128 Q110 136 100 128 Z" fill="${skinD}" opacity=".35"/>`;
+  const head = `<g class="head${L.playful ? ' tilt' : ''}">
+    ${hairBack}${neck}${collarBehind}${ears}${hairMid}
+    <path d="${faceD}" fill="${skin}"/>${shade}${faceShadow}
+    ${beard}${nose}${fNeutral}${fSmile}${mustache}${collarFront}${hairFront}
   </g>`;
-  return `<svg class="csvg" viewBox="0 0 220 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="작곡가 캐릭터">
-    <ellipse cx="110" cy="388" rx="54" ry="7" fill="#000" opacity=".45"/>
-    <g class="bob">${tails}${legs}${body}${extra}${neckwear}${armsDown}${face}${offer}</g></svg>`;
+  return `<svg class="csvg" viewBox="0 0 220 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="작곡가 캐릭터">${defs}
+    <ellipse cx="110" cy="388" rx="62" ry="9" fill="url(#${P}gs)"/>
+    <g class="bob">${tails}${legs}${inner}${extra.includes('h20') ? '' : ''}${collarBack}${panels}${folds}${lapels}${extra}${neckwear}${armsDown}${head}${offer}</g></svg>`;
 }
 
 /* ---------- 엔딩 음악: 시퀀서를 부드럽게 줄이고, 따뜻한 패드 + 피아노 잔향 ---------- */
