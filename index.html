@@ -209,6 +209,16 @@
   .cue-banner.now::before{content:"NOW"}
   .cue-banner.calm::before{display:none}
   /* 악상기호 첫 등장 설명 (무대 오른쪽 위, 절제된 카드) */
+  .sf-badge{position:absolute;right:14px;top:10px;z-index:2;font-size:10.5px;letter-spacing:.02em;color:rgba(235,229,214,.62);
+    padding:3px 9px 3px 18px;border-radius:999px;background:rgba(10,11,15,.55);border:1px solid rgba(214,189,134,.18);pointer-events:none;
+    word-break:keep-all;overflow-wrap:break-word;max-width:calc(100% - 28px);transition:opacity 1.2s ease;opacity:0}
+  .sf-badge::before{content:'';position:absolute;left:8px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:rgba(214,189,134,.8)}
+  .sf-badge.loading,.sf-badge.ready,.sf-badge.partial,.sf-badge.fallback{opacity:1}
+  .sf-badge.loading::before{animation:sfPulse 1.2s ease-in-out infinite}
+  .sf-badge.fallback::before{background:rgba(235,229,214,.45)}
+  .sf-badge.fade{opacity:0}
+  .sym-on .sf-badge{opacity:0}
+  @keyframes sfPulse{50%{opacity:.25}}
   .sym-note{position:absolute;right:16px;top:14px;z-index:3;width:min(300px,calc(100% - 32px));padding:10px 14px 11px;
     background:rgba(9,10,13,.78);border-left:1px solid var(--brass);pointer-events:none;transition:opacity .6s,transform .6s;
     backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
@@ -369,6 +379,7 @@
   .lt-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
   .lt-btns.hidden{display:none}
   .lt-btns button{min-height:44px;padding:10px 18px;font-size:13px;letter-spacing:.08em;border:1px solid rgba(150,110,45,.55);color:#4a3a20;background:rgba(255,250,238,.5);border-radius:2px}
+  .lt-btns button.hidden{display:none}
   .lt-btns button.primary{background:#5b4318;color:#f6e7c4;border-color:#5b4318}
   .ch-wrap{position:relative}
   .chapter.has-letter{padding-bottom:46px}
@@ -427,6 +438,63 @@
   .res-btns .btn:first-child{border-left:none}
   .res-btns .btn:hover{color:var(--ink)}
   .res-btns .btn.primary{color:var(--brass2)}
+
+  /* ---------- 편지함 버튼 · 리포트 카드 · 편지함 · 수료증 ---------- */
+  .letters-btn{position:fixed;left:calc(16px + env(safe-area-inset-left,0px));top:calc(14px + var(--safe-t));z-index:20;font-size:10.5px;letter-spacing:.2em;
+    color:var(--brass2);padding:6px 0;border-bottom:1px solid var(--rule);word-break:keep-all;overflow-wrap:break-word}
+  .letters-btn b{font-weight:400;font-variant-numeric:tabular-nums;letter-spacing:.08em;margin-left:2px}
+  .letters-btn.full{color:#f0d79a;border-bottom-color:rgba(214,189,134,.6)}
+  .letters-btn:hover{color:var(--ink)}
+  .kp-box,.ar-box{max-width:520px;word-break:keep-all;overflow-wrap:break-word}
+  .kp-box.wide{max-width:760px}
+  .kp-title{font-family:var(--serif);font-weight:400;font-size:clamp(20px,4.6vw,25px);letter-spacing:.06em;text-align:center;margin:10px 0 16px}
+  .kp-title .num{font-family:var(--sans);font-size:.55em;letter-spacing:.14em;color:var(--brass2);margin-left:6px;vertical-align:.2em}
+  .kp-field{display:block;margin-bottom:14px}
+  .kp-field span{display:block;font-size:11px;letter-spacing:.16em;color:var(--mute);margin-bottom:6px}
+  .kp-field em{font-style:normal;color:var(--faint)}
+  .kp-field input{width:100%;padding:11px 12px;background:#0b0c10;border:1px solid var(--rule);color:var(--ink);font:inherit;font-size:16px;border-radius:0;outline:none}
+  .kp-field input:focus{border-color:rgba(214,189,134,.55)}
+  .kp-preview{background:#07080b;border:1px solid var(--rule2);padding:8px;text-align:center}
+  .kp-preview img{display:block;width:100%;height:auto;max-height:min(58dvh,620px);object-fit:contain;margin:0 auto;-webkit-touch-callout:default;user-select:auto}
+  .kp-tip{font-size:11.5px;line-height:1.6;color:var(--mute);margin:10px 0 14px;text-align:center;word-break:keep-all;overflow-wrap:break-word}
+  .res-btns.one{grid-template-columns:minmax(0,1fr)}
+  .res-card-row{display:flex;justify-content:center;margin-top:12px}
+  .res-card-btn{font-size:12px;letter-spacing:.14em;color:#f0d79a;padding:10px 16px;border:1px solid rgba(214,189,134,.45);background:rgba(214,189,134,.06);min-height:44px;word-break:keep-all}
+  .res-card-btn:hover{background:rgba(214,189,134,.12)}
+  .res-card-btn.hidden{display:none}
+  .ar-cert{text-align:center;margin-bottom:16px}
+  .ar-cert-btn{font-size:12.5px;letter-spacing:.16em;padding:12px 20px;min-height:44px;color:var(--faint);border:1px dashed var(--rule);word-break:keep-all}
+  .ar-cert-btn:not([disabled]){color:#1a140a;background:linear-gradient(135deg,#f3dc9f,#c9a55e 55%,#e9cf8d);border:1px solid #f0d79a;box-shadow:0 0 22px rgba(214,189,134,.25);animation:certGlow 2.4s ease-in-out infinite}
+  @keyframes certGlow{50%{box-shadow:0 0 34px rgba(214,189,134,.45)}}
+  .ar-cert-hint{font-size:11px;color:var(--faint);margin-top:6px}
+  .ar-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .ar-slot{position:relative;display:flex;flex-direction:column;align-items:center;padding:12px 6px 12px;min-height:200px;background:linear-gradient(180deg,#15171e,#0d0e13);
+    border:1px solid var(--rule2);text-align:center;word-break:keep-all;overflow-wrap:break-word}
+  .ar-slot.got{border-color:rgba(214,189,134,.45);box-shadow:inset 0 0 24px rgba(214,189,134,.06)}
+  .ar-slot.got:hover{border-color:#f0d79a}
+  .ar-fig{width:64px;height:100px;overflow:hidden;margin-bottom:6px}
+  .ar-fig .csvg{width:64px;height:116px;display:block}
+  .ar-slot.locked .ar-fig{filter:brightness(0) saturate(0);opacity:.55}
+  .ar-env{position:relative;width:56px;height:36px;margin:-18px 0 8px;background:linear-gradient(160deg,#efe5cf,#d8c9a6);border-radius:2px;box-shadow:0 3px 8px rgba(0,0,0,.45)}
+  .ar-env::before{content:'';position:absolute;inset:0;background:linear-gradient(to bottom right,transparent 49%,rgba(120,96,60,.35) 50%,transparent 51%),linear-gradient(to bottom left,transparent 49%,rgba(120,96,60,.35) 50%,transparent 51%)}
+  .ar-env i{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d6584a,#8e2418);
+    font-style:normal;font-family:var(--serif);font-size:9px;line-height:16px;color:#f6d6b0}
+  .ar-slot.locked .ar-env{background:#22242b;box-shadow:none}
+  .ar-slot.locked .ar-env::before{background:linear-gradient(to bottom right,transparent 49%,rgba(235,229,214,.12) 50%,transparent 51%),linear-gradient(to bottom left,transparent 49%,rgba(235,229,214,.12) 50%,transparent 51%)}
+  .ar-slot.locked .ar-env i{background:#3a3c44;color:#8c877c}
+  .ar-name{font-family:var(--serif);font-size:13.5px;color:var(--ink);line-height:1.35}
+  .ar-work{font-size:10.5px;color:var(--mute);line-height:1.45;margin-top:3px}
+  .ar-state{font-size:10.5px;letter-spacing:.06em;margin-top:auto;padding-top:8px;color:var(--brass2)}
+  .ar-slot.locked .ar-name{color:var(--mute)}
+  .ar-slot.locked .ar-state{color:var(--faint)}
+  @media (max-width:520px){
+    .ar-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .ar-slot{min-height:186px}
+    .letters-btn{font-size:10px;letter-spacing:.14em}
+  }
+  @media (prefers-reduced-motion:reduce){ .ar-cert-btn:not([disabled]){animation:none} }
+  #card-modal,#cert-modal{z-index:90}
+  #archive{z-index:60}
   .res-sponsor{margin-top:14px;text-align:center;font-size:10.5px;letter-spacing:.2em;color:var(--faint)}
   .res-sponsor:empty{display:none}
 
@@ -503,6 +571,7 @@
   <!-- ===================== 홈: PODIUM(포디움) 지휘 아카데미 ===================== -->
   <section id="screen-home" class="screen active">
     <button class="bgm-btn" id="btn-bgm" title="배경음악 끄기/다시 켜기 (음소거 토글)">BGM ON</button>
+    <button class="letters-btn" id="btn-letters" title="받은 작곡가 편지 보관함">편지함 <b>(0/5)</b></button>
     <div class="home-inner">
       <header class="home-head">
         <div class="eyebrow">Conducting Academy</div>
@@ -548,6 +617,7 @@
         <video id="video" playsinline muted autoplay></video>
         <canvas id="canvas"></canvas>
         <div id="status-chip" class="status-chip">단계를 선택하면 시작합니다</div>
+        <div id="sf-badge" class="sf-badge" aria-live="polite"></div>
         <div id="cue-banner" class="cue-banner hidden" aria-live="polite"><span id="cb-text"></span><i id="cb-bar"></i></div>
         <div id="sym-note" class="sym-note hidden" aria-live="polite"><em>NEW SYMBOL</em><b id="sym-name"></b><span><i id="sym-mean"></i><span id="sym-role"></span></span></div>
 
@@ -664,6 +734,7 @@
         <div class="lt-btns hidden" id="lt-btns">
           <button class="primary" id="lt-next">다음 챕터로 →</button>
           <button id="lt-home">메인 무대로 돌아가기</button>
+          <button id="lt-card" class="hidden">🎫 리포트 카드</button>
         </div>
       </div>
     </div>
@@ -734,7 +805,56 @@
         <button class="btn" id="res-select">스테이지 선택</button>
         <button class="btn" id="res-lobby">홈으로</button>
       </div>
+      <div class="res-card-row"><button class="res-card-btn hidden" id="res-card">🎫 지휘 결과 리포트 카드 발급</button></div>
       <div class="res-sponsor" id="res-sponsor"></div>
+    </div>
+  </div>
+
+
+  <!-- ===================== 지휘 결과 리포트 카드 (PNG) ===================== -->
+  <div id="card-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="card-title">
+    <div class="res-box kp-box">
+      <div class="res-hall">Conducting Report</div>
+      <h2 class="kp-title" id="card-title">지휘 결과 리포트 카드</h2>
+      <label class="kp-field"><span>지휘자 이름 · 학번 <em>(선택)</em></span>
+        <input id="card-name" type="text" maxlength="20" autocomplete="off" placeholder="비워 두면 MAESTRO로 표기돼요"></label>
+      <div class="kp-preview"><img id="card-img" alt="지휘 결과 리포트 카드 미리보기"></div>
+      <p class="kp-tip">모바일에서 저장이 안 될 경우 이미지를 길게 눌러 사진 앱에 저장하세요.</p>
+      <div class="res-btns two">
+        <button class="btn" id="card-close">닫기</button>
+        <button class="btn primary" id="card-save">이미지 저장 (PNG)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 작곡가 편지함 (아카이브) ===================== -->
+  <div id="archive" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="ar-title">
+    <div class="res-box ar-box">
+      <div class="res-hall">Letter Archive</div>
+      <h2 class="kp-title" id="ar-title">작곡가 편지함 <span id="ar-count" class="num">0 / 5</span></h2>
+      <div class="ar-cert" id="ar-cert-wrap">
+        <button class="ar-cert-btn" id="ar-cert" disabled>마에스트로 수료증 발급</button>
+        <p class="ar-cert-hint" id="ar-cert-hint">다섯 작곡가의 편지를 모두 모으면 수료증이 열려요.</p>
+      </div>
+      <div class="ar-grid" id="ar-grid"></div>
+      <p class="kp-tip">편지는 각 작곡가 챕터의 7단계 종합 무대를 완주하면 받을 수 있어요. 받은 편지를 누르면 언제든 다시 읽을 수 있어요.</p>
+      <div class="res-btns one"><button class="btn" id="ar-close">닫기</button></div>
+    </div>
+  </div>
+
+  <!-- ===================== 마에스트로 수료증 (PNG) ===================== -->
+  <div id="cert-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="cert-title">
+    <div class="res-box kp-box wide">
+      <div class="res-hall">Podium Maestro Certificate</div>
+      <h2 class="kp-title" id="cert-title">마에스트로 수료증</h2>
+      <label class="kp-field"><span>수료자 이름 · 학번 <em>(선택)</em></span>
+        <input id="cert-name" type="text" maxlength="20" autocomplete="off" placeholder="비워 두면 MAESTRO로 표기돼요"></label>
+      <div class="kp-preview"><img id="cert-img" alt="마에스트로 수료증 미리보기"></div>
+      <p class="kp-tip">모바일에서 저장이 안 될 경우 이미지를 길게 눌러 사진 앱에 저장하세요.</p>
+      <div class="res-btns two">
+        <button class="btn" id="cert-close">닫기</button>
+        <button class="btn primary" id="cert-save">수료증 PNG 저장</button>
+      </div>
     </div>
   </div>
 
@@ -2316,6 +2436,8 @@ Object.assign(Sound, {
   note(midi, t0, dur, vol, o = {}){
     const A = this.art;
     if(A){ this.beatNotes.push(midi); dur = Math.max(.07, dur*A.gate); o = { ...o, attack:(o.attack || .01)*A.atk, sus:Math.min(.95, (o.sus == null ? .4 : o.sus)*A.sus) }; }
+    const inst = o.inst !== undefined ? o.inst : SF.instFor(o.type, midi);          // 실제 악기 샘플이 준비됐으면 샘플로, 아니면 아래 합성음으로
+    if(inst && SF.voice(inst, midi, t0, dur, vol, o)) return;
     const c = this.ctx, f = c.createBiquadFilter(), g = c.createGain();
     f.type = 'lowpass'; f.frequency.value = o.cutoff || 4000; f.Q.value = o.q || .7;
     f.connect(g); g.connect(this.master); if(o.wet !== 0 && this.wetIn) g.connect(this.wetIn);
@@ -2330,13 +2452,16 @@ Object.assign(Sound, {
   },
   pad(notes, t0, dur, vol, cutoff){ this.lastChord = notes.slice(0, 5); this.lastChordT = t0; notes.forEach(m => this.note(m, t0, dur, vol*.32, { type:'sawtooth', detune:7, attack:.09, sus:.8, cutoff })); },
   bass(m, t0, dur, vol){ this.lastBass = m; this.lastBassT = t0; this.note(m, t0, dur, vol*.75, { type:'triangle', cutoff:900, sus:.55, wet:0 }); },
-  pluck(m, t0, vol, cutoff){ this.note(m, t0, .24, vol, { type:'triangle', attack:.004, sus:.12, cutoff:cutoff || 3200 }); },
+  pluck(m, t0, vol, cutoff){ this.note(m, t0, .24, vol, { type:'triangle', attack:.004, sus:.12, cutoff:cutoff || 3200, inst:'piano' }); },
   lead(m, t0, dur, vol, bright){ this.note(m, t0, dur, vol, { type:'triangle', attack:.025, sus:.65, cutoff:bright });
     this.note(m + 12, t0, dur*.6, vol*.12, { type:'sine', sus:.5 }); },
-  brass(notes, t0, dur, vol, cutoff){ this.lastBrassT = t0; notes.forEach(m => this.note(m, t0, dur, vol*.26, { type:'sawtooth', attack:.035, sus:.55, cutoff, sweep:true, q:2.2 })); },
+  brass(notes, t0, dur, vol, cutoff){ this.lastBrassT = t0; Orchestra.brassHit(t0, vol);
+    const inst = SF.pick(Expr.a >= .6 ? 'brass' : 'horn');                          // f 이상 금관 섹션, 그 아래 호른
+    notes.forEach(m => this.note(m, t0, dur, vol*.26, { type:'sawtooth', attack:.035, sus:.55, cutoff, sweep:true, q:2.2, inst })); },
   /* 합창 목소리: 톱니파 2개 + '아' 모음 포먼트(약 750·1150Hz) 대역 필터 */
   choir(m, t0, dur, vol){
     if(this.art){ dur = Math.max(.1, dur*this.art.gate); this.beatNotes.push(m); }
+    if(SF.voice('choir', m, t0, dur + .15, vol*1.7, { attack:.09, sus:.85 })) return;
     const c = this.ctx, out = c.createGain(); out.connect(this.master); if(this.wetIn) out.connect(this.wetIn);
     const f1 = c.createBiquadFilter(), f2 = c.createBiquadFilter(), g2 = c.createGain();
     f1.type = 'bandpass'; f1.frequency.value = 750; f1.Q.value = 5; f2.type = 'bandpass'; f2.frequency.value = 1150; f2.Q.value = 7;
@@ -2347,7 +2472,9 @@ Object.assign(Sound, {
     out.gain.setValueAtTime(.0001, t0); out.gain.exponentialRampToValueAtTime(v, t0 + .09);
     out.gain.exponentialRampToValueAtTime(v*.8, t0 + Math.max(.12, dur*.7)); out.gain.exponentialRampToValueAtTime(.0001, t0 + dur + .15);
   },
-  timp(t0, vol, f0 = 98, len = .7){ const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+  timp(t0, vol, f0 = 98, len = .7){ Orchestra.timpHit(t0, vol);
+    if(SF.voice('timp', Math.round(69 + 12*Math.log2(f0/440)), t0, Math.max(len, .5), vol*1.5, { attack:.002, cutoff:7000 })) return;
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain();
     o.type = 'sine'; o.frequency.setValueAtTime(f0*1.3, t0); o.frequency.exponentialRampToValueAtTime(f0, t0 + .08);
     g.gain.setValueAtTime(Math.max(vol, .0003), t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + len);
     o.connect(g); g.connect(this.master); if(this.wetIn) g.connect(this.wetIn); o.start(t0); o.stop(t0 + len + .05); },
@@ -2360,6 +2487,139 @@ Object.assign(Sound, {
     g.gain.setValueAtTime(Math.max(vol, .0003), t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + len);
     s.connect(f); f.connect(g); g.connect(this.master); if(this.wetIn) g.connect(this.wetIn); s.start(t0); s.stop(t0 + len); },
 });
+
+
+/* =====================================================================
+   실제 악기 음색(SoundFont) — soundfont-player(CDN) + GM 샘플(FluidR3)을 백그라운드에서 하나씩 불러옴
+   - 앱 시작·오프닝·BGM을 막지 않음: 오프닝이 끝나고 오디오가 켜진 뒤 시작, 악기별로 준비되는 대로 바로 사용
+   - 오프라인·방화벽·CDN 오류·로딩 전에는 해당 악기만 자동으로 합성음(Sound.note)으로 연주 → 소리는 항상 남
+   - 샘플도 같은 체인을 지남: 음별 필터·엔벨로프 → 지휘 버스(master) → 표현 필터 → 표현 게인 → 출력 (+ 리버브)
+   - 메모리 절약: 3반음마다 1개만 디코딩(사이 음은 재생 속도로 조옮김), 2.3초로 잘라 지속음은 무음 교차점에서 반복
+   ===================================================================== */
+const SF = {
+  enabled:true,
+  LIBS:['https://cdn.jsdelivr.net/npm/soundfont-player@0.12.0/dist/soundfont-player.min.js',
+        'https://unpkg.com/soundfont-player@0.12.0/dist/soundfont-player.min.js'],
+  BASES:['https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/',
+         'https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/gh-pages/FluidR3_GM/'],
+  LIST:[                                                         // 불러오는 순서 = 자주 쓰는 순
+    { key:'strings', name:'string_ensemble_1', lo:28, hi:97, loop:true, gain:1 },
+    { key:'brass',   name:'brass_section',     lo:34, hi:85, loop:true, gain:.9 },
+    { key:'flute',   name:'flute',             lo:58, hi:97, loop:true, gain:.85 },
+    { key:'timp',    name:'timpani',           lo:33, hi:61, step:4, gain:1.2, rel:.6 },
+    { key:'oboe',    name:'oboe',              lo:55, hi:94, loop:true, gain:.75 },
+    { key:'horn',    name:'french_horn',       lo:34, hi:79, loop:true, gain:1 },
+    { key:'piano',   name:'acoustic_grand_piano', lo:28, hi:97, gain:.9, rel:.35 },
+    { key:'choir',   name:'choir_aahs',        lo:40, hi:85, loop:true, gain:.95 },
+  ],
+  banks:{}, state:'idle', done:0, failed:0, started:false, lib:null, badgeT:0,
+  ready(k){ return this.enabled && !!this.banks[k]; },
+  pick(k){ const alt = { horn:'brass', brass:'horn', oboe:'flute', flute:'oboe' }; return this.ready(k) ? k : (this.ready(alt[k]) ? alt[k] : k); },
+  instFor(type, m){ return type === 'sawtooth' ? 'strings' : type === 'square' ? 'oboe' : type === 'triangle' ? (m >= 60 ? 'flute' : 'strings') : null; },
+  /* 오프닝이 끝나고 오디오가 켜지면 시작 (2초마다 확인) */
+  kick(){
+    if(this.started || !this.enabled) return;
+    if(!document.body.classList.contains('intro-done') || !Sound.ctx || Sound.ctx.state !== 'running') return;
+    this.started = true;
+    if(navigator.onLine === false){ this.fail('오프라인'); return; }
+    this.state = 'loading'; this.badge();
+    setTimeout(() => this.run().catch(e => this.fail(e && e.message)), 1200);
+  },
+  fail(why){ this.state = Object.keys(this.banks).length ? 'partial' : 'fallback'; this.why = why || ''; this.badge(); },
+  loadScript(url, ms){
+    return new Promise((res, rej) => {
+      const el = document.createElement('script'); let to = setTimeout(() => { el.remove(); rej(new Error('timeout')); }, ms);
+      el.src = url; el.async = true; el.crossOrigin = 'anonymous';
+      el.onload = () => { clearTimeout(to); window.Soundfont ? res(window.Soundfont) : rej(new Error('no lib')); };
+      el.onerror = () => { clearTimeout(to); el.remove(); rej(new Error('lib blocked')); };
+      document.head.appendChild(el);
+    });
+  },
+  timeout(p, ms){ return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]); },
+  async run(){
+    for(const u of this.LIBS){ try { this.lib = await this.loadScript(u, 12000); break; } catch(e){} }
+    if(!this.lib) return this.fail('라이브러리 차단');
+    let baseOk = null;
+    for(const d of this.LIST){
+      const NN = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'], notes = [];      // 샘플 파일의 음 이름 표기(내림표)
+      for(let m = d.lo; m <= d.hi; m += d.step || 3) notes.push(NN[m % 12] + (Math.floor(m/12) - 1));
+      let inst = null;
+      for(const b of baseOk ? [baseOk] : this.BASES){
+        try {
+          inst = await this.timeout(this.lib.instrument(Sound.ctx, b + d.name + '-mp3.js', { notes, destination:Sound.ctx.createGain() }), 60000);
+          baseOk = b; break;
+        } catch(e){ inst = null; }
+      }
+      if(inst){ try { this.prepare(d, inst); this.done++; } catch(e){ this.failed++; } }
+      else this.failed++;
+      this.badge();
+      if(!baseOk && this.failed >= 2) break;                              // 샘플 서버 자체가 막힘 → 합성음 유지
+      await new Promise(r => setTimeout(r, 120));
+    }
+    this.state = this.done ? (this.failed ? 'partial' : 'ready') : 'fallback'; this.badge();
+  },
+  /* 디코딩된 버퍼를 2.3초로 잘라 보관 + 음량 정규화 + 반복 구간(무음 교차점) 계산 */
+  prepare(d, inst){
+    const c = Sound.ctx, src = inst.buffers || {}, out = [];
+    Object.keys(src).forEach(k => {
+      const m = /^\d+$/.test(k) ? +k : noteToMidi(k), b = src[k];
+      if(m == null || !b || !b.getChannelData) return;
+      const len = Math.min(b.length, Math.round(c.sampleRate*2.3)), nb = c.createBuffer(1, len, c.sampleRate), x = nb.getChannelData(0), y = b.getChannelData(0);
+      if(b.numberOfChannels > 1){ const z = b.getChannelData(1); for(let i=0;i<len;i++) x[i] = (y[i] + z[i])*.5; } else x.set(y.subarray(0, len));
+      const r0 = Math.round(c.sampleRate*(d.loop ? .5 : .02)), r1 = Math.round(c.sampleRate*(d.loop ? 1.8 : .35));
+      let e = 0; for(let i = r0; i < Math.min(r1, len); i++) e += x[i]*x[i];
+      const rms = Math.sqrt(e/Math.max(1, Math.min(r1, len) - r0)) || .05;
+      const zc = (i, dir) => { for(; i > 1 && i < len - 1; i += dir) if(x[i-1] < 0 && x[i] >= 0) return i; return 0; };
+      const ls = zc(Math.round(c.sampleRate*.7), 1), le = zc(Math.round(c.sampleRate*2.15), -1);
+      out.push({ m, buf:nb, norm:clamp(.42/rms, .2, 40), ls:ls/c.sampleRate, le:le > ls + 2000 ? le/c.sampleRate : 0 });
+    });
+    if(!out.length) throw new Error('empty');
+    out.sort((a, b) => a.m - b.m);
+    this.banks[d.key] = { def:d, notes:out };
+  },
+  /* 샘플 재생 — 성공하면 재생 노드, 아직/실패면 null (호출한 쪽이 합성음으로 폴백) */
+  voice(k, midi, t0, dur, vol, o = {}){
+    const b = this.ready(k) ? this.banks[k] : null; if(!b || !Sound.ctx) return null;
+    try {
+      const c = Sound.ctx, S = Sound, m = Math.round(midi);
+      let e = null, bd = 99; for(const n of b.notes){ const dd = Math.abs(n.m - m); if(dd < bd){ bd = dd; e = n; } }
+      if(!e || bd > 7) return null;
+      const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+      src.buffer = e.buf; src.playbackRate.value = Math.pow(2, (midi - e.m)/12);
+      f.type = 'lowpass'; f.frequency.value = clamp((o.cutoff || 4000)*1.8, 1400, 18000); f.Q.value = .4;
+      src.connect(f); f.connect(g); g.connect(o.dest || S.master); if(!o.dest && o.wet !== 0 && S.wetIn) g.connect(S.wetIn);
+      const d = b.def, v = Math.max(vol, .0003)*e.norm*(d.gain || 1), atk = Math.max(.004, o.attack || .01), rel = d.rel || .22;
+      const sus = o.sus == null ? .5 : o.sus, end = t0 + Math.max(dur, atk + .03);
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + atk);
+      if(d.loop) g.gain.linearRampToValueAtTime(v*(.5 + .5*sus), Math.max(t0 + atk + .02, t0 + (end - t0)*.55));
+      g.gain.setTargetAtTime(0, end, rel/3);
+      const realLen = e.buf.duration/src.playbackRate.value;
+      if(d.loop && e.le && end + rel > t0 + realLen - .05){ src.loop = true; src.loopStart = e.ls; src.loopEnd = e.le; }
+      src.start(t0); src.stop(end + rel*1.6 + .05);
+      return src;
+    } catch(err){ return null; }
+  },
+  /* 무대 상단 구석의 작은 상태 배지 */
+  badge(){
+    const el = document.getElementById('sf-badge'); if(!el) return;
+    const n = this.LIST.length, st = this.state;
+    el.className = 'sf-badge ' + st;
+    if(st === 'loading') el.textContent = `오케스트라 음색 불러오는 중 ${this.done}/${n}`;
+    else if(st === 'ready') el.textContent = '오케스트라 음색 준비됨';
+    else if(st === 'partial') el.textContent = `오케스트라 음색 ${this.done}/${n} · 나머지는 기본 음색`;
+    else if(st === 'fallback') el.textContent = '기본 합성 음색으로 연주 중';
+    else el.textContent = '';
+    clearTimeout(this.badgeT);
+    if(st !== 'loading') this.badgeT = setTimeout(() => el.classList.add('fade'), 6000);
+  }
+};
+/* 'C4'·'Db3'·'F#5' → MIDI 번호 */
+function noteToMidi(n){
+  const r = /^([A-Ga-g])([#b]?)(-?\d)$/.exec(n); if(!r) return null;
+  const pc = { c:0, d:2, e:4, f:5, g:7, a:9, b:11 }[r[1].toLowerCase()] + (r[2] === '#' ? 1 : r[2] === 'b' ? -1 : 0);
+  return (+r[3] + 1)*12 + pc;
+}
+setInterval(() => SF.kick(), 2000);
 
 /* ---------- 작곡·연주기: 확정 타점마다 이번 박의 음들을 예약 ---------- */
 const Composer = {
@@ -2815,10 +3075,16 @@ const Expr = {
     const S = Sound, c = S.ctx, t0 = c.currentTime + .02, g = c.createGain(), f = c.createBiquadFilter();
     f.type = 'lowpass'; f.frequency.value = 900 + 1600*this.a; f.connect(g); g.connect(S.master); if(S.wetIn) g.connect(S.wetIn);
     const v = .035 + .07*this.a, oscs = [];
-    S.lastChord.slice(0, 4).forEach(m => [-6, 6].forEach(dt => { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = S.mtof(m); o.detune.value = dt; o.connect(f); oscs.push(o); }));
-    if(S.lastBass != null){ const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = S.mtof(S.lastBass); o.connect(f); oscs.push(o); }
+    if(SF.ready('strings')){                                                         // 실제 현악 샘플로 늘임
+      f.frequency.value = 1500 + 3000*this.a;
+      S.lastChord.slice(0, 4).forEach(m => { const n = SF.voice('strings', m, t0, 7.2, 2.2, { dest:f, attack:.05, sus:.95 }); if(n) oscs.push(n); });
+      if(S.lastBass != null){ const n = SF.voice('strings', S.lastBass, t0, 7.2, 2, { dest:f, attack:.05, sus:.95 }); if(n) oscs.push(n); }
+    } else {
+      S.lastChord.slice(0, 4).forEach(m => [-6, 6].forEach(dt => { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = S.mtof(m); o.detune.value = dt; o.connect(f); oscs.push(o); }));
+      if(S.lastBass != null){ const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = S.mtof(S.lastBass); o.connect(f); oscs.push(o); }
+      oscs.forEach(o => { o.start(t0); o.stop(t0 + 7.5); });
+    }
     g.gain.setValueAtTime(.0001, t0); g.gain.setTargetAtTime(v, t0, .35);
-    oscs.forEach(o => { o.start(t0); o.stop(t0 + 7.5); });
     g.gain.setTargetAtTime(.0001, t0 + 5.6, .4);
     this.hold = { g, oscs }; this.holdT = t;
   },
@@ -2853,6 +3119,7 @@ const Autopilot = {
     const ev = { beat:this.beat, measure:Math.max(1, this.measure), amp:this.amp, bpm:60000/this.ivMs, rawBpm:60000/this.ivMs, bpmReady:true,
                  x:Stage.W/2, y:Stage.H*.55, ok:null, t, interval:this.ivMs, meter, art:.3, auto:true };
     const pos = Director.onBeat(ev);
+    Orchestra.onBeat(ev);
     Composer.onBeat(ev, pos);
     Stage.ripples.push({ x:ev.x, y:ev.y, t0:t, amp:ev.amp*.5, color:`rgba(${INK},.5)` });
   },
@@ -3294,6 +3561,16 @@ const ORCH_STYLE = {
 };
 const Orchestra = {
   players:[], bg:null, W:0, H:0, energy:0, hl:{ left:0, right:0 }, zones:{}, lastT:0, ensemble:'orch', choirOn:false,
+  /* 실시간 동조 상태: 박 시각·간격·강약·아티큘레이션 (사용자 지휘 + 자동 반주 박 모두) */
+  beatT:0, beatIv:700, beatN:0, amp:0, art:.3, light:0, frozen:null, timpHits:[], brassT:0, brassV:0,
+  onBeat(ev){
+    this.beatT = ev.t; if(ev.interval) this.beatIv = clamp(ev.interval, 220, 2400); this.beatN++;
+    this.amp = clamp(ev.amp, 0, 1); this.art = ev.art == null ? .3 : ev.art; this.frozen = null;
+  },
+  /* 오디오에 예약된 팀파니·금관 타격 시각을 화면 시각으로 바꿔 보관 → 황금빛 파동·악기 들어 올림 */
+  audioToNow(t0){ return performance.now() + Math.max(0, (t0 - ((Sound.ctx && Sound.ctx.currentTime) || 0))*1000); },
+  timpHit(t0, vol){ if(this.timpHits.length > 8) this.timpHits.shift(); this.timpHits.push({ t:this.audioToNow(t0), v:clamp(vol*2.2, .25, 1) }); },
+  brassHit(t0, vol){ this.brassT = this.audioToNow(t0); this.brassV = clamp(vol*2, .2, 1); },
   layout(W, H, dpr){
     if(!CONFIG.orchestra.enabled) return;
     this.W = W; this.H = H; this.players = [];
@@ -3319,6 +3596,9 @@ const Orchestra = {
         }
       });
     });
+    // 팀파니 주자: 무대 뒤쪽 가운데 (두 대의 케틀드럼)
+    this.players.unshift({ x:W/2, y:rows[0].y - base*.42, s:base*(W < 520 ? .7 : .82), a:.85, side:'center', f:1, type:'timp', v:1, off:.3,
+                           body:ORCH_STYLE.bodies[1], hair:ORCH_STYLE.hair[2] });
     // 정적 배경(바닥·단상·파트 이름) 캐시
     const c = this.bg || (this.bg = document.createElement('canvas'));
     c.width = Math.round(W*dpr); c.height = Math.round(H*dpr);
@@ -3344,11 +3624,13 @@ const Orchestra = {
   update(t){
     const dt = clamp(t - (this.lastT || t), 0, 100); this.lastT = t;
     // 연주 중 판단: 최근 타점 간격의 약 1.8배 안에 다음 타점이 있으면 연주, 아니면 멈춤(페르마타·대기)
-    const iv = Physics.intervals.length ? Physics.intervals[Physics.intervals.length-1] : 700;
-    const hold = clamp(iv*1.8, 900, 2200);
-    const playing = !!Physics.lastBeatT && t - Physics.lastBeatT < hold;
-    const target = playing ? .3 + .7*clamp(Physics.amp, 0, 1) : 0;
-    this.energy += (target - this.energy) * (playing ? .12 : .06);
+    const iv = this.beatIv || 700;
+    const hold = clamp(iv*1.8, 900, 2200), since = this.beatT ? t - this.beatT : Infinity;
+    const playing = since < hold;
+    const waiting = !playing && since < 7000 && this.beatN >= 2;          // 정지·페르마타: 공중에서 멈춘 채 다음 신호를 기다림
+    const target = playing ? .3 + .7*this.amp : waiting ? this.energy : 0;
+    this.energy += (target - this.energy) * (playing ? .12 : waiting ? 0 : .05);
+    this.light += ((playing || waiting ? this.amp : 0) - this.light) * .05; // 무대 조명: pp 차분 ↔ ff 밝게
     this.hl.left = Math.max(0, this.hl.left - dt/1400); this.hl.right = Math.max(0, this.hl.right - dt/1400);
     // 기준 손이 아닌 손(왼손·두 번째 손가락)이 좌/우 구역에 들어가면 해당 파트 강조
     for(const h of Physics.hands.values()){
@@ -3357,11 +3639,19 @@ const Orchestra = {
       if(z && z !== this.zones[h.id]) this.cue(z, .75);
       this.zones[h.id] = z;
     }
-    const ph = playing ? clamp((t - Physics.lastBeatT)/iv, 0, 1) : 1;
-    const ease = ph < .5 ? 2*ph*ph : 1 - Math.pow(-2*ph + 2, 2)/2;
-    const dir = Physics.beatsTotal % 2 ? 1 : -1;               // 박마다 활 방향 교대 (다운·업 보우)
-    return { playing, ph, pulse: playing ? Math.exp(-ph*5) : 0, bow: dir*(ease*2 - 1),
-             sway: Math.sin((Physics.beatsTotal + ph) * Math.PI) };
+    if(waiting){                                                            // 멈춘 순간의 자세를 그대로 유지 (긴장감 있는 정지)
+      if(!this.frozen) this.frozen = { ...(this.lastP || { ph:1, pulse:0, bow:0, sway:0 }), pulse:0 };
+      return { ...this.frozen, playing:false, frozen:true, art:this.art, amp:this.amp, t };
+    }
+    const ph = playing ? clamp(since/iv, 0, 1) : 1, k = this.art;
+    // 레가토: 박 전체에 걸친 부드러운 곡선 / 스타카토: 박 앞쪽 25%에 빠르게 긋고 멈춤
+    const leg = ph < .5 ? 2*ph*ph : 1 - Math.pow(-2*ph + 2, 2)/2, sp = clamp(ph/.25, 0, 1), sta = 1 - Math.pow(1 - sp, 3);
+    const ease = lerp(leg, sta, k);
+    const dir = this.beatN % 2 ? 1 : -1;                                    // 박마다 활 방향 교대 (다운·업 보우)
+    const swL = Math.sin((this.beatN + ph) * Math.PI), swS = dir*(1 - Math.exp(-ph*12))*.8;
+    const P = { playing, ph, pulse: playing ? Math.exp(-ph*(5 + 9*k)) : 0, bow: dir*(ease*2 - 1), sway: lerp(swL, swS, k), art:k, amp:this.amp, t };
+    if(playing) this.lastP = P;
+    return P;
   },
   draw(t){
     if(!CONFIG.orchestra.enabled || !this.players.length) return;
@@ -3371,6 +3661,10 @@ const Orchestra = {
     ctx.globalAlpha = 1;
     if(this.bg){ const y0 = this.bgTop || 0, d = this.dpr || 1;            // 바닥 영역만 잘라 그림 (채움 비용 절감)
       ctx.drawImage(this.bg, 0, y0*d, this.bg.width, this.bg.height - y0*d, 0, y0, W, H - y0); }
+    // 셈여림 조명: pp~p 차분하고 어둡게, f~ff 따뜻하고 밝게
+    if(this.light > .02){ const fy = (this.floorY || H) - 30, g = ctx.createRadialGradient(W/2, fy, 10, W/2, fy, W*.62);
+      g.addColorStop(0, `rgba(235,206,150,${.03 + .16*this.light*this.light})`); g.addColorStop(1, 'rgba(235,206,150,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, this.bgTop || 0, W, H - (this.bgTop || 0)); }
     // 큐 받은 파트 조명
     ['left','right'].forEach(side => {
       const h = this.hl[side]; if(h < .02) return;
@@ -3380,17 +3674,61 @@ const Orchestra = {
       ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(side === 'left' ? 0 : W*.5, 0, W*.5, H);
     });
     for(const p of this.players){
-      const hl = this.hl[p.side];
+      const hl = this.hl[p.side] || 0;
       const e = p.type === 'singer' && !this.choirOn ? hl*.25 : clamp(this.energy + hl*.55, 0, 1.25);   // 합창단은 큐를 받아야 노래 시작
       ctx.globalAlpha = clamp((base + hl*.3) * p.a, 0, 1);
       this.drawPlayer(p, e, P, hl);
     }
+    this.drawTimpWaves(t);
+    ctx.restore();
+  },
+  /* 팀파니 타격 → 북면에서 은은한 황금빛 파동이 퍼짐 */
+  drawTimpWaves(t){
+    const p = this.players.find(q => q.type === 'timp'); if(!p) return;
+    this.timpHits = this.timpHits.filter(h => t - h.t < 1400);
+    for(const h of this.timpHits){
+      const age = (t - h.t)/1400; if(age < 0) continue;
+      const r = p.s*(.3 + 2.2*age)*(.7 + .5*h.v), a = (1 - age)*(1 - age)*.5*h.v;
+      ctx.globalAlpha = 1; ctx.strokeStyle = `rgba(${BRASS},${a})`; ctx.lineWidth = 1 + 2*(1 - age)*h.v;
+      ctx.beginPath(); ctx.ellipse(p.x, p.y - p.s*.36, r, r*.34, 0, 0, Math.PI*2); ctx.stroke();
+      if(age < .25){ const g = ctx.createRadialGradient(p.x, p.y - p.s*.36, 1, p.x, p.y - p.s*.36, p.s*.9);
+        g.addColorStop(0, `rgba(235,206,150,${.35*h.v*(1 - age/.25)})`); g.addColorStop(1, 'rgba(235,206,150,0)');
+        ctx.fillStyle = g; ctx.fillRect(p.x - p.s, p.y - p.s*1.3, p.s*2, p.s*1.9); }
+    }
+  },
+  /* 팀파니 주자: 두 대의 케틀드럼, 타격 순간 말렛이 내려감 */
+  drawTimpanist(p, e, P){
+    const s = p.s, TAU = Math.PI*2, now = performance.now();
+    const last = this.timpHits.length ? this.timpHits[this.timpHits.length - 1] : null, age = last ? (now - last.t)/1000 : 9;
+    const strike = age >= 0 && age < .18 ? 1 - age/.18 : 0, side = this.timpHits.length % 2;
+    ctx.save(); ctx.translate(p.x, p.y);
+    ctx.fillStyle = p.body; ctx.beginPath(); ctx.ellipse(0, -s*.5, s*.18, s*.3, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = ORCH_STYLE.skin; ctx.beginPath(); ctx.arc(0, -s*.92, s*.12, 0, TAU); ctx.fill();
+    ctx.fillStyle = p.hair; ctx.beginPath(); ctx.arc(0, -s*.95, s*.125, Math.PI*1.02, Math.PI*1.98); ctx.fill();
+    [-1, 1].forEach(d => {                                               // 케틀드럼 (구리 몸통 + 북면)
+      const cx = d*s*.42, cy = -s*.36, rw = s*.3;
+      const g = ctx.createLinearGradient(cx - rw, 0, cx + rw, 0); g.addColorStop(0, '#5a3a22'); g.addColorStop(.5, '#a8754a'); g.addColorStop(1, '#4a2f1c');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(cx - rw, cy); ctx.quadraticCurveTo(cx - rw*.9, cy + s*.38, cx, cy + s*.4); ctx.quadraticCurveTo(cx + rw*.9, cy + s*.38, cx + rw, cy); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(232,222,198,.85)'; ctx.beginPath(); ctx.ellipse(cx, cy, rw, rw*.26, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(168,138,82,.9)'; ctx.lineWidth = Math.max(1, s*.02); ctx.stroke();
+    });
+    [-1, 1].forEach(d => {                                               // 말렛: 타격 순간 내려찍고, 정지 땐 그대로 멈춤
+      const hit = (d < 0) === (side === 1) ? strike : 0;
+      const up = P.frozen ? .5 : .25 + .45*(1 - hit) + (P.playing ? .1*Math.sin(P.ph*Math.PI) : 0);
+      const hx = d*s*.16, hy = -s*.62, tx = d*s*.4, ty = -s*.4 - up*s*.38;
+      ctx.strokeStyle = p.body; ctx.lineWidth = s*.07; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo((hx + tx)/2, (hy + ty)/2 + s*.05); ctx.stroke();
+      ctx.strokeStyle = 'rgba(220,206,176,.9)'; ctx.lineWidth = Math.max(1, s*.022);
+      ctx.beginPath(); ctx.moveTo((hx + tx)/2, (hy + ty)/2 + s*.05); ctx.lineTo(tx, ty); ctx.stroke();
+      ctx.fillStyle = '#efe6d2'; ctx.beginPath(); ctx.arc(tx, ty, s*.045, 0, TAU); ctx.fill();
+    });
     ctx.restore();
   },
   drawPlayer(p, e, P, hl){
     const s = p.s, k = clamp(e*2.5, 0, 1), O = ORCH_STYLE, TAU = Math.PI*2;
+    if(p.type === 'timp') return this.drawTimpanist(p, e, P);
     const phase = (P.sway*Math.cos(p.off*6) );
-    const sway = phase*.1*e*p.v, nod = P.pulse*e*s*.06;
+    const sway = phase*(.06 + .06*(1 - (P.art || 0)))*e*p.v, nod = P.pulse*e*s*.06;
     ctx.save(); ctx.translate(p.x, p.y); ctx.scale(p.f, 1);
     ctx.fillStyle = '#120e22'; ctx.fillRect(-s*.26, -s*.06, s*.52, s*.07);          // 의자
     ctx.rotate(sway);
@@ -3401,7 +3739,7 @@ const Orchestra = {
     ctx.lineCap = 'round';
     const L = (a, b) => a + (b - a)*k;
     if(p.type === 'violin' || p.type === 'cello'){
-      const bowS = P.bow*Math.min(e, 1.2)*s*(p.type === 'violin' ? .22 : .26);
+      const bowS = P.bow*Math.pow(Math.min(e, 1.25), 1.35)*s*(p.type === 'violin' ? .26 : .3);   // pp 작은 활 ↔ ff 넓고 힘찬 활
       if(p.type === 'violin'){
         ctx.save(); ctx.translate(L(s*.1, s*.04), L(-s*.2, -s*.62) + nod*.5); ctx.rotate(L(1.2, .25));
         ctx.fillStyle = O.wood; ctx.beginPath(); ctx.ellipse(s*.16, 0, s*.13, s*.065, 0, 0, TAU); ctx.fill();
@@ -3433,7 +3771,8 @@ const Orchestra = {
       const mo = k > .2 ? s*(.012 + .03*Math.min(e, 1.2)*(.4 + .6*P.pulse)) : s*.005;
       ctx.fillStyle = '#24160f'; ctx.beginPath(); ctx.ellipse(s*.08, -s*.7 + nod, s*.028, mo, 0, 0, TAU); ctx.fill();
     } else {
-      const lift = (p.type === 'horn' ? .12 + .28*Math.min(e, 1) : .25*Math.min(e, 1)) + P.pulse*e*.1;
+      const loud = clamp(((P.amp || 0) - .55)/.4, 0, 1), flare = clamp(1 - (performance.now() - this.brassT)/500, 0, 1)*this.brassV;
+      const lift = (p.type === 'horn' ? .12 + .28*Math.min(e, 1) + .38*loud + .12*flare : .25*Math.min(e, 1) + .12*loud) + P.pulse*e*.1;   // f~ff 금관은 악기를 높이 듦
       ctx.save(); ctx.translate(s*.08, -s*.73 + nod);
       ctx.rotate(L(p.type === 'horn' ? 1.25 : 1.45, (p.type === 'horn' ? 0 : .95) - lift));
       const col = p.type === 'horn' ? O.brass : O.reed, len = s*(p.type === 'horn' ? .42 : .48);
@@ -3443,6 +3782,7 @@ const Orchestra = {
       if(p.type === 'horn'){ ctx.moveTo(len, 0); ctx.lineTo(len + s*.14, -s*.09); ctx.lineTo(len + s*.14, s*.09); ctx.closePath(); }
       else ctx.arc(len, 0, s*.045, 0, TAU);
       ctx.fill();
+      if(p.type === 'horn' && flare > .05){ ctx.globalAlpha *= .8; ctx.fillStyle = `rgba(235,206,150,${.35*flare})`; ctx.beginPath(); ctx.arc(len + s*.1, 0, s*(.1 + .1*flare), 0, TAU); ctx.fill(); }
       if(k > .5 && P.pulse > .03){                                   // 타점마다 소리 퍼짐
         const rr = s*(.06 + .18*(1 - P.pulse))*(.6 + .6*Math.min(e, 1.2));
         ctx.globalAlpha *= P.pulse; ctx.strokeStyle = 'rgba(235,222,190,.7)'; ctx.lineWidth = 1;
@@ -3771,6 +4111,7 @@ function draw(t){
 
 Physics.onBeat = ev => {
   Autopilot.stop();
+  Orchestra.onBeat(ev);
   FX.onBeat(ev);
   const pos = Director.onBeat(ev);
   Composer.onBeat(ev, pos);
@@ -3913,6 +4254,8 @@ function showResult(){
   const nb = $('#res-next'), letterNow = cleared && st.mission === 'final' && currentChapter.kind === 'composer' && !!LETTERS[currentChapter.id];
   if(letterNow){ nb.textContent = '작곡가의 편지 받기 →'; nb.disabled = false; nb.dataset.letter = currentChapter.id; nb.classList.add('letter'); Ending.armAuto(currentChapter.id); }
   else { nb.textContent = '다음 단계'; delete nb.dataset.letter; nb.classList.remove('letter'); nb.disabled = st.no >= currentChapter.stages().length; }
+  const rep = Report.capture(st, score, grade, cleared, contFinal);                // 작곡가 7단계: 리포트 카드 발급
+  $('#res-card').classList.toggle('hidden', !(rep && cleared));
   const sp = STAGE_CONFIG.sponsor;
   $('#res-sponsor').textContent = sp.enabled && sp.name ? `${sp.label} ${sp.name}` : '';
   $('#result').classList.remove('hidden');
@@ -4264,7 +4607,11 @@ const Ending = {
     if(!c || !L || this.isOpen) return;
     this.cancelAuto(); hideResult(); SymbolNote.clear();
     this.isOpen = true; this.ch = c; this.mode = mode; this.phase = 'dim';
+    const before = Archive.count();
     if(mode === 'clear') Letters.save(id);
+    this.maestroNew = mode === 'clear' && before < Archive.total() && Archive.full();   // 다섯 번째 편지 획득
+    $('#lt-card').classList.toggle('hidden', !Report.get(id));
+    Archive.sync();
     if(Mission.def) Mission.paused = true;
     Sound.fadeSeq(1.6); AudioSlot.stop(); BGM.stopHome(); BGM.duck(false);          // 시퀀서·BGM은 부드럽게 줄이고
     const root = $('#ending');
@@ -4308,7 +4655,11 @@ const Ending = {
     this.later(() => this.finishLetter(), 900 + s.length*1500 + 400);
   },
   revealAll(){ this.clearTimers(); document.querySelectorAll('#lt-body .s').forEach(el => el.classList.add('on')); this.finishLetter(); },
-  finishLetter(){ this.phase = 'done'; $('#lt-sign').classList.add('on'); $('#lt-btns').classList.remove('hidden'); },
+  finishLetter(){
+    this.phase = 'done'; $('#lt-sign').classList.add('on'); $('#lt-btns').classList.remove('hidden');
+    if(this.maestroNew){ this.maestroNew = false; Store.set('maestroCelebrated', '1');
+      setTimeout(() => toast('🎉 다섯 작곡가의 편지를 모두 모았어요! 편지함에서 마에스트로 수료증을 발급받으세요', 5200), 600); }
+  },
   close(){
     if(!this.isOpen) return;
     this.clearTimers(); this.cancelAuto(); EndMusic.stop();
@@ -4621,6 +4972,7 @@ function renderHome(){
     }
     cl.appendChild(wrap);
   });
+  if(typeof Archive !== 'undefined') Archive.sync();
   const sp = STAGE_CONFIG.sponsor;
   $('#home-foot').textContent = sp.enabled && sp.name ? `${sp.label} ${sp.name}`.toUpperCase() : '';
 }
@@ -4686,7 +5038,8 @@ $('#lt-home').addEventListener('click', e => { e.stopPropagation(); Ending.toHom
 $('#lt-next').addEventListener('click', e => { e.stopPropagation(); Ending.toNext(); });
 window.addEventListener('keydown', e => {
   if(!Ending.isOpen || (e.key !== 'Enter' && e.key !== ' ')) return;
-  if(e.target && e.target.tagName === 'BUTTON') return;
+  if(e.target && /^(BUTTON|INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if(!$('#card-modal').classList.contains('hidden')) return;
   e.preventDefault(); Ending.phase === 'letter' ? Ending.revealAll() : Ending.tap();
 });
 $('#res-select').addEventListener('click', openStageSelect);
@@ -4716,6 +5069,7 @@ $('#btn-fs').addEventListener('click', () => {
 /* Esc: 열려 있는 창 닫기 */
 window.addEventListener('keydown', e => {
   if(e.key !== 'Escape') return;
+  for(const id of ['#card-modal', '#cert-modal', '#archive']) if(!$(id).classList.contains('hidden')){ $(id).classList.add('hidden'); return; }
   if(Ending.isOpen) return;                                     // 편지 엔딩 중에는 Esc로 다른 화면이 닫히지 않게
   if(Setup.open){ Setup.mode === 'review' ? Setup.go() : null; return; }
   if(!$('#note').classList.contains('hidden')) closeNote();
@@ -4728,12 +5082,260 @@ $('#skip-setup').addEventListener('change', e => Store.set('skipSetup', e.target
 $('#btn-bgm').addEventListener('click', () => {                    // 음소거 토글: 이미 흐르는 음악을 끄거나 다시 켬
   BGM.init(); BGM.setOn(!BGM.on); if(BGM.on && !BGM.homeOn && activeScreen === 'home') BGM.scheduleHome(300);
 });
+
+/* =====================================================================
+   지휘 결과 리포트 카드 · 작곡가 편지함 · 마에스트로 수료증
+   - 외부 라이브러리 없이 순수 <canvas> 2배 해상도로 직접 그려 PNG 저장 (모바일·PC 모두 선명)
+   - 기록은 저장소 래퍼(Store)에 보관: podiumReports(챕터별 최근 7단계 기록) · podiumName(이름) · maestroCelebrated
+   ===================================================================== */
+const KP = {
+  CREDIT:'Produced by Y. Yeojun · Music Education',
+  SCRIPT:'italic 400 {s}px Georgia,"Times New Roman","Noto Serif KR",serif',
+  async fonts(){
+    if(!document.fonts || !document.fonts.load) return;
+    try { await Promise.race([Promise.all([document.fonts.load(`400 40px ${SERIF}`, '지휘가나'), document.fonts.load(`400 20px ${SANS}`, '지휘가나')]), new Promise(r => setTimeout(r, 1500))]); } catch(e){}
+  },
+  canvas(w, h, scale = 2){ const c = document.createElement('canvas'); c.width = w*scale; c.height = h*scale; const g = c.getContext('2d'); g.scale(scale, scale); return { c, g }; },
+  gold(g, x0, y0, x1, y1){ const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, '#f6e2a8'); gr.addColorStop(.45, '#c9a55e'); gr.addColorStop(.7, '#ecd394'); gr.addColorStop(1, '#a8823f'); return gr; },
+  font(px, family, weight = 400, style = ''){ return `${style} ${weight} ${px}px ${family}`.trim(); },
+  /* 너비에 맞춰 글자 크기 줄이기 */
+  fit(g, text, maxW, px, family, weight = 400, style = ''){ let s = px; g.font = this.font(s, family, weight, style); while(s > 8 && g.measureText(text).width > maxW){ s -= 1; g.font = this.font(s, family, weight, style); } return s; },
+  spaced(g, text, x, y, sp){                                          // 자간 넓힌 글자 (가운데 정렬)
+    const chars = [...text], w = chars.reduce((a, ch) => a + g.measureText(ch).width, 0) + sp*(chars.length - 1);
+    let cx = x - w/2; const al = g.textAlign; g.textAlign = 'left';
+    chars.forEach(ch => { g.fillText(ch, cx, y); cx += g.measureText(ch).width + sp; }); g.textAlign = al;
+  },
+  wrap(g, text, x, y, maxW, lh){
+    const words = text.split(' '), lines = []; let cur = '';
+    words.forEach(w => { const t = cur ? cur + ' ' + w : w; if(g.measureText(t).width > maxW && cur){ lines.push(cur); cur = w; } else cur = t; });
+    if(cur) lines.push(cur); lines.forEach((l, i) => g.fillText(l, x, y + i*lh)); return lines.length;
+  },
+  /* 금장 서명 스탬프: 이중 원 + 별 장식 + 이니셜 + 필기체 서명 */
+  seal(g, cx, cy, r, tag, sign, rot = -.12){
+    g.save(); g.translate(cx, cy); g.rotate(rot);
+    const gd = this.gold(g, -r, -r, r, r);
+    g.fillStyle = 'rgba(201,165,94,.08)'; g.beginPath(); g.arc(0, 0, r, 0, Math.PI*2); g.fill();
+    g.strokeStyle = gd; g.lineWidth = 2.2; g.beginPath(); g.arc(0, 0, r, 0, Math.PI*2); g.stroke();
+    g.lineWidth = .9; g.beginPath(); g.arc(0, 0, r*.84, 0, Math.PI*2); g.stroke();
+    g.fillStyle = gd;
+    for(let i = 0; i < 24; i++){ const a = i/24*Math.PI*2; g.beginPath(); g.arc(Math.cos(a)*r*.92, Math.sin(a)*r*.92, 1.1, 0, Math.PI*2); g.fill(); }
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.globalAlpha = .22; g.font = this.font(r*1.05, SERIF); g.fillText(tag, 0, r*.04); g.globalAlpha = 1;
+    this.fit(g, sign, r*1.55, r*.36, 'Georgia,"Times New Roman",serif', 400, 'italic');
+    g.fillText(sign, 0, 0);
+    g.strokeStyle = gd; g.lineWidth = 1; g.beginPath(); g.moveTo(-r*.6, r*.24); g.quadraticCurveTo(0, r*.36, r*.62, r*.2); g.stroke();
+    g.font = this.font(r*.13, SANS, 500); this.spaced(g, 'AUTHENTIC', 0, -r*.5, r*.035); this.spaced(g, 'PODIUM', 0, r*.55, r*.05);
+    g.restore();
+  },
+  frame(g, W, H, inset){
+    g.strokeStyle = this.gold(g, 0, 0, W, H); g.lineWidth = 1.6; g.strokeRect(inset, inset, W - inset*2, H - inset*2);
+    g.lineWidth = .7; g.strokeRect(inset + 7, inset + 7, W - inset*2 - 14, H - inset*2 - 14);
+    const o = inset + 7, L = 22;                                         // 모서리 장식
+    [[o, o, 1, 1], [W - o, o, -1, 1], [o, H - o, 1, -1], [W - o, H - o, -1, -1]].forEach(([x, y, dx, dy]) => {
+      g.lineWidth = 1.4; g.beginPath(); g.moveTo(x + dx*L, y); g.lineTo(x, y); g.lineTo(x, y + dy*L); g.stroke();
+      g.beginPath(); g.arc(x + dx*6, y + dy*6, 1.8, 0, Math.PI*2); g.fillStyle = this.gold(g, 0, 0, W, H); g.fill();
+    });
+  },
+  bg(g, W, H){
+    const b = g.createLinearGradient(0, 0, 0, H); b.addColorStop(0, '#111219'); b.addColorStop(.5, '#0b0c11'); b.addColorStop(1, '#14110c');
+    g.fillStyle = b; g.fillRect(0, 0, W, H);
+    const s = g.createRadialGradient(W/2, H*.12, 10, W/2, H*.3, Math.max(W, H)*.7); s.addColorStop(0, 'rgba(235,206,150,.10)'); s.addColorStop(1, 'rgba(235,206,150,0)');
+    g.fillStyle = s; g.fillRect(0, 0, W, H);
+  },
+  dateKST(ts){
+    try { const p = new Intl.DateTimeFormat('ko-KR', { timeZone:'Asia/Seoul', year:'numeric', month:'2-digit', day:'2-digit' }).formatToParts(new Date(ts || Date.now()));
+      const v = k => (p.find(x => x.type === k) || {}).value; return `${v('year')}. ${v('month')}. ${v('day')}`; }
+    catch(e){ const d = new Date(ts || Date.now()); return `${d.getFullYear()}. ${String(d.getMonth() + 1).padStart(2, '0')}. ${String(d.getDate()).padStart(2, '0')}`; }
+  },
+  name(v){ const s = String(v || '').trim().replace(/\s+/g, ' ').slice(0, 20); return s || 'MAESTRO'; },
+  /* PNG 저장: 다운로드 링크 실행 (iOS 등 제한 환경은 미리보기 이미지를 길게 눌러 저장) */
+  save(canvas, file){
+    const done = url => { const a = document.createElement('a'); a.href = url; a.download = file; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); };
+    try {
+      if(canvas.toBlob) canvas.toBlob(b => { if(!b){ done(canvas.toDataURL('image/png')); return; } const u = URL.createObjectURL(b); done(u); setTimeout(() => URL.revokeObjectURL(u), 4000); }, 'image/png');
+      else done(canvas.toDataURL('image/png'));
+      toast('이미지를 저장했어요 · 저장이 안 되면 미리보기를 길게 눌러 저장하세요', 2600);
+    } catch(e){ toast('이 브라우저에서는 바로 저장이 어려워요 · 미리보기 이미지를 길게 눌러 저장하세요', 3000); }
+  }
+};
+
+/* ---------- 지휘 결과 리포트 카드 ---------- */
+const Report = {
+  all(){ const a = Store.getJSON('podiumReports', {}); return a && typeof a === 'object' ? a : {}; },
+  get(id){ return this.all()[id] || null; },
+  /* 7단계 결과 화면이 열릴 때 기록 (작곡가 챕터 종합 무대만) */
+  capture(st, score, grade, cleared, contFinal){
+    if(!(st && st.mission === 'final' && currentChapter.kind === 'composer')) return null;
+    const c = COMPOSER_CHAPTERS.find(x => x.id === currentChapter.id); if(!c) return null;
+    const L = (Session.log || []), bpms = L.map(p => p.bpm).filter(b => b != null), amps = L.map(p => p.amp);
+    let dev = 0; for(let i = 1; i < bpms.length; i++) dev += Math.abs(bpms[i] - bpms[i-1])/bpms[i-1];
+    const stab = bpms.length > 2 ? Math.round(100*clamp(1 - (dev/(bpms.length - 1))*4, 0, 1)) : null;
+    const lo = amps.length ? Math.min(...amps) : 0, hi = amps.length ? Math.max(...amps) : 0;
+    const r = { id:c.id, t:Date.now(), score, grade, cleared:!!cleared, mode:contFinal ? 'concert' : 'rehearsal',
+                bpm:Session.avgBpm() ? Math.round(Session.avgBpm()) : null, stab, dynLo:amps.length ? dynOf(lo).mark : '', dynHi:amps.length ? dynOf(hi).mark : '',
+                beats:Session.beats, pass:Director.results.filter(Boolean).length, secs:Director.sections.length };
+    if(cleared){ const a = this.all(); a[c.id] = r; Store.setJSON('podiumReports', a); }
+    this.last = r; return r;
+  },
+  cur:null, canvas:null,
+  open(r){
+    if(!r) return; this.cur = r;
+    Ending.cancelAuto();
+    $('#card-name').value = Store.get('podiumName', '') || '';
+    $('#card-modal').classList.remove('hidden');
+    this.render();
+  },
+  close(){ $('#card-modal').classList.add('hidden'); },
+  async render(){
+    const r = this.cur; if(!r) return;
+    await KP.fonts();
+    const c = COMPOSER_CHAPTERS.find(x => x.id === r.id), L = LETTERS[r.id] || { sign:c.composerEn };
+    const W = 600, H = 940, { c:cv, g } = KP.canvas(W, H, 2), gold = KP.gold(g, 0, 0, W, H), name = KP.name($('#card-name').value);
+    KP.bg(g, W, H); KP.frame(g, W, H, 16);
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    // 로고
+    g.fillStyle = gold; g.font = KP.font(40, SERIF); KP.spaced(g, 'PODIUM', W/2, 92, 12);
+    g.fillStyle = 'rgba(235,229,214,.78)'; g.font = KP.font(13, SANS); KP.spaced(g, 'PODIUM : 지휘 아카데미', W/2, 118, 3);
+    g.fillStyle = '#b89a5e'; g.font = KP.font(10.5, SANS, 500); KP.spaced(g, 'CONDUCTING REPORT · 지휘 결과 리포트', W/2, 150, 3.2);
+    g.strokeStyle = 'rgba(214,189,134,.35)'; g.lineWidth = .8; g.beginPath(); g.moveTo(W/2 - 150, 166); g.lineTo(W/2 + 150, 166); g.stroke();
+    // 작곡가 · 곡
+    g.fillStyle = '#ebe5d6'; KP.fit(g, c.composer, W - 120, 30, SERIF); g.fillText(c.composer, W/2, 214);
+    g.fillStyle = 'rgba(235,229,214,.55)'; KP.fit(g, `${c.composerEn} · ${c.years}`, W - 120, 13, SANS); g.fillText(`${c.composerEn} · ${c.years}`, W/2, 238);
+    g.fillStyle = '#d6bd86'; KP.fit(g, c.workShort || c.work, W - 110, 19, SERIF); g.fillText(c.workShort || c.work, W/2, 276);
+    g.fillStyle = 'rgba(235,229,214,.42)'; KP.fit(g, c.workEn || '', W - 110, 11.5, SANS, 400, 'italic'); g.fillText(c.workEn || '', W/2, 297);
+    // 지휘자 · 일자
+    const row = (y, label, val, x) => { g.textAlign = 'left'; g.fillStyle = '#8c877c'; g.font = KP.font(10.5, SANS, 500); g.fillText(label.split('').join(' '), x, y);
+      g.fillStyle = '#ebe5d6'; KP.fit(g, val, 230, 21, SERIF); g.fillText(val, x, y + 30); };
+    g.strokeStyle = 'rgba(235,229,214,.12)'; g.beginPath(); g.moveTo(50, 322); g.lineTo(W - 50, 322); g.stroke();
+    row(350, 'CONDUCTOR', name, 56); row(350, 'DATE', KP.dateKST(r.t), 330);
+    g.beginPath(); g.moveTo(50, 404); g.lineTo(W - 50, 404); g.stroke();
+    // 등급 · 점수 · 진행 방식
+    g.textAlign = 'center'; g.fillStyle = gold; g.font = KP.font(118, SERIF); g.fillText(r.grade, 150, 532);
+    g.textAlign = 'left'; g.fillStyle = '#ebe5d6'; g.font = KP.font(46, SERIF); g.fillText(String(r.score), 262, 486);
+    const sw = g.measureText(String(r.score)).width; g.fillStyle = '#8c877c'; g.font = KP.font(16, SANS); g.fillText('점', 268 + sw, 486);
+    const badge = r.mode === 'concert' ? '실전 연주' : '리허설';
+    g.font = KP.font(12.5, SANS, 500); const bw = g.measureText(badge).width + 28;
+    g.strokeStyle = gold; g.lineWidth = 1.1; g.beginPath(); g.roundRect ? g.roundRect(262, 504, bw, 28, 14) : g.rect(262, 504, bw, 28); g.stroke();
+    g.fillStyle = '#f0d79a'; g.fillText(badge, 276, 523);
+    g.fillStyle = '#8c877c'; g.font = KP.font(11.5, SANS); g.fillText(r.cleared ? `완주 · 구간 달성 ${r.pass}/${r.secs}` : `구간 달성 ${r.pass}/${r.secs}`, 272 + bw, 523);
+    // 통계 3칸
+    const stats = [['평균 BPM', r.bpm != null ? String(r.bpm) : '—'], ['템포 안정도', r.stab != null ? r.stab + '%' : '—'], ['강약 범위', r.dynLo ? (r.dynLo === r.dynHi ? r.dynHi : `${r.dynLo} ~ ${r.dynHi}`) : '—']];
+    const sx = 50, cw = (W - 100)/3;
+    g.strokeStyle = 'rgba(235,229,214,.12)'; g.beginPath(); g.moveTo(50, 566); g.lineTo(W - 50, 566); g.moveTo(50, 650); g.lineTo(W - 50, 650); g.stroke();
+    stats.forEach(([k, v], i) => { const cx = sx + cw*(i + .5); g.textAlign = 'center';
+      if(i){ g.beginPath(); g.moveTo(sx + cw*i, 580); g.lineTo(sx + cw*i, 636); g.stroke(); }
+      g.fillStyle = '#ebe5d6'; g.font = KP.font(i === 2 ? 25 : 27, SERIF, 400, i === 2 ? 'italic' : ''); g.fillText(v, cx, 612);
+      g.fillStyle = '#8c877c'; g.font = KP.font(10.5, SANS); KP.spaced(g, k, cx, 634, 1.6); });
+    // 절취선 + 반원 홈 (티켓)
+    const py = 690; g.save(); g.globalCompositeOperation = 'destination-out';
+    [0, W].forEach(x => { g.beginPath(); g.arc(x, py, 16, 0, Math.PI*2); g.fill(); }); g.restore();
+    g.strokeStyle = 'rgba(214,189,134,.45)'; g.setLineDash([4, 6]); g.beginPath(); g.moveTo(30, py); g.lineTo(W - 30, py); g.stroke(); g.setLineDash([]);
+    // 하단: 입장권 정보 + 금장 서명 스탬프
+    g.textAlign = 'left'; g.fillStyle = '#b89a5e'; g.font = KP.font(10.5, SANS, 500); g.fillText('ADMIT ONE · MAESTRO', 56, py + 46);
+    g.fillStyle = '#ebe5d6'; g.font = KP.font(17, SERIF); g.fillText('작곡가 챕터 · 7단계 종합 무대', 56, py + 76);
+    g.fillStyle = 'rgba(235,229,214,.55)'; g.font = KP.font(12, SANS); g.fillText(`${c.short} · ${r.beats}회 타점`, 56, py + 100);
+    const no = `No. PD-${KP.dateKST(r.t).replace(/\D/g, '')}-${String(r.score).padStart(3, '0')}${c.tag}`;
+    g.fillStyle = 'rgba(235,229,214,.38)'; g.font = KP.font(10.5, SANS); g.fillText(no, 56, py + 124);
+    g.fillStyle = gold; KP.seal(g, W - 128, py + 86, 66, c.tag, L.sign);
+    g.textAlign = 'center'; g.fillStyle = 'rgba(235,229,214,.45)'; g.font = KP.font(11, SANS); KP.spaced(g, KP.CREDIT, W/2, H - 38, 1.2);
+    this.canvas = cv; $('#card-img').src = cv.toDataURL('image/png');
+  },
+  save(){ if(!this.canvas) return; const r = this.cur; KP.save(this.canvas, `PODIUM_리포트_${r ? r.id : 'card'}_${KP.dateKST(r && r.t).replace(/\D/g, '')}.png`); }
+};
+
+/* ---------- 작곡가 편지함 (아카이브) ---------- */
+const Archive = {
+  ids(){ return COMPOSER_CHAPTERS.filter(c => c.status !== 'hidden' && LETTERS[c.id]).map(c => c.id); },
+  count(){ const a = Letters.all(); return this.ids().filter(id => a[id]).length; },
+  total(){ return this.ids().length; },
+  full(){ return this.total() > 0 && this.count() >= this.total(); },
+  sync(){
+    const b = $('#btn-letters'); if(!b) return;
+    b.innerHTML = `편지함 <b>(${this.count()}/${this.total()})</b>`; b.classList.toggle('full', this.full());
+  },
+  open(){
+    const a = Letters.all(), grid = $('#ar-grid'); grid.innerHTML = '';
+    COMPOSER_CHAPTERS.filter(c => this.ids().includes(c.id)).forEach(c => {
+      const got = !!a[c.id], el = document.createElement('button');
+      el.className = 'ar-slot ' + (got ? 'got' : 'locked'); el.type = 'button';
+      el.setAttribute('aria-label', got ? `${c.composer}의 편지 다시 읽기` : `${c.composer} · 7단계 완주 시 해금`);
+      el.innerHTML = `<div class="ar-fig">${composerSVG(c.id, c.tag)}</div><div class="ar-env"><i>${got ? c.tag : '🔒'}</i></div>
+        <div class="ar-name">${got ? c.composer : c.short}</div><div class="ar-work">${c.workShort || c.work}</div>
+        <div class="ar-state">${got ? `받은 날 ${KP.dateKST(a[c.id])} · 다시 읽기` : '해당 챕터 7단계 완주 시 해금'}</div>`;
+      el.addEventListener('click', () => { if(!got){ toast(`${c.short} 챕터 7단계 종합 무대를 완주하면 편지가 열려요`, 1800); return; } this.close(); Ending.open(c.id, 'replay'); });
+      grid.appendChild(el);
+    });
+    $('#ar-count').textContent = `${this.count()} / ${this.total()}`;
+    const full = this.full(); $('#ar-cert').disabled = !full;
+    $('#ar-cert-hint').textContent = full ? '다섯 작곡가의 서명이 담긴 수료증을 발급할 수 있어요!' : `다섯 작곡가의 편지를 모두 모으면 수료증이 열려요. (${this.count()}/${this.total()})`;
+    $('#archive').classList.remove('hidden');
+  },
+  close(){ $('#archive').classList.add('hidden'); }
+};
+
+/* ---------- 마에스트로 수료증 ---------- */
+const Cert = {
+  canvas:null,
+  open(){ if(!Archive.full()) return; $('#cert-name').value = Store.get('podiumName', '') || ''; $('#cert-modal').classList.remove('hidden'); this.render(); },
+  close(){ $('#cert-modal').classList.add('hidden'); },
+  async render(){
+    await KP.fonts();
+    const W = 960, H = 680, { c:cv, g } = KP.canvas(W, H, 2), gold = KP.gold(g, 0, 0, W, H), name = KP.name($('#cert-name').value), a = Letters.all();
+    KP.bg(g, W, H); KP.frame(g, W, H, 18);
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    g.fillStyle = gold; g.font = KP.font(13, SANS, 500); KP.spaced(g, 'PODIUM MAESTRO CERTIFICATE', W/2, 78, 6);
+    g.font = KP.font(44, SERIF); g.fillText('마에스트로 수료증', W/2, 138);
+    g.fillStyle = 'rgba(235,229,214,.55)'; g.font = KP.font(13, SANS); g.fillText('PODIUM : 지휘 아카데미', W/2, 166);
+    g.fillStyle = '#8c877c'; g.font = KP.font(11, SANS, 500); KP.spaced(g, '이 증서를 받는 지휘자', W/2, 214, 3);
+    g.fillStyle = gold; KP.fit(g, name, W - 260, 50, SERIF); g.fillText(name, W/2, 270);
+    g.strokeStyle = 'rgba(214,189,134,.45)'; g.lineWidth = .9; g.beginPath(); g.moveTo(W/2 - 220, 288); g.lineTo(W/2 + 220, 288); g.stroke();
+    g.fillStyle = '#ebe5d6'; g.font = KP.font(16, SERIF);
+    g.fillText('위 지휘자는 베토벤 · 헨델 · 푸치니 · 모차르트 · 차이콥스키의 다섯 작곡가 챕터를 모두 완주하고', W/2, 330);
+    g.fillText('다섯 통의 편지를 받아 PODIUM 지휘 아카데미 마에스트로 과정을 수료하였음을 증명합니다.', W/2, 358);
+    // 다섯 작곡가 서명
+    const list = COMPOSER_CHAPTERS.filter(c => Archive.ids().includes(c.id)), cw = (W - 160)/list.length;
+    list.forEach((c, i) => {
+      const cx = 80 + cw*(i + .5), sy = 452, L = LETTERS[c.id];
+      g.fillStyle = gold; KP.fit(g, L.sign, cw - 18, 21, 'Georgia,"Times New Roman",serif', 400, 'italic');
+      g.save(); g.translate(cx, sy); g.rotate(-.06); g.fillText(L.sign, 0, 0); g.restore();
+      g.strokeStyle = 'rgba(214,189,134,.5)'; g.lineWidth = .8; g.beginPath(); g.moveTo(cx - cw*.38, sy + 12); g.lineTo(cx + cw*.38, sy + 12); g.stroke();
+      g.fillStyle = 'rgba(235,229,214,.72)'; g.font = KP.font(12, SANS); g.fillText(c.short, cx, sy + 32);
+      g.fillStyle = 'rgba(235,229,214,.38)'; g.font = KP.font(10, SANS); g.fillText(a[c.id] ? KP.dateKST(a[c.id]) : '', cx, sy + 48);
+    });
+    // 인장 · 날짜 · 크레딧
+    g.fillStyle = gold; KP.seal(g, W/2, 568, 52, 'P', 'Maestro', 0);
+    g.textAlign = 'left'; g.fillStyle = '#8c877c'; g.font = KP.font(10.5, SANS, 500); g.fillText('DATE OF ISSUE', 92, 566);
+    g.fillStyle = '#ebe5d6'; g.font = KP.font(17, SERIF); g.fillText(KP.dateKST(), 92, 592);
+    g.textAlign = 'right'; g.fillStyle = '#8c877c'; g.font = KP.font(10.5, SANS, 500); g.fillText('CERTIFICATE NO.', W - 92, 566);
+    g.fillStyle = '#ebe5d6'; g.font = KP.font(15, SERIF); g.fillText(`PDM-${KP.dateKST().replace(/\D/g, '')}-${String(Math.abs([...name].reduce((h, ch) => (h*31 + ch.charCodeAt(0)) | 0, 7)) % 10000).padStart(4, '0')}`, W - 92, 592);
+    g.textAlign = 'center'; g.fillStyle = 'rgba(235,229,214,.45)'; g.font = KP.font(11, SANS); KP.spaced(g, KP.CREDIT, W/2, H - 34, 1.2);
+    this.canvas = cv; $('#cert-img').src = cv.toDataURL('image/png');
+  },
+  save(){ if(this.canvas) KP.save(this.canvas, `PODIUM_마에스트로_수료증_${KP.dateKST().replace(/\D/g, '')}.png`); }
+};
+{
+  let tm = 0; const live = (inp, fn) => $(inp).addEventListener('input', e => { Store.set('podiumName', e.target.value.trim().slice(0, 20)); clearTimeout(tm); tm = setTimeout(fn, 180); });
+  live('#card-name', () => Report.render()); live('#cert-name', () => Cert.render());
+  $('#card-close').addEventListener('click', () => Report.close());
+  $('#card-save').addEventListener('click', () => Report.save());
+  $('#cert-close').addEventListener('click', () => Cert.close());
+  $('#cert-save').addEventListener('click', () => Cert.save());
+  $('#ar-close').addEventListener('click', () => Archive.close());
+  $('#ar-cert').addEventListener('click', () => { Archive.close(); Cert.open(); });
+  $('#btn-letters').addEventListener('click', () => { Sound.unlock(); Archive.open(); });
+  $('#res-card').addEventListener('click', () => Report.open(Report.last));
+  $('#lt-card').addEventListener('click', e => { e.stopPropagation(); const r = Report.get(Ending.ch && Ending.ch.id); if(r) Report.open(r); });
+  ['#card-modal', '#archive', '#cert-modal'].forEach(id => $(id).addEventListener('click', e => { if(e.target.id === id.slice(1)) $(id).classList.add('hidden'); }));
+  Archive.sync();
+}
+
 $('#btn-reset-records').addEventListener('click', () => {
-  if(!window.confirm('모든 단계의 클리어 표시와 최고 기록, 악상기호 설명 기록, 받은 작곡가 편지를 모두 지울까요?')) return;
+  if(!window.confirm('모든 단계의 클리어 표시와 최고 기록, 악상기호 설명 기록, 받은 작곡가 편지·리포트·수료증 기록을 모두 지울까요?')) return;
   clearedStages = {}; bestRecords = {}; saveCleared(); saveBest(); renderHome();
   seenSymbols = new Set(); Store.remove('seenSymbols');                                // 악상기호 설명도 다시 보이게
-  Letters.clear(); renderHome();                                                       // 받은 작곡가 편지도 초기화
-  toast('연습 기록, 악상기호 설명, 받은 편지를 초기화했어요');
+  Letters.clear(); Store.remove('podiumReports'); Store.remove('maestroCelebrated'); Store.remove('podiumName');   // 편지·리포트·수료증 기록도 초기화
+  renderHome();
+  toast('연습 기록, 악상기호 설명, 받은 편지·리포트 기록을 초기화했어요');
 });
 
 if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ Cam.error = window.isSecureContext ? '이 브라우저는 카메라를 지원하지 않아요.' : '카메라는 HTTPS 주소에서만 켤 수 있어요.'; Cam.errorMain = CAM_DENIED_MSG; }
