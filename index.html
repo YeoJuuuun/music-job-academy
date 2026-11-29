@@ -835,7 +835,13 @@ const METER_GUIDES = {
    [설정] 카메라·엔진·외부 라이브러리 경로
    ===================================================================== */
 const CONFIG = {
-  camera:{ width:640, height:480, fps:30, detectIntervalMs:33 },
+  camera:{ width:640, height:480, fps:60, minFps:30, detectIntervalMs:16, slowDetectMs:33 },
+  /* 손 인식 안정화: 드롭아웃 예측 · One-Euro 필터 · 최근접 추적 잠금 (거리 단위 = 화면 짧은 변) */
+  track:{ predictMs:150, lostMs:180, damping:8,                 // 150ms까지 감쇠 속도로 위치 예측, 180ms 이상 끊기면 '미인식'
+          euroMinCutoff:1.0, euroBeta:3.0, euroDCutoff:1.0,      // 느릴 땐 떨림 억제, 빠를 땐 지연 최소화
+          gateMin:.28, gatePad:.12, gateK:2.5, outlierFrames:3,  // 이전 위치에서 비정상 점프 = 이상치(3프레임 연속이면 수용)
+          lockMs:600 },                                          // 이 시간 안에 본 손은 위치로 좌·우를 고정 (라벨 뒤바뀜 방지)
+  hands:{ minDetect:.65, minPresence:.5, minTracking:.32 },
   bpm:{ min:50, max:180, gaugeMin:50, gaugeMax:180 },   // 타점 간격 BPM 허용 범위
   stopMs:2500,                       // 이 시간 이상 다음 타점이 없으면 연주 멈춤·대기 → 다음 타점은 새 기준 타점
   trailMs:750, ampWindowMs:1600, noHandHintMs:8000,
@@ -971,9 +977,13 @@ const Sound = {
       if(!AC) return;
       this.ctx = new AC();
       const comp = this.ctx.createDynamicsCompressor();
-      comp.threshold.value = -16; comp.ratio.value = 4;
+      comp.threshold.value = -12; comp.ratio.value = 3;                                               // 셈여림 폭이 살도록 압축은 가볍게
       this.out = this.ctx.createGain(); this.out.connect(comp); comp.connect(this.ctx.destination);   // 공통 출력 (BGM·엔딩 음악은 여기로)
-      this.master = this.ctx.createGain(); this.master.gain.value = .8; this.master.connect(this.out); // 지휘 시퀀서 버스 (따로 줄일 수 있음)
+      this.master = this.ctx.createGain(); this.master.gain.value = .8;                               // 지휘 시퀀서 버스 (따로 줄일 수 있음)
+      // 표현 단계: 셈여림에 따라 음색(저역 통과 필터)과 음량을 함께 움직임 — pp는 어둡고 따뜻하게, ff는 활짝 열리게
+      this.exprF = this.ctx.createBiquadFilter(); this.exprF.type = 'lowpass'; this.exprF.frequency.value = 5000; this.exprF.Q.value = .5;
+      this.exprG = this.ctx.createGain(); this.exprG.gain.value = .8;
+      this.master.connect(this.exprF); this.exprF.connect(this.exprG); this.exprG.connect(this.out);
       const len = this.ctx.sampleRate * .2, buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
       const d = buf.getChannelData(0); for(let i=0;i<len;i++) d[i] = Math.random()*2-1;
       this.noise = buf;
@@ -1050,6 +1060,8 @@ const Sound = {
      ③ 쿨다운: 직전 유효 타점 이후 cooldown(약 240ms, 민감도에 따라 300~190ms) 경과
    빠르기: BPM = 60 / (이번 타점 시각 − 직전 타점 시각) → 50~180 제한 → 직전 BPM과 보간
    ===================================================================== */
+/* One-Euro 필터 계수: 차단 주파수 cutoff(Hz), 시간 간격 dt(초) */
+function euroAlpha(cutoff, dt){ const tau = 1/(2*Math.PI*cutoff); return 1/(1 + tau/dt); }
 const Physics = {
   hands:new Map(), primaryId:null, unit:400, sens:.5, meter:4,
   lastBeatT:0, firstBeatT:0, phraseBeats:0, beatInBar:0, measure:0, intervals:[],
@@ -1065,7 +1077,7 @@ const Physics = {
   },
   getHand(id){
     let h = this.hands.get(id);
-    if(!h){ h = { id, sx:null, sy:null, vx:0, vy:0, lastT:0, lastSeen:0, armed:false, armedT:0, trail:[], hist:[] }; this.hands.set(id, h); }
+    if(!h){ h = { id, sx:null, sy:null, vx:0, vy:0, lastT:0, lastSeen:0, armed:false, armedT:0, trail:[], hist:[], eu:null, pred:null, outN:0 }; this.hands.set(id, h); }
     return h;
   },
   release(id){ const h = this.hands.get(id); if(!h) return; h.sx = null; h.armed = false; },
@@ -1094,26 +1106,52 @@ const Physics = {
     const raw = .4*Math.min(st.path/A.pathFull, 1) + .35*Math.min(st.desc/A.descFull, 1) + .25*Math.min(st.peak/A.speedFull, 1);
     return clamp(Math.pow(clamp(raw, 0, 1), A.curve), 0, 1);
   },
-  addSample(id, x, y, t){
-    const h = this.getHand(id);
-    if(h.sx === null || t - h.lastT > 400){
-      h.sx = x; h.sy = y; h.vx = 0; h.vy = 0; h.lastT = t; h.lastSeen = t; h.armed = false;
+  /* 손 위치 샘플 — 실측(pred=false)은 One-Euro 필터, 예측(pred=true)은 감쇠 속도로 이어 붙임 */
+  addSample(id, x, y, t, pred){
+    const h = this.getHand(id), T = CONFIG.track;
+    if(h.sx === null || (!pred && t - h.lastSeen > T.lostMs)){
+      h.sx = x; h.sy = y; h.vx = 0; h.vy = 0; h.rvy = 0; h.lastT = t; h.lastSeen = t; h.armed = false; h.pred = null; h.outN = 0;
+      h.eu = { x:x/this.unit, y:y/this.unit, dx:0, dy:0 };
       h.trail.push({ x, y, t, brk:true });
       h.hist.push({ x, y, t, s:0, vy:0 });
       return;
     }
     const dt = (t - h.lastT) / 1000;
     if(dt < .004) return;
-    const alpha = .65;                                // 위치 스무딩 (카메라 미세 떨림 완화)
-    const nx = h.sx + (x - h.sx)*alpha, ny = h.sy + (y - h.sy)*alpha;
+    let nx, ny;
+    if(pred){ nx = x; ny = y; }
+    else {
+      h.pred = null; h.lastSeen = t;
+      // One-Euro 필터: 속도가 느리면 차단 주파수를 낮춰 떨림 제거, 빠르면 높여 지연 제거
+      const e = h.eu, ux = x/this.unit, uy = y/this.unit;
+      const ad = euroAlpha(T.euroDCutoff, dt);
+      e.dx += ((ux - e.x)/dt - e.dx)*ad; e.dy += ((uy - e.y)/dt - e.dy)*ad;
+      const a = euroAlpha(T.euroMinCutoff + T.euroBeta*Math.hypot(e.dx, e.dy), dt);
+      e.x += (ux - e.x)*a; e.y += (uy - e.y)*a;
+      nx = e.x*this.unit; ny = e.y*this.unit;
+    }
     const rvx = (nx - h.sx)/dt/this.unit, rvy = (ny - h.sy)/dt/this.unit;
-    const k = .6;
-    h.vx = h.vx*(1-k) + rvx*k; h.vy = h.vy*(1-k) + rvy*k; h.rvy = rvy;   // rvy: 스무딩 전 즉시 속도(방향 전환 감지용)
-    h.sx = nx; h.sy = ny; h.lastT = t; h.lastSeen = t;
+    const k = pred ? .35 : .6;
+    h.vx = h.vx*(1-k) + rvx*k; h.vy = h.vy*(1-k) + rvy*k; h.rvy = rvy;   // rvy: 즉시 속도(방향 전환 감지용)
+    h.sx = nx; h.sy = ny; h.lastT = t;
+    if(pred && h.eu){ h.eu.x = nx/this.unit; h.eu.y = ny/this.unit; }
     h.trail.push({ x:nx, y:ny, t });
     h.hist.push({ x:nx, y:ny, t, s:Math.hypot(h.vx, h.vy), vy:h.vy });
     if(id === this.primaryId) this.detect(h, t);
   },
+  /* 드롭아웃 보정: 마지막 실측 후 150ms 동안은 감쇠(damping)된 속도 벡터로 위치를 예측해 궤적·타점 판정을 이어 감 */
+  predict(id, t){
+    const h = this.hands.get(id), T = CONFIG.track;
+    if(!h || h.sx === null || t - h.lastSeen > T.predictMs || t - h.lastT < 4) return false;
+    if(!h.pred) h.pred = { vx:clamp(h.vx, -6, 6), vy:clamp(h.vy, -6, 6) };
+    const dt = (t - h.lastT)/1000, d = Math.exp(-T.damping*dt), f = (1 - d)/T.damping;
+    const px = h.sx + h.pred.vx*f*this.unit, py = h.sy + h.pred.vy*f*this.unit;
+    h.pred.vx *= d; h.pred.vy *= d;
+    this.addSample(id, px, py, t, true);
+    return true;
+  },
+  /* 살아 있는 손: 마지막 실측 후 lostMs(180ms) 이내 */
+  alive(h, t){ return !!(h && h.sx !== null && t - h.lastSeen < CONFIG.track.lostMs); },
   /* ①하강 감지(무장) → 최저점 추적 → ②손이 최저점에서 다시 올라오기 시작하면 '최저점'을 타점으로 확정
      (스무딩 속도가 0으로 떨어질 때까지 기다리지 않음 → 빠른 템포·낮은 카메라 프레임에서도 놓치지 않음) */
   detect(h, t){
@@ -1197,7 +1235,18 @@ const Physics = {
     this.beatsTotal++;
     this.lastHit = { beat, t, x, y, amp:beatAmp, ok, interval, how };
     if(this.onBeat) this.onBeat({ beat, measure:this.measure, amp:beatAmp, bpm:this.bpm, rawBpm:this.rawBpm,
-                                   bpmReady:this.bpm > 0, x, y, ok, t, interval, meter });
+                                   bpmReady:this.bpm > 0, x, y, ok, t, interval, meter, art:this.articulation(t, interval) });
+  },
+  /* 아티큘레이션: 직전 타점~이번 타점 사이 손 움직임
+     멈춘 시간 비율이 크고 최고 속도가 평균보다 훨씬 크면(톡 찍고 멈춤) → 1(스타카토), 일정한 속도의 부드러운 곡선 → 0(레가토) */
+  articulation(t, interval){
+    const h = this.primaryId ? this.hands.get(this.primaryId) : null;
+    if(!h || !interval) return .35;
+    let n = 0, stop = 0, sum = 0, peak = 0;
+    for(const p of h.hist){ if(p.t <= t - interval || p.t > t) continue; n++; sum += p.s; peak = Math.max(peak, p.s); if(p.s < .3) stop++; }
+    if(n < 4 || sum <= 0) return .35;
+    const stopFrac = stop/n, ratio = peak/(sum/n);
+    return clamp(clamp((stopFrac - .12)/.4, 0, 1)*.6 + clamp((ratio - 1.7)/1.5, 0, 1)*.4, 0, 1);
   },
   tick(t){
     for(const h of this.hands.values()){
@@ -1218,10 +1267,10 @@ const Physics = {
     if(t - this.lastBeatT > CONFIG.stopMs) return 'stopped';
     return this.phraseBeats >= 2 ? 'playing' : 'first';
   },
-  isVisible(id, t){ const h = this.hands.get(id); return !!(h && h.sx !== null && t - h.lastSeen < 400); },
+  isVisible(id, t){ return this.alive(this.hands.get(id), t); },
   primarySpeed(t){
     const h = this.primaryId ? this.hands.get(this.primaryId) : null;
-    if(!h || h.sx === null || t - h.lastSeen > 400) return 0;
+    if(!this.alive(h, t)) return 0;
     return Math.hypot(h.vx, h.vy);
   }
 };
@@ -1332,7 +1381,7 @@ const MISSIONS = {
       }
       if(!s.side || t - s.since < 250) return;
       for(const h of Physics.hands.values()){
-        if(!(h.sx !== null && t - h.lastSeen < 400)) continue;
+        if(!(Physics.alive(h, t))) continue;
         const zone = h.sx < Stage.W*.22 ? 'left' : h.sx > Stage.W*.78 ? 'right' : null;
         if(zone === s.side){
           s.n++; s.flash = { t, side:s.side }; s.last = s.side; s.side = null; s.wait = t + 3000;
@@ -2221,7 +2270,7 @@ function crescStep(r, amp, done){
 function cueRaw(t, side){
   if(leftRaised()) return true;
   for(const h of Physics.hands.values()){
-    if(h.sx === null || t - h.lastSeen > 400) continue;
+    if(!Physics.alive(h, t)) continue;
     if(side === 'right' ? h.sx > Stage.W*.76 : h.sx < Stage.W*.24) return true;
   }
   return false;
@@ -2263,7 +2312,10 @@ Object.assign(Sound, {
     for(let i=0;i<nl;i++) nd[i] = Math.random()*2-1;
     this.noiseLong = nb;
   },
+  art:null, beatNotes:[],                                                   // 이번 박의 아티큘레이션 {gate, atk, sus} (Composer.onBeat 안에서만 적용)
   note(midi, t0, dur, vol, o = {}){
+    const A = this.art;
+    if(A){ this.beatNotes.push(midi); dur = Math.max(.07, dur*A.gate); o = { ...o, attack:(o.attack || .01)*A.atk, sus:Math.min(.95, (o.sus == null ? .4 : o.sus)*A.sus) }; }
     const c = this.ctx, f = c.createBiquadFilter(), g = c.createGain();
     f.type = 'lowpass'; f.frequency.value = o.cutoff || 4000; f.Q.value = o.q || .7;
     f.connect(g); g.connect(this.master); if(o.wet !== 0 && this.wetIn) g.connect(this.wetIn);
@@ -2276,14 +2328,15 @@ Object.assign(Sound, {
     g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
     if(o.sweep){ f.frequency.setValueAtTime(o.cutoff*.35, t0); f.frequency.exponentialRampToValueAtTime(o.cutoff, t0 + .07); }
   },
-  pad(notes, t0, dur, vol, cutoff){ notes.forEach(m => this.note(m, t0, dur, vol*.32, { type:'sawtooth', detune:7, attack:.09, sus:.8, cutoff })); },
-  bass(m, t0, dur, vol){ this.note(m, t0, dur, vol*.75, { type:'triangle', cutoff:900, sus:.55, wet:0 }); },
+  pad(notes, t0, dur, vol, cutoff){ this.lastChord = notes.slice(0, 5); this.lastChordT = t0; notes.forEach(m => this.note(m, t0, dur, vol*.32, { type:'sawtooth', detune:7, attack:.09, sus:.8, cutoff })); },
+  bass(m, t0, dur, vol){ this.lastBass = m; this.lastBassT = t0; this.note(m, t0, dur, vol*.75, { type:'triangle', cutoff:900, sus:.55, wet:0 }); },
   pluck(m, t0, vol, cutoff){ this.note(m, t0, .24, vol, { type:'triangle', attack:.004, sus:.12, cutoff:cutoff || 3200 }); },
   lead(m, t0, dur, vol, bright){ this.note(m, t0, dur, vol, { type:'triangle', attack:.025, sus:.65, cutoff:bright });
     this.note(m + 12, t0, dur*.6, vol*.12, { type:'sine', sus:.5 }); },
-  brass(notes, t0, dur, vol, cutoff){ notes.forEach(m => this.note(m, t0, dur, vol*.26, { type:'sawtooth', attack:.035, sus:.55, cutoff, sweep:true, q:2.2 })); },
+  brass(notes, t0, dur, vol, cutoff){ this.lastBrassT = t0; notes.forEach(m => this.note(m, t0, dur, vol*.26, { type:'sawtooth', attack:.035, sus:.55, cutoff, sweep:true, q:2.2 })); },
   /* 합창 목소리: 톱니파 2개 + '아' 모음 포먼트(약 750·1150Hz) 대역 필터 */
   choir(m, t0, dur, vol){
+    if(this.art){ dur = Math.max(.1, dur*this.art.gate); this.beatNotes.push(m); }
     const c = this.ctx, out = c.createGain(); out.connect(this.master); if(this.wetIn) out.connect(this.wetIn);
     const f1 = c.createBiquadFilter(), f2 = c.createBiquadFilter(), g2 = c.createGain();
     f1.type = 'bandpass'; f1.frequency.value = 750; f1.Q.value = 5; f2.type = 'bandpass'; f2.frequency.value = 1150; f2.Q.value = 7;
@@ -2339,9 +2392,17 @@ const Composer = {
     if(!Sound.ready() || !st || Mission.paused) return;
     if(AudioSlot.active){ AudioSlot.onBeat(ev); return; }
     Sound.setupFx();
-    const S = Sound, t0 = S.ctx.currentTime + .01, style = this.styleFor(st);
-    const a = clamp(ev.amp, .03, 1), iv = clamp((Physics.lastInterval || 650)/1000, .28, 1.6);
-    const vol = .07 + .5*Math.pow(a, 1.1);                  // 음량
+    const t0 = Sound.ctx.currentTime + .01, a = clamp(ev.amp, .03, 1), iv = Expr.iv(ev);
+    Expr.onBeat(ev, a);                                     // 늘임 소리 정리 + 표현 버스(음색·음량) 이동
+    Sound.art = Expr.artFor(ev, a); Sound.beatNotes = [];   // 스타카토 ↔ 레가토 (음 길이·어택·여운)
+    try { this.renderBeat(ev, pos, st, t0, a, iv); }
+    finally { Sound.art = null; }
+    Expr.remember(t0);                                      // 이번 박에 울린 화음 기억 (늘임용)
+    Expr.ffLayer(ev, t0, a, iv);                            // f~ff: 저음 옥타브·금관 레이어
+  },
+  renderBeat(ev, pos, st, t0, a, iv){
+    const S = Sound, style = this.styleFor(st);
+    const vol = .045 + .56*Math.pow(a, 1.2);                // 음량 (pp~ff 폭 확대)
     const bright = 700 + a*a*6500;                          // 밝기(배음)
     let thick = a < .3 ? 0 : a < .6 ? 1 : 2;                // 화음 두께
     const beat = ev.beat, bar = Math.max(1, ev.measure);
@@ -2669,13 +2730,134 @@ const AudioSlot = {
     this.el = new Audio(a.src); this.el.loop = true; this.el.preservesPitch = true; this.base = a.baseBpm || 108; this.active = true;
   },
   stop(){ if(this.el){ this.el.pause(); this.el = null; } this.active = false; },
+  rate:1, vol:.6,
   onBeat(ev){
     if(!this.el) return;
-    if(ev.bpmReady) this.el.playbackRate = clamp(ev.bpm/this.base, .5, 2);
-    this.el.volume = clamp(.15 + .85*ev.amp, 0, 1);
+    if(ev.bpmReady){ const b = ev.rawBpm ? ev.rawBpm*.65 + ev.bpm*.35 : ev.bpm; this.rate = clamp(b/this.base, .65, 1.45); }   // 기본 템포 × 0.65~1.45
+    this.vol = clamp(.12 + .88*Math.pow(ev.amp, 1.2), 0, 1);
     if(this.el.paused) this.el.play().catch(() => {});
   },
-  tick(t){ if(this.el && !this.el.paused && Physics.state(t) !== 'playing') this.el.pause(); }
+  tick(t){
+    if(!this.el) return;
+    if(!this.el.paused && Physics.state(t) !== 'playing' && !Autopilot.on) this.el.pause();
+    try { this.el.playbackRate += (this.rate - this.el.playbackRate)*.18; this.el.volume = clamp(this.el.volume + (this.vol - this.el.volume)*.2, 0, 1); } catch(e){}
+  }
+};
+
+
+/* ---------- 표현력 엔진: 지휘에 실시간으로 반응하는 셈여림·템포·아티큘레이션·늘임 ---------- */
+const HOLD_SKIP = ['fermata', 'accelFermata', 'gpAdagio', 'cutoff', 'suddenEnd', 'softEnd'];   // 늘임·총휴지를 미션이 직접 연출하는 단계
+const Expr = {
+  a:.5, hold:null, holdT:0,
+  baseBpm(){ const au = currentChapter && currentChapter.audio; return (au && au.baseBpm) || 0; },
+  /* 템포: 즉시 간격(65%) + 보간 BPM(35%) → 곡 기본 템포 × 0.65~1.45 범위, 다음 타점을 넘지 않게 */
+  iv(ev){
+    if(ev.auto) return clamp(ev.interval/1000, .25, 1.6);
+    const raw = (Physics.lastInterval || 0)/1000, sm = ev.bpmReady && ev.bpm ? 60/ev.bpm : 0, base = this.baseBpm();
+    let v = raw && sm ? raw*.65 + sm*.35 : (raw || sm || (base ? 60/base : .65));
+    v = base ? clamp(v, 60/(base*1.45), 60/(base*.65)) : clamp(v, .28, 1.6);
+    if(raw) v = Math.min(v, raw*1.02);
+    return Math.max(.2, v);
+  },
+  /* 셈여림 → 표현 버스: pp 필터 약 900Hz·음량 0.45 … ff 약 16kHz·음량 1.15 (setTargetAtTime으로 클릭 없이) */
+  onBeat(ev, a){
+    this.release();
+    const S = Sound; if(!S.exprF) return;
+    const now = S.ctx.currentTime, cut = 900*Math.pow(18, a), g = .45 + .7*a;
+    try {
+      S.exprF.frequency.cancelScheduledValues(now); S.exprF.frequency.setTargetAtTime(cut, now, a > this.a ? .03 : .09);
+      S.exprG.gain.cancelScheduledValues(now); S.exprG.gain.setTargetAtTime(g, now, a > this.a ? .025 : .08);
+    } catch(e){}
+    this.a = a;
+  },
+  neutral(){ const S = Sound; if(!S.exprF) return; const now = S.ctx.currentTime;
+    try { S.exprF.frequency.setTargetAtTime(5000, now, .1); S.exprG.gain.setTargetAtTime(.8, now, .1); } catch(e){} this.a = .5; this.release(); },
+  /* 아티큘레이션 → 음 길이(gate)·어택·여운. ff일수록 어택이 빨라지고 pp일수록 부드럽게 부풂 */
+  artFor(ev, a){
+    const k = ev.art == null ? .35 : ev.art;
+    return { gate:lerp(1.15, .38, k), atk:lerp(1.4, .5, k)*lerp(1.3, .6, a), sus:lerp(1.12, .6, k) };
+  },
+  /* f~ff 레이어: 강박에 저음 옥타브 + (금관이 없던 박이면) 짧은 금관 스탭 */
+  ffLayer(ev, t0, a, iv){
+    const S = Sound; if(a < .7 || !S.ctx) return;
+    const strong = ev.beat === 1 || (ev.meter === 4 && ev.beat === 3); if(!strong) return;
+    const k = (a - .7)/.3;
+    if(S.lastBass != null && S.lastBassT >= t0 - .03){ const m = S.lastBass - 12 >= 24 ? S.lastBass - 12 : S.lastBass;
+      S.note(m, t0, iv*.9, .1 + .12*k, { type:'sine', attack:.006, sus:.6, cutoff:400, wet:0 }); }
+    if(S.lastChord && S.lastChordT >= t0 - .03 && !(S.lastBrassT >= t0 - .03)){
+      const ch = [...new Set(S.lastChord.map(m => { while(m < 55) m += 12; while(m > 76) m -= 12; return m; }))].slice(0, 3);
+      S.brass(ch, t0, iv*.45, .2 + .25*k, 1800 + a*3800);
+    }
+  },
+  /* 패드를 쓰지 않는 박(선율·현악 위주)도 늘일 수 있게: 이번 박에 울린 음으로 화음 기억 */
+  remember(t0){
+    const S = Sound, u = [...new Set(S.beatNotes)].sort((x, y) => x - y); if(!u.length) return;
+    if(!(S.lastChordT >= t0 - .03)){ const up = u.filter(m => m >= 50); S.lastChord = (up.length ? up : u).slice(0, 4); S.lastChordT = t0; }
+    if(!(S.lastBassT >= t0 - .03) && u[0] < 55){ S.lastBass = u[0]; S.lastBassT = t0; }
+  },
+  canHold(t){
+    if(Autopilot.on || !Mission.def || Mission.paused || Mission.cleared || Director.done) return false;
+    if(HOLD_SKIP.some(id => Mission.def === MISSIONS[id])) return false;
+    const s = Director.sec; if(s && (s.demand === 'fermata' || s.untilFermata)) return false;
+    return true;
+  },
+  /* 지휘를 멈추면: 마지막 화음을 부드럽게 늘여 다음 박을 기다림 (최대 6초) */
+  tick(t){
+    const S = Sound;
+    if(this.hold && (t - this.holdT > 6000 || !S.ready() || !this.canHold(t))) return this.release();
+    if(this.hold || !S.ready() || AudioSlot.active || !Physics.lastBeatT || Physics.phraseBeats < 2) return;
+    const since = t - Physics.lastBeatT, iv = Physics.lastInterval || 700;
+    if(since < Math.max(700, iv*1.6) || since > 4000 || Physics.primarySpeed(t) > .18) return;
+    if(!S.lastChord || S.ctx.currentTime - S.lastChordT > 6 || !this.canHold(t)) return;
+    this.startHold(t);
+  },
+  startHold(t){
+    const S = Sound, c = S.ctx, t0 = c.currentTime + .02, g = c.createGain(), f = c.createBiquadFilter();
+    f.type = 'lowpass'; f.frequency.value = 900 + 1600*this.a; f.connect(g); g.connect(S.master); if(S.wetIn) g.connect(S.wetIn);
+    const v = .035 + .07*this.a, oscs = [];
+    S.lastChord.slice(0, 4).forEach(m => [-6, 6].forEach(dt => { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = S.mtof(m); o.detune.value = dt; o.connect(f); oscs.push(o); }));
+    if(S.lastBass != null){ const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = S.mtof(S.lastBass); o.connect(f); oscs.push(o); }
+    g.gain.setValueAtTime(.0001, t0); g.gain.setTargetAtTime(v, t0, .35);
+    oscs.forEach(o => { o.start(t0); o.stop(t0 + 7.5); });
+    g.gain.setTargetAtTime(.0001, t0 + 5.6, .4);
+    this.hold = { g, oscs }; this.holdT = t;
+  },
+  release(){
+    const h = this.hold; if(!h) return; this.hold = null;
+    try { const now = Sound.ctx.currentTime; h.g.gain.cancelScheduledValues(now); h.g.gain.setValueAtTime(Math.max(h.g.gain.value, .0001), now);
+      h.g.gain.setTargetAtTime(.0001, now, .08); h.oscs.forEach(o => { try { o.stop(now + .6); } catch(e){} }); } catch(e){}
+  }
+};
+/* 실전 연주 안전장치: 7단계(연속 진행)에서 지휘가 5초 이상 끊기면 마지막 템포로 자동 반주(mp) — 곡이 영원히 멈추지 않음.
+   자동 박은 구간 달성·늘임·피날레 판정에 들어가지 않고, 다시 내려찍으면 바로 사용자의 지휘로 돌아옴. 최대 45초 */
+const Autopilot = {
+  on:false, nextT:0, ivMs:600, beat:0, measure:0, amp:.35, startT:0, spent:0,
+  allowed(){ return Director.continuous && Director.final && !Director.done && !Mission.paused && !Mission.cleared && Mission.def === MISSIONS.final
+                    && Physics.lastBeatT && Sound.ready() && (Director.idx > 0 || Director.beatsIn > 0); },
+  tick(t){
+    if(!this.allowed()){ if(this.on) this.stop(); return; }
+    if(!this.on){
+      const s = Director.sec, wait = s && (s.demand === 'fermata' || s.untilFermata) ? 8000 : 5000;
+      if(t - Physics.lastBeatT < wait || this.spent >= 45000) return;
+      const base = Expr.baseBpm() || 90;
+      this.ivMs = clamp(Physics.lastInterval || 60000/base, 60000/(base*1.45), 60000/(base*.65));
+      this.beat = Physics.beatInBar; this.measure = Physics.measure; this.amp = clamp(Physics.amp*.8, .22, .5);
+      this.on = true; this.startT = t; this.nextT = t;
+      toast('지휘가 끊겨 자동 반주로 곡을 이어 가요 · 다시 내려찍으면 돌아와요', 2200);
+    }
+    if(t - this.startT + this.spent >= 45000){ this.stop(); toast('자동 반주를 멈췄어요 · 다시 지휘하면 이어서 연주해요', 2200); return; }
+    if(t < this.nextT) return;
+    this.nextT += this.ivMs; if(this.nextT < t) this.nextT = t + this.ivMs;
+    const meter = Physics.meter || 4;
+    this.beat = this.beat % meter + 1; if(this.beat === 1) this.measure++;
+    const ev = { beat:this.beat, measure:Math.max(1, this.measure), amp:this.amp, bpm:60000/this.ivMs, rawBpm:60000/this.ivMs, bpmReady:true,
+                 x:Stage.W/2, y:Stage.H*.55, ok:null, t, interval:this.ivMs, meter, art:.3, auto:true };
+    const pos = Director.onBeat(ev);
+    Composer.onBeat(ev, pos);
+    Stage.ripples.push({ x:ev.x, y:ev.y, t0:t, amp:ev.amp*.5, color:`rgba(${INK},.5)` });
+  },
+  stop(){ if(this.on){ this.spent += performance.now() - this.startT; this.on = false; } },
+  reset(){ this.on = false; this.spent = 0; }
 };
 
 /* ---------- 구간 진행 + 사전 예고 (Director) ---------- */
@@ -2708,6 +2890,7 @@ const Director = {
     const score = typeof stage.score === 'function' ? stage.score() : (basics && stage.no === 10 ? FINAL_SCORE : null);
     const script = stage.script || (basics ? STAGE_SCRIPTS[stage.no] : null);
     this.final = !!score; this.cueFlash = 0;
+    Autopilot.reset(); Expr.neutral();
     this.continuous = this.final && currentChapter.kind === 'composer' && FinalMode.get() === 'concert';   // 실전 연주: 끊김 없이 끝까지
     this.sections = this.final ? score.map(s => ({ ...s, beats: s.beats || s.bars*(stage.meter || 4) }))
                   : (script || [{ beats:Infinity, demand:'normal' }]).map(s => ({ ...s }));
@@ -2739,6 +2922,11 @@ const Director = {
     let s = this.sec;
     if(isFinite(s.beats) && !s.untilFermata && this.beatsIn >= s.beats) { this.advance(ev.t); s = this.sec; }
     const pos = { sec:s, beatIdx:this.beatsIn };
+    if(ev.auto){                                                           // 자동 반주 박: 곡 위치만 진행 (달성 집계·늘임 성공·피날레는 실제 지휘만)
+      this.beatsIn++; this.still = 0;
+      if(isFinite(s.beats) && !s.untilFermata && this.beatsIn >= s.beats) this.advance(ev.t);
+      return pos;
+    }
     const c = this.cnt;
     if(ev.ok === true) c.ok++;
     if(ev.amp <= CONFIG.softAmp) c.soft++;
@@ -2884,7 +3072,7 @@ const Mission = {
   tick(t){
     const dt = t - this.lastT; this.lastT = t;
     if(!this.def || this.paused) return;
-    Director.tick(t); AudioSlot.tick(t);
+    Director.tick(t); AudioSlot.tick(t); Expr.tick(t); Autopilot.tick(t);
     if(this.def.onTick) this.def.onTick(this.s, t, dt, this.stage);
     this.check(t);
   },
@@ -2940,7 +3128,8 @@ const Cam = {
         const opts = d => ({
           baseOptions:{ modelAssetPath:CONFIG.mediapipe.model, delegate:d },
           runningMode:'VIDEO', numHands:2,
-          minHandDetectionConfidence:.5, minHandPresenceConfidence:.5, minTrackingConfidence:.5
+          minHandDetectionConfidence:CONFIG.hands.minDetect, minHandPresenceConfidence:CONFIG.hands.minPresence,
+          minTrackingConfidence:CONFIG.hands.minTracking      // 새 손 검출은 엄격(.65), 이미 잡은 손 추적은 느슨하게(.32) → 오검출↓·끊김↓
         });
         try { return await HandLandmarker.createFromOptions(fs, opts('GPU')); }
         catch(e){ return await HandLandmarker.createFromOptions(fs, opts('CPU')); }
@@ -2954,11 +3143,14 @@ const Cam = {
       const e = new Error('UNSUPPORTED'); e.name = window.isSecureContext ? 'Unsupported' : 'Insecure'; throw e;
     }
     this.statusMsg = '📷 카메라 연결 중…'; setStatus(this.statusMsg);
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio:false,
-      video:{ facingMode:'user', width:{ ideal:CONFIG.camera.width }, height:{ ideal:CONFIG.camera.height },
-              frameRate:{ ideal:CONFIG.camera.fps, max:CONFIG.camera.fps } }
-    });
+    const C = CONFIG.camera, base = { facingMode:'user', width:{ ideal:C.width }, height:{ ideal:C.height } };
+    const tries = [ { ...base, frameRate:{ ideal:C.fps, min:C.minFps } }, { ...base, frameRate:{ ideal:C.fps } }, { facingMode:'user' } ];
+    let stream = null, err = null;
+    for(const video of tries){                                 // 60fps 우선 → 기기가 못 맞추면 제약을 단계적으로 완화
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio:false, video }); break; }
+      catch(e){ err = e; if(!/Overconstrained|ConstraintNotSatisfied/.test(e.name || '')) throw e; }
+    }
+    if(!stream) throw err;
     this.stream = stream; video.srcObject = stream;
     try { await video.play(); } catch(e){}
     this.active = true; this.startedAt = performance.now(); this.lastHandT = 0;
@@ -2971,30 +3163,88 @@ const Cam = {
     if(this.stream){ this.stream.getTracks().forEach(t => t.stop()); this.stream = null; }
     video.srcObject = null;
   },
+  detectCost:0,
   process(now){
     if(!this.active || !this.landmarker || video.readyState < 2) return;
-    if(now - this.lastDetect < CONFIG.camera.detectIntervalMs) return;
+    const C = CONFIG.camera, gap = this.detectCost > 20 ? C.slowDetectMs : C.detectIntervalMs;   // 느린 기기는 자동으로 30fps 판정
+    if(now - this.lastDetect < gap) return;
     if(video.currentTime === this.lastVideoTime) return;
     this.lastVideoTime = video.currentTime; this.lastDetect = now;
     let res;
+    const t0 = performance.now();
     try { res = this.landmarker.detectForVideo(video, now); } catch(e){ return; }
+    this.detectCost += (performance.now() - t0 - this.detectCost)*.1;
     this.raw = { t:now, hands:(res && res.landmarks) || [] };              // 준비 화면 미리보기·거리 판정용 원본 좌표
-    if(!res || !res.landmarks || !res.landmarks.length) return;
     const W = Stage.W, { ox, oy, dw, dh } = this.map;
-    const found = [];
-    res.landmarks.forEach((lms, i) => {
-      const label = res.handedness && res.handedness[i] && res.handedness[i][0] ? res.handedness[i][0].categoryName : 'Right';
-      let id = label === 'Left' ? 'L' : 'R';
-      if(found.some(f => f.id === id)) id = id === 'R' ? 'L' : 'R';
-      const tip = lms[8];
-      found.push({ id, x: W - (tip.x*dw + ox), y: tip.y*dh + oy });
+    const cands = ((res && res.landmarks) || []).map((lms, i) => {
+      const c = palmCenter(lms);                                           // 손바닥 중심(0·5·17) = 흔들림이 적은 기준점
+      const lab = res.handedness && res.handedness[i] && res.handedness[i][0] ? res.handedness[i][0].categoryName : 'Right';
+      return { x: W - (c.x*dw + ox), y: c.y*dh + oy, label: lab === 'Left' ? 'L' : 'R' };
     });
-    this.lastHandT = now;
-    const ids = found.map(f => f.id);
-    Physics.primaryId = ids.includes('R') ? 'R' : ids[0];
-    found.forEach(f => Physics.addSample(f.id, f.x, f.y, now));
+    const got = this.track(cands, now);
+    if(got.length) this.lastHandT = now;
+    // 이번 프레임에 안 잡힌 손: 150ms까지 예측으로 이어 붙임
+    ['R','L'].forEach(id => { if(!got.some(g => g.id === id)) Physics.predict(id, now); });
+    const R = Physics.hands.get('R'), L = Physics.hands.get('L');
+    Physics.primaryId = Physics.alive(R, now) || got.some(g => g.id === 'R') ? 'R' : Physics.alive(L, now) || got.length ? 'L' : Physics.primaryId;
+    got.forEach(g => Physics.addSample(g.id, g.x, g.y, now));
+    this.uncross(now);
+  },
+  /* 좌·우 회복: 두 손이 모두 보이는데 '오른손' 트랙이 0.7초 넘게 왼쪽에 있으면 두 트랙을 맞바꿈 (잘못 잡힌 첫 배정 복구) */
+  crossT:0,
+  uncross(now){
+    const R = Physics.hands.get('R'), L = Physics.hands.get('L');
+    if(!(Physics.alive(R, now) && Physics.alive(L, now) && R.sx < L.sx - .12*Physics.unit)){ this.crossT = 0; return; }
+    if(!this.crossT){ this.crossT = now; return; }
+    if(now - this.crossT < 700) return;
+    this.crossT = 0; R.id = 'L'; L.id = 'R'; R.armed = L.armed = false;
+    Physics.hands.set('R', L); Physics.hands.set('L', R); Physics.primaryId = 'R';
+  },
+  /* 최근접 추적 잠금: 직전 위치(속도로 예측)에 가장 가까운 후보를 같은 손으로 이어 붙임 → 좌·우 라벨 뒤바뀜 방지.
+     이전 위치에서 비정상적으로 먼 점프는 이상치로 버리고, 3프레임 연속이면 실제 이동으로 수용 */
+  track(cands, now){
+    const T = CONFIG.track, u = Physics.unit;
+    const lockOf = id => { const h = Physics.hands.get(id); return h && h.sx !== null && now - h.lastSeen < T.lockMs ? h : null; };
+    const live = ['R','L'].filter(lockOf);
+    const pos = id => { const h = lockOf(id), dt = clamp((now - h.lastT)/1000, 0, .2); return { x:h.sx + h.vx*dt*u, y:h.sy + h.vy*dt*u }; };
+    const dist = (c, id) => { const p = pos(id); return Math.hypot(c.x - p.x, c.y - p.y)/u; };
+    const gate = id => { const h = lockOf(id), dt = (now - h.lastSeen)/1000; return Math.max(T.gateMin, Math.hypot(h.vx, h.vy)*dt*T.gateK + T.gatePad); };
+    let pairs = [];
+    if(!cands.length) return [];
+    if(!live.length){
+      if(cands.length === 1) pairs = [[cands[0], 'R']];                     // 처음 잡힌 한 손 = 주 지휘 손
+      else { const o = [...cands].sort((a, b) => b.x - a.x); pairs = [[o[0], 'R'], [o[1], 'L']]; }   // 화면 오른쪽 = 오른손
+    } else if(cands.length === 1){
+      const c = cands[0], best = live.reduce((a, b) => dist(c, a) <= dist(c, b) ? a : b);
+      const other = best === 'R' ? 'L' : 'R';
+      if(dist(c, best) > gate(best) && live.length === 1 && c.label === other && !lockOf(other)) pairs = [[c, other]];   // 다른 손이 새로 들어옴
+      else pairs = [[c, best]];
+    } else {
+      const [a, b] = cands;
+      if(live.length === 2) pairs = dist(a,'R') + dist(b,'L') <= dist(a,'L') + dist(b,'R') ? [[a,'R'],[b,'L']] : [[a,'L'],[b,'R']];
+      else { const id = live[0], o = id === 'R' ? 'L' : 'R'; pairs = dist(a, id) <= dist(b, id) ? [[a, id], [b, o]] : [[b, id], [a, o]]; }
+    }
+    const out = [];
+    pairs.forEach(([c, id]) => {
+      const h = lockOf(id);
+      if(h){
+        if(dist(c, id) > gate(id)){                                          // 이상치 점프 → 버림 (연속 3프레임이면 수용)
+          h.outN = (h.outN || 0) + 1;
+          if(h.outN < T.outlierFrames) return;
+          Physics.release(id);
+        }
+        h.outN = 0;
+      }
+      out.push({ id, x:c.x, y:c.y });
+    });
+    return out;
   }
 };
+/* 손바닥 중심: 손목(0)·검지 뿌리(5)·새끼 뿌리(17) 평균 — 손가락 끝보다 떨림·가림이 적음 */
+function palmCenter(lms){
+  const a = lms[0], b = lms[5], c = lms[17];
+  return { x:(a.x + b.x + c.x)/3, y:(a.y + b.y + c.y)/3 };
+}
 
 /* =====================================================================
    무대 캔버스
@@ -3102,7 +3352,7 @@ const Orchestra = {
     this.hl.left = Math.max(0, this.hl.left - dt/1400); this.hl.right = Math.max(0, this.hl.right - dt/1400);
     // 기준 손이 아닌 손(왼손·두 번째 손가락)이 좌/우 구역에 들어가면 해당 파트 강조
     for(const h of Physics.hands.values()){
-      if(h.id === Physics.primaryId || h.sx === null || t - h.lastSeen > 400){ this.zones[h.id] = null; continue; }
+      if(h.id === Physics.primaryId || !Physics.alive(h, t)){ this.zones[h.id] = null; continue; }
       const z = h.sx < this.W*.22 ? 'left' : h.sx > this.W*.78 ? 'right' : null;
       if(z && z !== this.zones[h.id]) this.cue(z, .75);
       this.zones[h.id] = z;
@@ -3299,7 +3549,7 @@ function drawTrails(t){
       ctx.beginPath(); ctx.moveTo(tr[i-1].x, tr[i-1].y); ctx.lineTo(tr[i].x, tr[i].y); ctx.stroke();
     }
     ctx.globalAlpha = 1;
-    if(h.sx !== null && t - h.lastSeen < 400){
+    if(Physics.alive(h, t)){
       const hr = h.id === Physics.primaryId ? 6 + 8*Physics.ampShown : 8;
       ctx.beginPath(); ctx.arc(h.sx, h.sy, hr, 0, Math.PI*2); ctx.fillStyle = col; ctx.fill();
       ctx.shadowBlur = 0; ctx.fillStyle = '#0b0c10'; ctx.font = `600 ${clamp(hr*1.1, 9, 13)}px ${SERIF}`;
@@ -3474,7 +3724,7 @@ const FX = {
     }
     const u = Math.min(Stage.W, Stage.H), A = Physics.ampShown;
     for(const h of Physics.hands.values()){
-      if(h.sx === null || t - h.lastSeen > 400) continue;
+      if(!Physics.alive(h, t)) continue;
       const main = h.id === Physics.primaryId, s = u*(main ? .045 + .1*A : .05);
       ctx.globalAlpha = main ? .16 + .3*A : .22;
       ctx.drawImage(this.sprites[main ? 'brass' : 'silver'], h.sx - s, h.sy - s, s*2, s*2);
@@ -3494,7 +3744,7 @@ function drawCamPip(t){
   ctx.globalAlpha = 1; ctx.strokeStyle = `rgba(${INK},.35)`; ctx.lineWidth = 1; ctx.strokeRect(x + .5, y + .5, w - 1, h - 1);
   const { ox, oy, dw, dh } = Cam.map;
   for(const hd of Physics.hands.values()){                       // 무대 좌표 → 작은 화면 좌표
-    if(hd.sx === null || t - hd.lastSeen > 400) continue;
+    if(!Physics.alive(hd, t)) continue;
     const vx = (W - hd.sx - ox)/dw, vy = (hd.sy - oy)/dh;
     ctx.fillStyle = HAND_COLORS[hd.id] || '#fff'; ctx.beginPath(); ctx.arc(x + (1 - vx)*w, y + vy*h, 3, 0, Math.PI*2); ctx.fill();
   }
@@ -3520,6 +3770,7 @@ function draw(t){
 }
 
 Physics.onBeat = ev => {
+  Autopilot.stop();
   FX.onBeat(ev);
   const pos = Director.onBeat(ev);
   Composer.onBeat(ev, pos);
@@ -4146,7 +4397,7 @@ const Setup = {
         let x0 = 1, x1 = 0, y0 = 1, y1 = 0;
         lms.forEach(p => { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y);
           const px = W - (p.x*dw + ox), py = p.y*dh + oy; g.fillStyle = 'rgba(235,229,214,.8)'; g.beginPath(); g.arc(px, py, 2, 0, Math.PI*2); g.fill(); });
-        const tip = lms[8], tx = W - (tip.x*dw + ox), ty = tip.y*dh + oy;
+        const tip = palmCenter(lms), tx = W - (tip.x*dw + ox), ty = tip.y*dh + oy;
         g.fillStyle = 'rgb(214,189,134)'; g.beginPath(); g.arc(tx, ty, 6, 0, Math.PI*2); g.fill();
         size = Math.max(size, Math.max(x1 - x0, y1 - y0));
         if(y0 < .04 || x0 < .03 || x1 > .97) edge = true;
